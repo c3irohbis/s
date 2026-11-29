@@ -254,16 +254,25 @@ async function updateReportStatus(reportId, status) {
 }
 window.updateReportStatus = updateReportStatus;
 
+// معرّف محادثة خاصة صالح فقط: uid1_uid2 (كل جزء معرّف مستخدم Firebase). أي شيء آخر (مثل معرّف غرفة قديم) ليس DM
+function _isDmChatId(id) { return typeof id === "string" && /^[A-Za-z0-9]{20,}_[A-Za-z0-9]{20,}$/.test(id); }
+
 async function ownerDeleteReportedMsg(reportId, chatId, msgId) {
   if (!chatId || !msgId) return;
   try {
     let msgRef;
     if (chatId === "public") {
       msgRef = doc(window.db, "messages", msgId);
-    } else if (chatId.includes("_")) {
+    } else if (_isDmChatId(chatId)) {
       msgRef = doc(window.db, "privateChats", chatId, "messages", msgId);
     } else {
-      msgRef = doc(window.db, "rooms", chatId, "messages", msgId);
+      // بلاغ قديم على رسالة غرفة (الميزة اتشالت): بدون حذف رسالة، البلاغ يتقفل كمرفوض
+      await updateDoc(doc(window.db, "reports", reportId), { status: "rejected" });
+      const _li = _ownerReportsAll.findIndex(r => r.id === reportId);
+      if (_li !== -1) _ownerReportsAll[_li].status = "rejected";
+      _renderOwnerReports();
+      window.toast("البلاغ على رسالة غرفة محذوفة: اتقفل بدون حذف رسالة", "info");
+      return;
     }
     await updateDoc(msgRef, { deleted: true, text: "تم حذف هذه الرسالة", image: deleteField(), audio: deleteField(), pdf: deleteField(), fileUrl: deleteField() });
     await updateDoc(doc(window.db, "reports", reportId), { status: "resolved" });
@@ -422,10 +431,16 @@ async function adminDeleteReportedMsg(reportId, chatId, msgId) {
     let msgRef;
     if (chatId === "public") {
       msgRef = doc(window.db, "messages", msgId);
-    } else if (chatId.includes("_")) {
+    } else if (_isDmChatId(chatId)) {
       msgRef = doc(window.db, "privateChats", chatId, "messages", msgId);
     } else {
-      msgRef = doc(window.db, "rooms", chatId, "messages", msgId);
+      // بلاغ قديم على رسالة غرفة (الميزة اتشالت): بدون حذف رسالة، البلاغ يتقفل كمرفوض
+      await updateDoc(doc(window.db, "reports", reportId), { status: "rejected" });
+      const _li = _adminReportsAll.findIndex(r => r.id === reportId);
+      if (_li !== -1) _adminReportsAll[_li].status = "rejected";
+      _renderAdminReports();
+      window.toast("البلاغ على رسالة غرفة محذوفة: اتقفل بدون حذف رسالة", "info");
+      return;
     }
     await updateDoc(msgRef, { deleted: true, text: "تم حذف هذه الرسالة", image: deleteField(), audio: deleteField(), pdf: deleteField(), fileUrl: deleteField() });
     await updateDoc(doc(window.db, "reports", reportId), { status: "resolved" });

@@ -15,7 +15,7 @@ function selectChat(chatId, chatName, chatPhoto) {
   _draftSave(_currentChatId);
 
   // للمحادثات الخاصة: إذا كانت name أو photo ناقصة، أكملها من الكاش مباشرة
-  if (chatId && chatId !== "public" && !chatId.startsWith("room:")) {
+  if (chatId && chatId !== "public") {
     const _c = _userCache[chatId]?.data || _userCache[chatId];
     if (_c) {
       chatName  = chatName  || _c.name  || "مستخدم";
@@ -29,7 +29,7 @@ function selectChat(chatId, chatName, chatPhoto) {
 
   // تحديث الهيدر
   const _chatTopNameEl = document.getElementById("chatTopName");
-  if (chatId && chatId !== "public" && !chatId.startsWith("room:")) {
+  if (chatId && chatId !== "public") {
     const _u = _userCache[chatId]?.data || _userCache[chatId] || {};
     let _badgesHTML = "";
     if (typeof window._chatListBadgesHTML === "function") {
@@ -41,7 +41,7 @@ function selectChat(chatId, chatName, chatPhoto) {
   }
   const topAvatar = document.getElementById("chatTopAvatar");
   if (_currentChatPhoto) topAvatar.innerHTML = `<img src="${esc(_currentChatPhoto)}" alt="">`;
-  else topAvatar.innerHTML = chatId === "public" ? "<i class=\"fa-solid fa-graduation-cap\"></i>" : (chatId.startsWith("room:") ? esc(_currentChatName.charAt(0)) : _defaultAvatarHTML(_userCache[chatId]?.data?.gender, 40));
+  else topAvatar.innerHTML = chatId === "public" ? "<i class=\"fa-solid fa-graduation-cap\"></i>" : _defaultAvatarHTML(_userCache[chatId]?.data?.gender, 40);
 
   // تحديث نص الهيدر + زر العين (آخر نشاط)
   _updateChatHeaderStatus(chatId);

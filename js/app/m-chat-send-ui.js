@@ -72,12 +72,12 @@ async function sendChatMsg() {
 
     // تحديث بيانات الغرفة الخاصة
     // FCM notifications
-    const _isTrueDM = isPrivate && !_currentChatId.startsWith("room:");
+    const _isTrueDM = isPrivate;
     if (_isTrueDM) {
       // DM: notify recipient (chatId IS the peer UID)
       _notifyPrivateMsg(_currentChatId, currentName, text).catch(() => {});
     } else {
-      // Public / Room: detect @mentions
+      // Public: detect @mentions
       _notifyMentions(text, currentName).catch(() => {});
     }
     if (isPrivate) {
@@ -231,7 +231,7 @@ document.getElementById("chatFileInput").addEventListener("change", async () => 
     window.BariqProfanity.payload(msgData, isPrivate ? null : 'public');
     await addDoc(collection(db, colPath), msgData);
 
-    if (isPrivate && !_currentChatId.startsWith("room:")) {
+    if (isPrivate) {
       const _fileLabel = isPDF ? "📄 أرسل لك ملف PDF" : cat === "audio" ? "🎵 أرسل لك ملف صوتي" : cat === "doc" ? "📎 أرسل لك ملف" : "📷 أرسل لك صورة";
       _notifyPrivateMsg(_currentChatId, currentName, _fileLabel).catch(() => {});
     }

@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════
-   MENTION RENDER — عرض المنشن @الاسم في الشات العام والغرف
+   MENTION RENDER — عرض المنشن @الاسم في الشات العام
    ▸ الاسم يظهر أزرق وقابل للضغط، والضغط يفتح بروفايل صاحبه (openProfileViewModal الموجودة)
    ▸ ملف مستقل: لا يلمس chat-core ولا sendMessage ولا mention.js ولا الإشعارات
    ▸ صفر قراءات Firestore وصفر listeners: الأسماء من window._userCache فقط (محمّلة أصلًا)
@@ -90,7 +90,7 @@
 
   function chatOk() {
     var id = root._currentChatId;
-    return id === "public" || (typeof id === "string" && id.indexOf("room:") === 0);
+    return id === "public";
   }
 
   function decorate(el, idx) {

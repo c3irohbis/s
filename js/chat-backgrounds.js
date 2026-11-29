@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════
    js/chat-backgrounds.js — خلفيات الشات الديناميكية
    Stored in Firestore: appSettings/chatBackgrounds
-   { public: "url", rooms: "url", private: "url" }
+   { public: "url", private: "url" }
    منقول من index.html بدون أي تغيير في المنطق —
    فقط استبدال المراجع المحلية بمراجع window المكافئة.
    ⚠️ سطرا "تفعيل" الاستماع (selectChat hook + _listenChatBg الأولي)
@@ -17,7 +17,7 @@ let _currentBgType = "public";
 let _bgThemeSel = null;   // الوضع المختار في لوحة الأدمن للرفع/الإزالة (null = وضع الواجهة الحالي)
 
 // ── خلفيات مستقلة لكل وضع (فاتح/داكن) ──
-// الحقول في appSettings/chatBackgrounds:  {type}_light  و  {type}_dark   (type = public | rooms | private)
+// الحقول في appSettings/chatBackgrounds:  {type}_light  و  {type}_dark   (type = public | private)
 // ▸ كل وضع يقرأ حقله هو فقط — لا يتأثر بالوضع الآخر إطلاقًا.
 // ▸ حقل الوضع غير موجود (لم يُضبط أبدًا) → يُستخدم الحقل القديم المشترك {type} كافتراضي (توافق مع الخلفيات الحالية).
 // ▸ "" (إزالة صريحة) → بدون خلفية في هذا الوضع ولا رجوع للحقل القديم.
@@ -91,7 +91,7 @@ function _applyChatBg(type, url) {
   const el = document.querySelector(".newchat-shell .phone");
   if (!el) return;
   const currentType = window._currentChatId === "public" ? "public"
-    : window._currentChatId?.startsWith("room:") ? "rooms" : "private";
+    : "private";
   if (type !== currentType) return;
   // الرابط يُحسم هنا حسب الوضع الحالي من آخر بيانات محفوظة — فلا يتغلب عليه استدعاء قديم (من نسخة index.html قديمة) يمرّر الحقل المشترك فقط
   const _c = _bgCacheGet();
@@ -116,7 +116,7 @@ function _bgCacheSet(data) { try { localStorage.setItem(_BG_CACHE_KEY, JSON.stri
 // Apply cached background instantly (no network needed)
 function _applyChatBgFromCache(chatId) {
   const id   = chatId || window._currentChatId;
-  const type = id === "public" ? "public" : id?.startsWith("room:") ? "rooms" : "private";
+  const type = id === "public" ? "public" : "private";
   const c    = _bgCacheGet();
   if (c[type] !== undefined || c[type + "_light"] !== undefined || c[type + "_dark"] !== undefined) {
     _applyChatBg(type, _bgPick(c, type));
@@ -134,7 +134,7 @@ function _listenChatBg() {
     const data = snap.data();
     _bgCacheSet(data);
     const type = window._currentChatId === "public" ? "public"
-      : window._currentChatId?.startsWith("room:") ? "rooms" : "private";
+      : "private";
     _applyChatBg(type, _bgPick(data, type));
     _bgWarm(data, type);
   }, () => {});

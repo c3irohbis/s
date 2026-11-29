@@ -14,7 +14,7 @@
   function _key(chatId) { return (window.currentUser && window.currentUser.uid || "") + ":" + chatId; }
 
   function _isDm(chatId) {
-    return !!chatId && chatId !== "public" && chatId.indexOf("room:") !== 0;
+    return !!chatId && chatId !== "public";
   }
 
   function formatLastActivity(ms) {

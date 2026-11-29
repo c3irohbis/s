@@ -20,7 +20,7 @@ if (_origSelectChat) {
       const data = snap.data();
       window._bgCacheSet?.(data);
       const type = chatId === "public" ? "public"
-        : chatId?.startsWith("room:") ? "rooms" : "private";
+        : "private";
       window._applyChatBg?.(type, window._chatBgPick ? window._chatBgPick(data, type) : (data[type] || ""));
     }).catch(()=>{});
   };

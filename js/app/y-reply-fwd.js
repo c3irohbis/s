@@ -84,20 +84,6 @@ function _buildFwdList(msgData) {
   const pubBtn = _makeFwdBtn("🎓", "الشات العام", "شات عام", () => forwardMsgTo("public", msgData));
   list.appendChild(pubBtn);
 
-  // ── القسم 2: الغرف ──
-  const _fwdRooms = window._dmsGetRooms?.() || [];
-  if (_fwdRooms.length) {
-    const rHdr = document.createElement("div");
-    rHdr.className = "fwd-section-hdr";
-    rHdr.innerHTML = `<i class="fa-solid fa-layer-group fa-xs"></i> الغرف`;
-    list.appendChild(rHdr);
-
-    _fwdRooms.forEach(room => {
-      const btn = _makeFwdBtn(room.icon || "💬", room.name, "غرفة", () => forwardMsgTo(`room:${room.id}`, msgData));
-      list.appendChild(btn);
-    });
-  }
-
   // ── القسم 3: المحادثات الخاصة ──
   const peers = Object.keys(_acceptedPeers || {});
   if (peers.length) {
@@ -149,7 +135,7 @@ async function forwardMsgTo(targetChatId, msgData) {
   closeFwdModal();
   if (!currentUser || !targetChatId) return;
 
-  const isPrivate = targetChatId !== "public" && !targetChatId.startsWith("room:");
+  const isPrivate = targetChatId !== "public";
   const colPath   = chatColPath(targetChatId);
 
   // ضمان وجود وثيقة الغرفة الخاصة إن لزم
@@ -206,11 +192,7 @@ async function forwardMsgTo(targetChatId, msgData) {
 
     // تحديد اسم المحادثة الهدف للـ toast
     let destName = "الشات العام";
-    if (targetChatId.startsWith("room:")) {
-      const roomId = targetChatId.slice(5);
-      const room = (window._dmsGetRooms?.() || []).find(r => r.id === roomId);
-      destName = room ? room.name : "الغرفة";
-    } else if (isPrivate) {
+    if (isPrivate) {
       const cached = _userCache[targetChatId];
       const u = cached?.data || cached || window._dmsGetPeerInfo?.(targetChatId) || {};
       destName = u.name || "المحادثة الخاصة";

@@ -28,14 +28,9 @@ function privateChatId(otherUid) {
 // Collection path helper — يستخدم chatId المرتب
 function chatColPath(chatId) {
   if (chatId === "public") return "messages";
-  if (chatId && chatId.startsWith("room:")) {
-    // ✅ Path traversal protection — only allow clean room IDs
-    const roomId = chatId.slice(5);
-    if (!/^[a-zA-Z0-9_-]{1,100}$/.test(roomId)) return "messages"; // fallback to public
-    return `rooms/${roomId}/messages`;
-  }
   // ✅ Validate uid-like chatId (Firebase UIDs are alphanumeric + underscores)
-  if (chatId && !/^[a-zA-Z0-9_]{1,200}$/.test(chatId.replace('_', ''))) return "messages";
+  // معرّف غير صالح (مثل "room:xxx" القديم) يُرفض صراحةً: مسار غير مسموح في القواعد، ولا يتحول أبدًا لمسار الشات العام
+  if (chatId && !/^[a-zA-Z0-9_]{1,200}$/.test(chatId.replace('_', ''))) return "__invalid_chat__/none/messages";
   return `privateChats/${privateChatId(chatId)}/messages`;
 }
 window.privateChatId = privateChatId;
@@ -313,7 +308,7 @@ window.ensurePrivateChatDoc = ensurePrivateChatDoc;
       console.log("[VoiceRec] ── addDoc نجح ──");
 
       if (isPrivate) {
-        const _isTrueDMVoice = !_currentChatId.startsWith("room:");
+        const _isTrueDMVoice = true;
         if (_isTrueDMVoice) {
           _notifyPrivateMsg(_currentChatId, currentName, "🎤 أرسل لك رسالة صوتية").catch(() => {});
         }
@@ -408,7 +403,7 @@ function appendChatMsg(container, docId, d, prevDate, setDate, prevSenderUid, se
   const dateStr = msgTs.toLocaleDateString("ar-EG", {weekday:"long", day:"numeric", month:"long"});
 
   // خاص/عام/غرفة — نفس المتغيّر المستخدَم فعلياً لهذا الغرض في باقي الدالة (سطر statusTick)
-  const isPrivateChat = !!(_currentChatId && _currentChatId !== "public" && !_currentChatId.startsWith("room:"));
+  const isPrivateChat = !!(_currentChatId && _currentChatId !== "public");
 
   // تجميع الرسائل المتتالية من نفس المُرسِل (تباعد أقل، زي واتساب) —
   // يُقارَن بقيمة prevDate/prevSenderUid كما وصلت (أي قبل تحديثها بهذه الرسالة)

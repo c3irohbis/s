@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/72305158e540b6336732a0fb508efe2a0bf35fb611b646f8824a82deab820bc9/"/>
+<head><base href="/s/release/3ff453eaac3b2037b6e0924a2dd5d60189e2e4c435c4f20284761dbab1b618ba/"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" name="viewport"/>
 <title>منتدى الجامعة</title>
@@ -26,10 +26,10 @@
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=0de6a9531f25",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=c131f2e2b806",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=441754a4a5dd"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=169bf71255b7"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -122,7 +122,7 @@
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<meta content="23fc5656f41b59a88a2e1ec7b716e2443a773f1cbdc0e9fa8283a87f1a0d51cc" name="bis-release"/></head>
+<meta content="73d0b48a4817bc324ac9f3619b6235a9148afd6cd8844f15ef3b768809e22b5f" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -1253,42 +1253,6 @@
 </div>
 </div>
 </div>
-<!-- ══ قسم 8: الغرف ══ -->
-<div class="owner-collapse-item">
-<div class="owner-collapse-header" onclick="ownerToggleSection(this)">
-<div class="owner-collapse-icon-wrap"><i class="fa-solid fa-layer-group"></i></div>
-<div class="owner-collapse-body-text">
-<div class="owner-collapse-title">الغرف</div>
-<div class="owner-collapse-sub">إنشاء وإدارة غرف الشات</div>
-</div>
-<i class="fa-solid fa-chevron-down owner-collapse-arrow"></i>
-</div>
-<div class="owner-collapse-panel">
-<div class="owner-collapse-inner">
-<div class="panel-sec">
-<div class="panel-sec-title"><i class="fa-solid fa-layer-group"></i> إنشاء غرفة شات جديدة</div>
-<div class="label">اسم الغرفة *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="oRoomName" placeholder="مثال: Anime Room..." spellcheck="false"/>
-<div class="label">اختر أيقونة الغرفة</div>
-<div class="room-create-grid" id="roomIconGrid">
-<button class="room-icon-btn sel" data-icon="💬" onclick="selectRoomIcon(this)">💬</button>
-<button class="room-icon-btn" data-icon="⚡" onclick="selectRoomIcon(this)">⚡</button>
-<button class="room-icon-btn" data-icon="🎮" onclick="selectRoomIcon(this)">🎮</button>
-<button class="room-icon-btn" data-icon="🎵" onclick="selectRoomIcon(this)">🎵</button>
-<button class="room-icon-btn" data-icon="🌸" onclick="selectRoomIcon(this)">🌸</button>
-<button class="room-icon-btn" data-icon="👑" onclick="selectRoomIcon(this)">👑</button>
-<button class="room-icon-btn" data-icon="🔥" onclick="selectRoomIcon(this)">🔥</button>
-<button class="room-icon-btn" data-icon="🎭" onclick="selectRoomIcon(this)">🎭</button>
-</div>
-<button class="btn" id="oCreateRoomBtn"><i class="fa-solid fa-plus"></i> إنشاء الغرفة</button>
-</div>
-<div class="panel-sec">
-<div class="panel-sec-title"><i class="fa-solid fa-layer-group"></i> الغرف الحالية</div>
-<div id="oRoomsList"></div>
-</div>
-</div>
-</div>
-</div>
 <!-- ══ قسم 9: الأخبار ══ -->
 <div class="owner-collapse-item">
 <div class="owner-collapse-header" onclick="ownerToggleSection(this)">
@@ -1443,7 +1407,7 @@
 <div class="owner-collapse-icon-wrap"><i class="fa-solid fa-image"></i></div>
 <div class="owner-collapse-body-text">
 <div class="owner-collapse-title">خلفيات الشات</div>
-<div class="owner-collapse-sub">رفع وإدارة خلفيات الشات العام والغرف والخاص</div>
+<div class="owner-collapse-sub">رفع وإدارة خلفيات الشات العام والخاص</div>
 </div>
 <i class="fa-solid fa-chevron-down owner-collapse-arrow"></i>
 </div>
@@ -1456,7 +1420,6 @@
 <div class="label">اختر نوع الشات</div>
 <div class="chat-bg-tabs">
 <button class="chat-bg-tab active" data-bgtype="public" onclick="selectBgTab(this)">العام</button>
-<button class="chat-bg-tab" data-bgtype="rooms" onclick="selectBgTab(this)">الغرف</button>
 <button class="chat-bg-tab" data-bgtype="private" onclick="selectBgTab(this)">الخاص</button>
 </div>
 <div class="label">الوضع (خلفية مستقلة لكل وضع)</div>

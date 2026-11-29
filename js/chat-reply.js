@@ -9,7 +9,7 @@
 // خاص/غرفة/عام — بنفس منطق isPrivateChat المستخدَم في chat-core.js
 function _isPrivateDMChat() {
   const id = window._currentChatId;
-  return !!(id && id !== "public" && !id.startsWith("room:"));
+  return !!(id && id !== "public");
 }
 window._isPrivateDMChat = _isPrivateDMChat;
 

@@ -1,7 +1,6 @@
 /* split from js/app-main.js (block F_nav_chatpage) — verbatim code; cross-module state writes go through __set_* helpers */
 import { loadExams, loadNews, loadSections } from "./p-content-loaders-forum.js";
 import { loadAdminUsers, loadOwnerStats } from "./r-owner-admin-panels.js";
-import { renderOwnerRoomsList } from "./u-rooms.js";
 /* ══════════════════════════════════════════
    PAGE / TAB NAVIGATION
 ══════════════════════════════════════════ */
@@ -19,7 +18,6 @@ window.showPage = (id) => {
   }
   if (id === "page-owner") {
     loadOwnerStats();
-    renderOwnerRoomsList();
     // Phase 1 / 5.1 — Owner activeWorld: عرض الاختيار الحالي عند فتح اللوحة
     const _aws = document.getElementById("activeWorldSelect");
     if (_aws && window._activeWorld) _aws.value = window._activeWorld;

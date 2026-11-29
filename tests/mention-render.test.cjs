@@ -77,8 +77,8 @@ test("several mentions in one message and HTML-looking text is untouched (text n
   assert.match(source, /createTextNode/);
   assert.ok(!/innerHTML/.test(source), "never builds HTML from message text");
 });
-test("only public chat and rooms; click opens the existing profile modal; no extra listeners on Firestore", () => {
-  assert.match(source, /id === "public" \|\| \(typeof id === "string" && id\.indexOf\("room:"\) === 0\)/);
+test("only public chat; click opens the existing profile modal; no extra listeners on Firestore", () => {
+  assert.match(source, /id === "public"/);
   assert.match(source, /root\.openProfileViewModal\(uid\)/);
   assert.match(source, /getElementById\("chatMessages"\)/);
 });
@@ -128,7 +128,7 @@ test("DOM part: DM chats are never touched; a not-yet-cached name is retried at 
   d.ctx._currentChatId = "someUid";
   d.mo([{ type: "childList", target: d.host, addedNodes: [b] }]); d.run();
   assert.ok(!b.children.length && b._mnSig === undefined, "DM bubble untouched");
-  d.ctx._currentChatId = "room:r1";
+  d.ctx._currentChatId = "public";
   d.mo([{ type: "childList", target: d.host, addedNodes: [b] }]);
   for (let i = 0; i < 10; i++) d.run();
   assert.ok(b._mnTry === 4 && b._mnSig === "@مجهول", "gave up after 3 retries, tries=" + b._mnTry);
