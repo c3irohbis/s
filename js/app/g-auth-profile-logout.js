@@ -99,13 +99,6 @@ async function doLogout() {
   // مسح كل أثر للحساب من هذا الجهاز: التخزين المحلي (عدا تفضيل الثيم) + كاش Firestore، ثم صفحة نظيفة
   try { sessionStorage.clear(); } catch (e) {}
   try { Object.keys(localStorage).forEach(k => { if (!/theme/i.test(k)) localStorage.removeItem(k); }); } catch (e) {}
-  try { window._dmsStopListeners?.(); } catch (e) {}   // يوقف المستمعات ومؤقت الحفظ ويمنع أي كتابة جديدة قبل المسح
-  try { // كاش الجهاز لا يبقى بعد الخروج: ننتظر نتيجة الحذف (أو 3 ثوانٍ كحد أقصى) ونتعامل مع blocked
-    await Promise.race([
-      Promise.all(["bliss-dms-cache", "bliss-members-cache"].map(n => new Promise(res => { const r = indexedDB.deleteDatabase(n); r.onsuccess = r.onerror = () => res(); r.onblocked = () => {}; }))),
-      new Promise(res => setTimeout(res, 3000))
-    ]);
-  } catch (e) {}
   try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
   window.location.replace(window.location.pathname);
 }
