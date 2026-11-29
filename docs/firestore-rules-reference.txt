@@ -61,17 +61,6 @@ service cloud.firestore {
       }
     }
 
-    // ── الغرف ──
-    match /rooms/{roomId} {
-      allow read: if isSignedIn();
-      allow write: if isAdmin();
-      match /messages/{msgId} {
-        allow read: if isSignedIn();
-        allow create: if isSignedIn();
-        allow update, delete: if isAdmin() || request.auth.uid == resource.data.uid;
-      }
-    }
-
     // ── Audit Logs ──
     match /auditLogs/{logId} {
       allow read: if isAdmin();
