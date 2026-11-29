@@ -80,6 +80,7 @@ async function _exSetField(otherId, field, value) {
     const upd = {};
     upd[field] = (value === undefined || value === null) ? deleteField() : value;
     await updateDoc(doc(window.db, "privateChats", roomId), upd);
+    try { window._dmsPatchChat?.(roomId, field, value); } catch (e) {}   // المستند قد يكون خارج نطاق مستمع القائمة المقيَّد
     return true;
   } catch (e) {
     window.toast?.("تعذّر حفظ التغيير — تحقق من الاتصال");
