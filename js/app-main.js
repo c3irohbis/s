@@ -19,7 +19,7 @@ import "./app/q-add-content.js";
 import "./app/r-owner-admin-panels.js";
 import "./app/s-badges-display.js";
 import "./app/t-self-listener.js";
-import "./app/u-rooms.js";
+import "./app/u-session-stop.js";
 import "./app/v-profile-cards-picctx.js";
 import "./app/w-visit-system.js";
 import "./app/y-reply-fwd.js?v=profanity-1";

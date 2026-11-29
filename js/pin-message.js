@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════
    js/pin-message.js — نظام تثبيت الرسائل
    ↳ Stores pinned msg in Firestore per chat
-   ↳ appSettings/pinnedMessages → { public: {msgId,text,senderName}, "room:xxx": {...}, "uid1_uid2": {...} }
+   ↳ appSettings/pinnedMessages → { public: {msgId,text,senderName}, "uid1_uid2": {...} }
    ↳ Real-time listener updates bar for ALL users
    منقول من index.html بدون أي تغيير في المنطق —
    فقط استبدال المراجع المحلية بمراجع window المكافئة.
@@ -17,9 +17,8 @@ let _pinUnsub = null;
 
 function _pinDocId(chatId) {
   const privateChatId = window.privateChatId;
-  // Safe doc key: public, room_xxx, or sorted uid pair
+  // Safe doc key: public or sorted uid pair
   if (!chatId || chatId === "public") return "public";
-  if (chatId.startsWith("room:")) return "room_" + chatId.slice(5).replace(/[^a-zA-Z0-9_-]/g, "_");
   if (!window.currentUser?.uid) return null; // بعد فقدان الجلسة: لا مفتاح خاص (privateChatId تحتاج currentUser)
   return privateChatId(chatId); // uid1_uid2
 }

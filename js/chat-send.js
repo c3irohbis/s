@@ -53,7 +53,7 @@ window.sendChatMsg = async function() {
     };
     window.BariqProfanity.payload(msgData, isPrivate ? null : 'public');
     await addDoc(collection(db, colPath), msgData);
-    const _isTrueDM2 = isPrivate && !_currentChatId.startsWith("room:");
+    const _isTrueDM2 = isPrivate;
     if (_isTrueDM2) {
       _notifyPrivateMsg(_currentChatId, currentName, text).catch(() => {});
     } else {

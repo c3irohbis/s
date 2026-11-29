@@ -78,7 +78,6 @@ let _dmsGen       = 0;     // رقم "جلسة" المستمعات — أي call
 let _dmsCurFilter = "all";
 let _dmsUnsubs    = [];
 let _dmsItems     = [];
-let _dmsRooms     = [];
 
 /* ── تنسيق الوقت ── */
 function _fmt(ts) {
@@ -94,7 +93,6 @@ function _fmt(ts) {
 /* ── avatar ── */
 function _av(photo, name, cls) {
   if (cls==="public") return `<div class="dms-conv-avatar dms-conv-avatar-public"><i class="fa-solid fa-graduation-cap"></i></div>`;
-  if (cls==="room")   return `<div class="dms-conv-avatar dms-conv-avatar-room"><i class="fa-solid fa-users"></i></div>`;
   if (cls==="ai")     return `<img class="dms-conv-avatar ai-avatar" src="images/mascot/ui/ai-bariq.webp" alt="بريق" style="object-fit:contain">`;
   if (photo) return `<img class="dms-conv-avatar" src="${_escHtml(photo)}" alt="">`;
   return `<div class="dms-conv-avatar dms-conv-avatar-letter">${_escHtml((name||"?").charAt(0).toUpperCase())}</div>`;
@@ -158,7 +156,7 @@ function _updateNavBadge() {
 function _render(search, containerId = "dmsConvList", forceArchive = false) {
   const el = document.getElementById(containerId);
   if (!el) return;
-  let items = [..._dmsItems, ..._dmsRooms.map(_roomToItem)];
+  let items = [..._dmsItems];
   if (typeof window._aiListItem === "function") {
     const ai = window._aiListItem();
     if (ai) items.push(ai);
@@ -325,15 +323,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("dmsSearchInp")?.addEventListener("input", e => _render(e.target.value));
 });
 
-/* ── تحويل بيانات الغرفة لنفس شكل عنصر المحادثة، عشان تندمج في نفس القائمة ── */
-function _roomToItem(r) {
-  return {
-    id: "room:" + r.id, name: r.name || "غرفة", photo: r.photo || "", cls: "room",
-    lastMsg: r.desc || "غرفة نقاش", lastTime: r.lastMessageAt || r.createdAt || null,
-    unread: 0
-  };
-}
-
 /* ══ PRELOAD — يبدأ فور تسجيل الدخول ══ */
 /* ── إيقاف كل مستمعات/حالة قائمة الـDM (تسجيل خروج أو تغيّر الحساب) ── */
 window._dmsStopListeners = function() {
@@ -345,10 +334,8 @@ window._dmsStopListeners = function() {
   _dmsCountSeq     = {};
   _dmsZero         = null;
   _dmsItems = [];
-  _dmsRooms = [];
   const _apStop = window._acceptedPeers; if (_apStop) Object.keys(_apStop).forEach(k => delete _apStop[k]);
   window._dmExtrasStop?.();
-  window._dmsRoomsChanged?.();
   _dmsStarted = false;
   _dmsStartedUid = null;
   ["dmsConvList", "dmsArchiveList"].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ""; });
@@ -473,34 +460,9 @@ window._dmsStartListeners = function() {
     _render(document.getElementById("dmsSearchInp")?.value||"");
     _updateNavBadge();
   }));
-
-  // الغرف — تُدمَج الآن داخل نفس قائمة الدردشات (بدل تبويب مستقل)
-  const worldId = window.activeWorldContext?.();
-  if (!worldId || !window.isValidWorldId?.(worldId)) {
-    _dmsRooms = [];
-    _render(document.getElementById("dmsSearchInp")?.value||"");
-    window._dmsRoomsChanged?.();
-    return;
-  }
-  _dmsUnsubs.push(onSnapshot(query(collection(window.db,"rooms"), where("worldId","==",worldId)), snap => {
-    if (gen !== _dmsGen) return;
-    _dmsRooms = snap.docs.map(d => ({id:d.id,...d.data()}));
-    _render(document.getElementById("dmsSearchInp")?.value||"");
-    window._dmsRoomsChanged?.();
-  }, err => {
-    console.error("[dms] rooms listener error:", err);
-    if (gen !== _dmsGen) return;
-    _dmsRooms = [];
-    _render(document.getElementById("dmsSearchInp")?.value||"");
-    window._dmsRoomsChanged?.();
-  }));
 };
 
-/* ── واجهات قراءة للمستهلكين خارج الملف (حوار التحويل + قائمة غرف لوحة المالك) ──
-   بدون أي مستمع إضافي: تقرأ من نفس بيانات المستمعات أعلاه ── */
-window._dmsGetRooms = function() {
-  return [..._dmsRooms].sort((a, b) => (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0));
-};
+/* ── واجهة قراءة لبيانات الطرف خارج الملف (حوار التحويل) ── */
 window._dmsGetPeerInfo = function(uid) {
   const it = _dmsItems.find(x => x.id === uid);
   return it ? { name: it.name, photo: it.photo, gender: it.gender } : null;

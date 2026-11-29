@@ -20,8 +20,8 @@ Object.defineProperty(window, '_currentChatPhoto', { get: () => _currentChatPhot
 // تحديث نص هيدر الشات + إظهار/إخفاء زر العين (آخر نشاط) — js/chat-presence-text.js
 function _updateChatHeaderStatus(chatId) {
   const statusText = document.getElementById("chatTopOnline");
-  if (chatId === "public" || chatId.startsWith("room:")) {
-    if (statusText) statusText.textContent = chatId === "public" ? "مباشر — الجميع" : "غرفة عامة";
+  if (chatId === "public") {
+    if (statusText) statusText.textContent = "مباشر — الجميع";
     window._syncActivityEye?.(chatId);
     return;
   }

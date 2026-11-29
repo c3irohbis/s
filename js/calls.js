@@ -151,7 +151,6 @@
   function currentTarget() {
     var id = window._currentChatId;
     if (!id || id === "public") return null;
-    if (typeof id === "string" && id.indexOf("room:") === 0) return { kind: "room", roomId: id.slice(5) };
     return { kind: "dm", peerUid: id };
   }
 

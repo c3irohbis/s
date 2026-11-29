@@ -89,7 +89,7 @@ function _drawMessages(chatId, initial = false) {
   let _callEvents = [];
   try {
     if (typeof window._chatCallEvents === "function" && window.currentUser?.uid &&
-        typeof chatId === "string" && chatId !== "public" && !chatId.startsWith("room:")) {
+        typeof chatId === "string" && chatId !== "public") {
       _callEvents = window._chatCallEvents([window.currentUser.uid, chatId].sort().join("_")) || [];
     }
   } catch(e) { _callEvents = []; }
@@ -207,7 +207,7 @@ async function startChatListener(chatId) {
     _allLoaded = true;
     return;
   }
-  const isPrivate = chatId !== "public" && !chatId.startsWith("room:");
+  const isPrivate = chatId !== "public";
   if (chatId === "public") {
     _startPublicChat(chatId, worldId, generation).catch(e=>console.error("public chat:",e));
     container.onscroll = () => {

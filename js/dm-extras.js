@@ -321,7 +321,7 @@ function _exWatchAndInsertDivider(chatId, roomId, anchorId) {
 let _exCaptureGeneration = 0;
 async function _exCaptureUnreadDivider(chatId) {
   const generation = ++_exCaptureGeneration;
-  if (!chatId || chatId === "public" || chatId.startsWith("room:") || !window.db) return;
+  if (!chatId || chatId === "public" || !window.db) return;
   const roomId = _exRoomId(chatId);
   if (!roomId) return;
   try {

@@ -302,7 +302,6 @@ html.theme-light .bubble-time-in.on-image .bubble-status,
 html.theme-light .bubble-time-in.on-image .bubble-status.seen{color:var(--text)}
 html.theme-light .dms-conv-avatar-public,
 html.theme-light .dms-conv-avatar-letter,
-html.theme-light .dms-conv-avatar-room{color:var(--text)}
 html.theme-light .ai-avatar{color:var(--text)}
 html.theme-light .newchat-shell .back-arrow{color:var(--text)}
 html.theme-light .newchat-shell .header-name{color:var(--text)}

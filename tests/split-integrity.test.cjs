@@ -93,7 +93,7 @@ test('service worker embeds verified resource hashes including app-main',()=>{
  assert.ok(!sw.includes('self.skipWaiting('));assert.ok(!sw.includes('clients.claim('));
 });
 test('window bridges of the main module are preserved',()=>{
- for(const n of ['showPage','goTab','openChatPage','openUsersManager','closeUsersManager','selectRoomIcon','openForumSection','closeForumSection','toggleProfSection','setActiveWorld','openPortal','openDmsPanel','copyMyPublicId','closeArchivePage','closeAiChatPage'])assert.ok(new RegExp('window\\.'+n+'\\s*=').test(main),n);
+ for(const n of ['showPage','goTab','openChatPage','openUsersManager','closeUsersManager','openForumSection','closeForumSection','toggleProfSection','setActiveWorld','openPortal','openDmsPanel','copyMyPublicId','closeArchivePage','closeAiChatPage'])assert.ok(new RegExp('window\\.'+n+'\\s*=').test(main),n);
  const bridges=[...main.matchAll(/Object\.defineProperty\(window,\s*['"]([^'"]+)/g)].map(m=>m[1]).sort();
  assert.deepEqual(bridges,['_lastSendTime','currentName','currentPhoto','msgUnsub','_isChatBanned','_acceptedPeers','_userCache','_currentChatId','_currentChatName','_currentChatPhoto','_isSending','_replyData','_ctxData','_ctxDocId','__insCaptureAuth'].sort());
 });
