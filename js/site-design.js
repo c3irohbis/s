@@ -7,7 +7,7 @@
    - المالك فقط يحفظ (نافذة "تصميم موقع" في لوحة المالك)
    - الألوان بتتطبق عبر متغيرات --t-* و --glass-a (شوف DESIGN-SYSTEM.md)
 ══════════════════════════════════════════ */
-import { doc, onSnapshot, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { doc, onSnapshot, setDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const KEYS = ["bg", "bg2", "card", "card2", "border", "hover", "hover-border", "deep"];
 const LABELS = {
@@ -121,15 +121,18 @@ function _toast(msg, type) {
   } catch (e) {}
 }
 
-/* كاش الجهاز: نسخة التصميم + وقت آخر قراءة من السيرفر.
-   الاستماع لـ appSettings/themeColors بيكلّف قراءة واحدة كل مرة يتفتح فيها
-   الموقع. عشان الفتح العادي يبقى صفر قراءات، بنستخدم النسخة المحفوظة على
-   الجهاز طول ما عمرها أقل من CACHE_TTL_MS، والاستماع بيتفتح بعد انتهاء
-   صلاحيتها (أو لما الموقع يرجع للواجهة وهي منتهية) — فأي تصميم جديد ينشره
-   المالك بيوصل لكل المستخدمين في أول فتح/أول انتهاء صلاحية. */
+/* كاش الجهاز: نسخة التصميم + وقت آخر قراءة مؤكدة (للتشخيص).
+   التصميم بيتزامن زي نظام الرسائل: الاستماع بيفضل متصل طول ما الموقع مفتوح.
+   - الفتح: النسخة المحفوظة بتتطبق فورًا (صفر وميض)، وأول snapshot من السيرفر
+     هو قراءة واحدة (أرضية الاستماع).
+   - النشر والمستخدم متصل: قراءة واحدة توصله فورًا.
+   - تاب مفتوح لساعات: صفر قراءات زيادة.
+   - كان قافل: بياخد التصميم في أول فتح (نفس القراءة الواحدة).
+   مفيش مؤقت ولا فحص دوري. */
 const CACHE_AT_KEY = "_siteDesignCacheAt";
+const DESIGN_PUSH_ENABLED = false;   // يتفتح لما سر FCM يتضاف للـ Worker
+const DESIGN_PUSH_URL = "https://bliss-gateway.cairohbis.workers.dev/v1/design/publish";
 const CACHE_V_KEY = "_siteDesignCacheV";
-const CACHE_TTL_MS = 10 * 60 * 1000;
 const _audit = globalThis.__blissReadAudit || (globalThis.__blissReadAudit = {
   prefsServer: 0, prefsMemory: 0, prefsDisk: 0, prefsWrites: 0, designServer: 0, designPush: 0
 });
@@ -140,6 +143,10 @@ function _cacheGet() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) |
    كأنها متأكدة. */
 function _cacheSet(cfg, confirmed) {
   try {
+    /* منع الرجوع لإصدار أقدم: لو الكاش فيه إصدار أحدث من اللي بنكتبه، ما نكتبهوش.
+       ده اللي بيخلي "الإصدار القديم ملغي" صحيح حتى لو وصل snapshot متأخر. */
+    const _v = Number(cfg && cfg.v);
+    if (Number.isFinite(_v) && _v > 0 && _cacheVersion() > _v) return;
     localStorage.setItem(CACHE_KEY, JSON.stringify(cfg));
     if (confirmed) {
       localStorage.setItem(CACHE_AT_KEY, String(Date.now()));
@@ -148,73 +155,74 @@ function _cacheSet(cfg, confirmed) {
     }
   } catch (e) {}
 }
-function _cacheAge() {
-  try {
-    const at = +localStorage.getItem(CACHE_AT_KEY) || 0;
-    return at ? Math.max(0, Date.now() - at) : Infinity;
-  } catch (e) { return Infinity; }
-}
-
 /* ── 1) تطبيق الكاش فورًا لمنع الوميض ── */
 let _current = _normalize(_cacheGet());
 if (_cacheGet()) applyThemeColors(_current);
 
-/* ── 2) الاستماع للتغييرات من Firestore (لكل المستخدمين) ── */
-let _tries = 0;
+/* الإصدار المطبّق حاليًا على الشاشة. أي نسخة أقدم منه (snapshot متأخر، إشعار
+   قديم، أو كاش جهاز قديم) بتترفض، فالإصدار القديم بيبقى ملغي فعليًا. */
+let _appliedV = Math.max(_cacheVersion(), Number(_current && _current.v) || 0);
+
+/* بوابة واحدة لتطبيق أي تصميم: ترفض الأقدم، وتقبل المساوي أو الأحدث. */
+function _applyDesign(cfg, confirmed) {
+  const v = Number(cfg && cfg.v);
+  const versioned = Number.isFinite(v) && v > 0;
+  if (versioned) {
+    if (v < _appliedV) return false;   // نسخة أقدم من المعروض: مرفوضة
+    _appliedV = v;
+  } else if (_appliedV > 0) {
+    return false;                      // نسخة بلا إصدار بعد ما طبقنا إصدار: مرفوضة
+  }
+  _current = cfg;
+  _cacheSet(cfg, confirmed);
+  applyThemeColors(cfg);
+  return true;
+}
+
+/* ── 2) الاستماع للتغييرات من Firestore (زي نظام الرسائل) ── */
+let _dbTries = 0;    // استنى قاعدة البيانات تتحمل
+let _errTries = 0;   // أخطاء الاستماع نفسها
 let _listening = false;
+/* إعادة محاولة بتباعد متزايد وبسقف، من غير توقف نهائي: المزامنة بتفضل شغالة
+   طول ما التطبيق مفتوح، حتى لو الشبكة قطعت ساعة. الانتظار ما بيكلفش قراءات،
+   والقراءة بتحصل بس لما الاستماع ينجح فعلًا. */
+function _retryDelay(n, base) { return Math.min(60000, base * Math.pow(2, Math.min(n, 6))); }
 function _listen() {
   if (_listening) return;
   if (!window.db) {
-    if (_tries++ < 60) setTimeout(_listen, 300);
+    /* عداد منفصل: انتظار تحميل db ما ياكلش ميزانية إعادة المحاولة بعد خطأ. */
+    setTimeout(_listen, _retryDelay(_dbTries++, 300));
     return;
   }
+  _dbTries = 0;
   _listening = true;
   try {
-    let unsub = null;
-    /* الاستماع بيتقفل بعد أول snapshot مؤكد: أي تحديث بعده بيوصل بالإشعار،
-       فالاستماع الدايم معناه قراءة إضافية على كل نشر لكل مستخدم متصل. */
-    const stop = () => {
-      if (typeof unsub === "function") { try { unsub(); } catch (e) {} }
-      unsub = null;
-      _listening = false;
-    };
-    unsub = onSnapshot(_ref(), (snap) => {
+    /* includeMetadataChanges: من غيره مافيش snapshot لما fromCache تتحول من
+       true لـ false بنفس البيانات، وساعتها "تأكيد السيرفر" ما بيوصلش أبدًا. */
+    onSnapshot(_ref(), { includeMetadataChanges: true }, (snap) => {
       /* تأكيد صريح: snapshot بدون metadata أو جاي من الكاش مش قراءة سيرفر. */
       const confirmed = snap.metadata?.fromCache === false;
-      if (confirmed) _audit.designServer++;   // قراءة سيرفر فعلية فقط
-      if (!snap.exists()) { if (confirmed) stop(); return; }
-      _current = _normalize(snap.data());
-      _cacheSet(_current, confirmed);
-      applyThemeColors(_current);
-      if (confirmed) stop();   // بعد التأكيد مفيش داعي للاستماع
+      if (confirmed) { _audit.designServer++; _errTries = 0; }   // قراءة سيرفر فعلية فقط
+      if (!snap.exists()) return;
+      _applyDesign(_normalize(snap.data()), confirmed);
     }, () => {
       _listening = false;
-      if (_tries++ < 70) setTimeout(_listen, 15000);
+      setTimeout(_listen, _retryDelay(_errTries++, 3000));
     });
   } catch (e) {
     /* فشل متزامن في إنشاء الاستماع: ما نسيبهاش معلّقة على true بدون استماع فعلي */
     _listening = false;
-    if (_tries++ < 70) setTimeout(_listen, 15000);
+    setTimeout(_listen, _retryDelay(_errTries++, 3000));
   }
 }
-
-/* الكاش منتهي؟ نستمع فورًا. لسه صالح؟ نستمع لما ينتهي (ولو الموقع رجع للواجهة). */
-(function _startDesignSync() {
-  const age = _cacheAge();
-  if (age >= CACHE_TTL_MS) { _listen(); return; }
-  setTimeout(_listen, Math.max(1000, CACHE_TTL_MS - age + 1000));
-})();
-document.addEventListener("visibilitychange", function () {
-  if (!document.hidden && _cacheAge() >= CACHE_TTL_MS) _listen();
-});
+_listen();
 
 /* ── 2.5) إشعار نشر التصميم (Push) ──
-   التصميم بيتنشر بكتابة واحدة على appSettings/themeColors. الإشعار بيوصل
-   للي فاتح الموقع فورًا (صفر قراءات)، وللي قافل/مش مسموح له بالإشعارات
-   الفتحة الجاية بتقرأ مرة واحدة بعد انتهاء صلاحية النسخة (10 دقايق).
+   التصميم بيتنشر بكتابة واحدة على appSettings/themeColors. الاستماع اللي فوق
+   هو اللي بيوصّل التحديث للي فاتح الموقع (قراءة واحدة)، وللي كان قافل عند أول
+   فتح (نفس القراءة). الإشعار بيفيد بس إنه يوصّل نسخة التصميم نفسها في اللحظة
+   من غير ما التاب يقرأ من السيرفر تاني.
    المفتاح مقفول لحد ما سر حساب خدمة FCM يتضاف للـ Worker. */
-const DESIGN_PUSH_ENABLED = false;
-const DESIGN_PUSH_URL = "https://bliss-gateway.cairohbis.workers.dev/v1/design/publish";
 
 function _cacheVersion() {
   try { return +localStorage.getItem(CACHE_V_KEY) || 0; } catch (e) { return 0; }
@@ -226,11 +234,13 @@ export function applyPushedDesign(payload) {
   if (!payload || typeof payload !== "object") return false;
   const v = Number(payload.v);
   if (!Number.isFinite(v) || v <= 0) return false;
-  if (v <= _cacheVersion()) return false;
+  if (v <= _appliedV) return false;
   const at = Number(payload.at);
   const stamp = Number.isFinite(at) && at > 0 ? at : Date.now();
   const cfg = _normalize(payload.design && typeof payload.design === "object" ? payload.design : payload);
+  cfg.v = v;
   _current = cfg;
+  _appliedV = v;
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(cfg));
     localStorage.setItem(CACHE_AT_KEY, String(stamp));
@@ -582,11 +592,27 @@ async function _save() {
     const uid = (window.currentUser && window.currentUser.uid) || null;
     const colors = {}; KEYS.forEach(k => { colors[k] = _draft.colors[k]; });
     const light = {}; LIGHT_KEYS.forEach(k => { light[k] = _draft.light[k]; });
-    const nextV = Math.max(Number(_current && _current.v) || 0, _cacheVersion()) + 1;
-    await setDoc(_ref(), { colors: colors, glassA: _draft.glassA, glassALight: _draft.glassALight, light: light, lightLocked: !!_current.lightLocked, v: nextV, updatedBy: uid, updatedAt: serverTimestamp() });
-    _current = _clone(_draft);
-    _cacheSet(_current, true);
-    applyThemeColors(_current);
+    /* النشر عبر معاملة: بنقرا الإصدار الحالي في المستند ونكتب اللي بعده في نفس
+       المعاملة، فأي كتابة متأخرة ما ترجّعش المستند لإصدار أقدم، ومستحيل إصدارين
+       ياخدوا نفس الرقم. التكلفة على المالك: قراءة واحدة للتصميم مع كل نشر. */
+    let nextV = 0;
+    await runTransaction(window.db, async (tx) => {
+      const cur = await tx.get(_ref());
+      const docV = cur && cur.exists() ? Number(cur.data() && cur.data().v) || 0 : 0;
+      nextV = Math.max(docV, _appliedV, _cacheVersion()) + 1;
+      tx.set(_ref(), { colors: colors, glassA: _draft.glassA, glassALight: _draft.glassALight, light: light, lightLocked: !!_current.lightLocked, v: nextV, updatedBy: uid, updatedAt: serverTimestamp() });
+    });
+    /* النسخة المحلية لازم تحمل نفس الإصدار اللي اتحفظ فعلًا، وإلا الكاش يفضل
+       على إصدار قديم والنشر اللي بعده ياخد نفس الرقم. لكن لو وصل أثناء انتظار
+       الكتابة إشعار/نسخة بإصدار أحدث، منزلّش الشاشة ولا _appliedV لإصدار أقدم. */
+    const saved = _clone(_draft);
+    saved.v = nextV;
+    if (nextV >= _appliedV) {
+      _current = saved;
+      _appliedV = nextV;
+      _cacheSet(_current, true);
+      applyThemeColors(_current);
+    }
     _notifyDesignPublish(nextV);
     _toast("تم حفظ التصميم وتطبيقه على الموقع", "success");
     closeSiteDesign();

@@ -17,6 +17,10 @@ const SAFE=fs.readFileSync(path.join(REPO,'js/firestore-safe.js'),'utf8')
   .replaceAll('export ','');
 const DESIGN=fs.readFileSync(path.join(REPO,'js/site-design.js'),'utf8');
 const CONSUMERS=['js/bubble-color.js','js/bubble-blur.js','js/other-bubble-color.js','js/settings-modal.js'];
+const DIRS=process.env.FIREBASE_SDK_DIR?[process.env.FIREBASE_SDK_DIR]:[];
+const need=process.env.REQUIRE_REAL_SDK==='1';
+let fb=null;
+try{ if(DIRS.length) fb=require(require.resolve('firebase/firestore',{paths:DIRS})); }catch(e){}
 
 function makeLS(){const m=new Map();return{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),clear:()=>m.clear(),_dump:()=>Object.fromEntries(m)};}
 function snapOf(data,fromCache){return{exists:()=>true,data:()=>data,metadata:{fromCache:!!fromCache}};}
@@ -139,22 +143,17 @@ test('appearance screens read prefs through getAppPrefs, not a private getDoc',(
   }
 });
 
-test('site design is applied from the device copy and only listens when it is stale',()=>{
+test('site design paints from the device copy and keeps one listener for the session',()=>{
   assert.ok(/const CACHE_AT_KEY/.test(DESIGN),'design cache timestamp key');
-  assert.ok(/const CACHE_TTL_MS/.test(DESIGN),'design cache window');
-  assert.ok(/_cacheAge\(\)/.test(DESIGN),'cache age is checked');
-  assert.ok(/if \(age >= CACHE_TTL_MS\) \{ _listen\(\); return; \}/.test(DESIGN),'listener opens only when stale');
-  assert.ok(!/\n_listen\(\);\n/.test(DESIGN),'no unconditional listener at load');
-  assert.ok(/visibilitychange/.test(DESIGN),'re-check when the app returns to the foreground');
-  assert.ok(/localStorage\.setItem\(CACHE_AT_KEY/.test(DESIGN),'the window is stamped from the device copy');
-  assert.ok(/_cacheSet\(_current, confirmed\)/.test(DESIGN),'only a server snapshot stamps the window');
+  assert.ok(/const CACHE_V_KEY/.test(DESIGN),'design version key');
+  assert.ok(/onSnapshot\(_ref\(\)/.test(DESIGN),'the design listener is the only read path');
+  assert.ok(!/CACHE_TTL_MS|DESIGN_RECHECK_MS|visibilitychange/.test(DESIGN),'no TTL gate, no periodic check, no visibility re-listen');
+  assert.ok(!/_cacheAge\(\)/.test(DESIGN),'nothing decides on cache age any more');
+  assert.ok(/localStorage\.setItem\(CACHE_AT_KEY/.test(DESIGN),'the confirmed snapshot still stamps the copy');
+  assert.ok(/_cacheSet\(cfg, confirmed\)/.test(DESIGN),'only a server snapshot stamps the window');
   assert.ok(/snap\.metadata\?\.fromCache === false/.test(DESIGN),'confirmation is explicit, never assumed when metadata is missing');
 });
 
-/* ── SDK حقيقي: المسار اللي بيتقرأ فعلًا لازم يطابق مفتاح الكاش ── */
-const DIRS=[process.env.FIREBASE_SDK_DIR&&process.env.FIREBASE_SDK_DIR+'/node_modules','/tmp/fbsdk/node_modules','/tmp/fbtest/node_modules','.'].filter(Boolean);
-let fb=null;for(const d of DIRS){try{fb=require(require.resolve('firebase/firestore',{paths:[d]}));break}catch(e){}}
-const need=process.env.REQUIRE_REAL_SDK==='1';
 test('real SDK: the prefs ref path matches the cache key and dedups to one attempt',{skip:!fb&&!need},async()=>{
   assert.ok(fb,'firebase SDK required');
   const {initializeApp}=require(require.resolve('firebase/app',{paths:DIRS}));
@@ -280,6 +279,7 @@ function designEnv(ls,opts){
     window:{db:{}},
     console:{log(){},warn(){},error(){}},
     setTimeout:(fn,ms)=>{rec.timers.push(ms);return 1;},
+    clearTimeout:()=>{},
     doc:()=>({path:'appSettings/themeColors'}),
     onSnapshot:()=>{rec.snap++;if(opts&&opts.throwSync)throw Error('sync-fail');return()=>{};},
     setDoc:async()=>{},
@@ -289,25 +289,24 @@ function designEnv(ls,opts){
   vm.runInContext(DESIGN.replace(/^import[^\n]*\n/m,'').replaceAll('export ',''),ctx);
   return {ctx,rec};
 }
-test('site design: a stale device copy opens the listener, a fresh one does not',()=>{
-  const stale=designEnv(makeLS(),{});
-  assert.equal(stale.rec.snap,1,'no cache -> listen once');
+test('site design: every open attaches exactly one listener, like the chat tail',()=>{
+  const cold=designEnv(makeLS(),{});
+  assert.equal(cold.rec.snap,1,'no device copy: one listener');
   const ls=makeLS();
   ls.setItem('_siteDesignCache',JSON.stringify({colors:{},light:{}}));
   ls.setItem('_siteDesignCacheAt',String(Date.now()));
-  const fresh=designEnv(ls,{});
-  assert.equal(fresh.rec.snap,0,'fresh device copy -> zero reads');
-  assert.ok(fresh.rec.timers.some(ms=>ms>0&&ms<=10*60*1000+2000),'listener is scheduled for when the copy expires');
+  const warm=designEnv(ls,{});
+  assert.equal(warm.rec.snap,1,'fresh device copy: still one listener, the design is confirmed on open');
 });
 test('site design: a listener that throws while being created does not stay stuck',()=>{
   const ls=makeLS();
   const env=designEnv(ls,{throwSync:true});
   assert.equal(env.rec.snap,1,'creation was attempted');
   assert.equal(vm.runInContext('_listening',env.ctx),false,'flag reset after a synchronous failure');
-  assert.ok(env.rec.timers.includes(15000),'retry is scheduled');
+  assert.ok(env.rec.timers.some(ms=>ms>=3000),'a retry is scheduled with a backoff delay');
 });
 
-test('site design: a snapshot served from the device cache never renews the window',()=>{
+test('site design: a cached snapshot is applied but never counted as a server read',()=>{
   const ls=makeLS();
   const old=Date.now()-11*60*1000;
   ls.setItem('_siteDesignCache',JSON.stringify({colors:{},light:{}}));
@@ -318,19 +317,19 @@ test('site design: a snapshot served from the device cache never renews the wind
     localStorage:ls,
     document:{documentElement:styleEl,head:styleEl,hidden:false,getElementById:()=>null,querySelector:()=>null,
       createElement:()=>styleEl,addEventListener(){}},
-    window:{db:{}},console:{log(){},warn(){},error(){}},setTimeout:()=>1,
+    window:{db:{}},console:{log(){},warn(){},error(){}},setTimeout:()=>1,clearTimeout:()=>{},
     doc:()=>({path:'appSettings/themeColors'}),
-    onSnapshot:(ref,next)=>{cb=next;return()=>{};},
+    onSnapshot:(ref,x,y)=>{cb=typeof x==='function'?x:y;return()=>{};},
     setDoc:async()=>{},serverTimestamp:()=>({})
   };
   vm.createContext(ctx);
   vm.runInContext(DESIGN.replace(/^import[^\n]*\n/m,'').replaceAll('export ',''),ctx);
-  assert.ok(cb,'a stale device copy opens the listener');
+  assert.ok(cb,'the listener is attached on open');
   cb({exists:()=>true,data:()=>({colors:{},light:{}}),metadata:{fromCache:true}});
-  assert.equal(ls.getItem('_siteDesignCacheAt'),String(old),'a cached snapshot does not renew the window');
+  assert.equal(ls.getItem('_siteDesignCacheAt'),String(old),'a cached snapshot does not restamp the copy');
   assert.equal(ctx.__blissReadAudit.designServer,0,'a cached snapshot is not counted as a server read');
-  cb({exists:()=>true,data:()=>({colors:{},light:{}}),metadata:{fromCache:false}});
-  assert.notEqual(ls.getItem('_siteDesignCacheAt'),String(old),'a server snapshot renews the window');
+  cb({exists:()=>true,data:()=>({colors:{},light:{},v:2}),metadata:{fromCache:false}});
+  assert.notEqual(ls.getItem('_siteDesignCacheAt'),String(old),'a server snapshot stamps the copy');
   assert.equal(ctx.__blissReadAudit.designServer,1,'a server snapshot counts as one read');
 });
 
