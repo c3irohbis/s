@@ -95,10 +95,11 @@
   window._loadAppPrefs = async function(uid) {
     if (!uid || !window.db) return;
     try {
-      const { doc, getDoc, setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
-      const snap = await getDoc(doc(window.db, "users", uid, "settings", "appPrefs"));
-      if (snap.exists()) {
-        const d = snap.data();
+      const { doc, setDoc, getAppPrefs } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+      /* قراءة موحّدة لكل إعدادات المظهر: كاش الجهاز أولاً (صفر قراءات في الفتح
+         العادي) ثم قراءة واحدة مشتركة مع bubble-color / other-bubble-color / bubble-blur */
+      const d = await getAppPrefs(uid);
+      if (d) {
         if (d.theme) {
           /* لو اختيارك المحلي أحدث من المحفوظ على الخادم: نبقيه ونرفعه للخادم —
              بدل ما الثيم (والخلفية) يرجع للقديم بعد ثوانٍ من فتح الموقع */

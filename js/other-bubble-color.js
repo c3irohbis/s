@@ -41,10 +41,11 @@
   async function _load(uid) {
     if (!uid || !window.db) return;
     try {
-      const { doc, getDoc, setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
-      const snap = await getDoc(doc(window.db, "users", uid, "settings", "appPrefs"));
-      if (snap.exists()) {
-        const d = snap.data();
+      const { doc, setDoc, getAppPrefs } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+      /* قراءة موحّدة: كاش الجهاز أولاً (صفر قراءات) ثم قراءة واحدة مشتركة
+         مع باقي شاشات المظهر (bubble-color / bubble-blur / settings-modal) */
+      const d = await getAppPrefs(uid);
+      if (d) {
         let stored = (typeof d.otherBubbleColor === "string" && HEX_RE.test(d.otherBubbleColor)) ? d.otherBubbleColor : null;
         // ترحيل مرة واحدة: الأبيض المخزّن (الافتراضي القديم) => الافتراضي الجديد (أسود)
         if (!d.otherBubbleColorV2) {

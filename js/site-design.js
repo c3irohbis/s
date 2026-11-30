@@ -119,8 +119,34 @@ function _toast(msg, type) {
   } catch (e) {}
 }
 
+/* كاش الجهاز: نسخة التصميم + وقت آخر قراءة من السيرفر.
+   الاستماع لـ appSettings/themeColors بيكلّف قراءة واحدة كل مرة يتفتح فيها
+   الموقع. عشان الفتح العادي يبقى صفر قراءات، بنستخدم النسخة المحفوظة على
+   الجهاز طول ما عمرها أقل من CACHE_TTL_MS، والاستماع بيتفتح بعد انتهاء
+   صلاحيتها (أو لما الموقع يرجع للواجهة وهي منتهية) — فأي تصميم جديد ينشره
+   المالك بيوصل لكل المستخدمين في أول فتح/أول انتهاء صلاحية. */
+const CACHE_AT_KEY = "_siteDesignCacheAt";
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const _audit = globalThis.__blissReadAudit || (globalThis.__blissReadAudit = {
+  prefsServer: 0, prefsMemory: 0, prefsDisk: 0, prefsWrites: 0, designServer: 0
+});
+
 function _cacheGet() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) { return null; } }
-function _cacheSet(cfg) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(cfg)); } catch (e) {} }
+/* confirmed=true فقط لما الـ snapshot جاي من السيرفر. snapshot من كاش
+   IndexedDB بيتطبّق للعرض لكنه ما بيجدّدش العمر — وإلا بيانات قديمة تتجدّد
+   كأنها متأكدة. */
+function _cacheSet(cfg, confirmed) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cfg));
+    if (confirmed) localStorage.setItem(CACHE_AT_KEY, String(Date.now()));
+  } catch (e) {}
+}
+function _cacheAge() {
+  try {
+    const at = +localStorage.getItem(CACHE_AT_KEY) || 0;
+    return at ? Math.max(0, Date.now() - at) : Infinity;
+  } catch (e) { return Infinity; }
+}
 
 /* ── 1) تطبيق الكاش فورًا لمنع الوميض ── */
 let _current = _normalize(_cacheGet());
@@ -128,21 +154,43 @@ if (_cacheGet()) applyThemeColors(_current);
 
 /* ── 2) الاستماع للتغييرات من Firestore (لكل المستخدمين) ── */
 let _tries = 0;
+let _listening = false;
 function _listen() {
+  if (_listening) return;
   if (!window.db) {
     if (_tries++ < 60) setTimeout(_listen, 300);
     return;
   }
-  onSnapshot(_ref(), (snap) => {
-    if (!snap.exists()) return;
-    _current = _normalize(snap.data());
-    _cacheSet(_current);
-    applyThemeColors(_current);
-  }, () => {
+  _listening = true;
+  try {
+    onSnapshot(_ref(), (snap) => {
+      /* تأكيد صريح: snapshot بدون metadata أو جاي من الكاش مش قراءة سيرفر. */
+      const confirmed = snap.metadata?.fromCache === false;
+      if (confirmed) _audit.designServer++;   // قراءة سيرفر فعلية فقط
+      if (!snap.exists()) return;
+      _current = _normalize(snap.data());
+      _cacheSet(_current, confirmed);
+      applyThemeColors(_current);
+    }, () => {
+      _listening = false;
+      if (_tries++ < 70) setTimeout(_listen, 15000);
+    });
+  } catch (e) {
+    /* فشل متزامن في إنشاء الاستماع: ما نسيبهاش معلّقة على true بدون استماع فعلي */
+    _listening = false;
     if (_tries++ < 70) setTimeout(_listen, 15000);
-  });
+  }
 }
-_listen();
+
+/* الكاش منتهي؟ نستمع فورًا. لسه صالح؟ نستمع لما ينتهي (ولو الموقع رجع للواجهة). */
+(function _startDesignSync() {
+  const age = _cacheAge();
+  if (age >= CACHE_TTL_MS) { _listen(); return; }
+  setTimeout(_listen, Math.max(1000, CACHE_TTL_MS - age + 1000));
+})();
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden && _cacheAge() >= CACHE_TTL_MS) _listen();
+});
 
 /* ── 3) نافذة "تصميم موقع" (للمالك) ── */
 let _draft = null;
@@ -272,7 +320,7 @@ async function _toggleLock() {
     await setDoc(_ref(), { lightLocked: v, updatedBy: uid, updatedAt: serverTimestamp() }, { merge: true });
     _current.lightLocked = v;
     if (_draft) _draft.lightLocked = v;
-    _cacheSet(_current);
+    _cacheSet(_current, true);
     applyThemeColors(_current);
     _toast(v ? "تم قفل الوضع الفاتح" : "تم فتح الوضع الفاتح", "success");
   } catch (e) {
@@ -458,7 +506,7 @@ async function _save() {
     const light = {}; LIGHT_KEYS.forEach(k => { light[k] = _draft.light[k]; });
     await setDoc(_ref(), { colors: colors, glassA: _draft.glassA, glassALight: _draft.glassALight, light: light, lightLocked: !!_current.lightLocked, updatedBy: uid, updatedAt: serverTimestamp() });
     _current = _clone(_draft);
-    _cacheSet(_current);
+    _cacheSet(_current, true);
     applyThemeColors(_current);
     _toast("تم حفظ التصميم وتطبيقه على الموقع", "success");
     closeSiteDesign();
