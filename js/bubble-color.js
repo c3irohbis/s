@@ -48,10 +48,11 @@
   async function _load(uid) {
     if (!uid || !window.db) return;
     try {
-      const { doc, getDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
-      const snap = await getDoc(doc(window.db, "users", uid, "settings", "appPrefs"));
-      if (snap.exists()) {
-        const d = snap.data();
+      /* قراءة موحّدة: كاش الجهاز أولاً (صفر قراءات) ثم قراءة واحدة مشتركة
+         مع باقي شاشات المظهر (bubble-blur / other-bubble-color / settings-modal) */
+      const { getAppPrefs } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+      const d = await getAppPrefs(uid);
+      if (d) {
         if (typeof d.bubbleColor === "string" && HEX_RE.test(d.bubbleColor)) {
           _hex = d.bubbleColor;
           _transparent = d.bubbleColorTransparent !== false;

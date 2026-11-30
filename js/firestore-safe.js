@@ -29,7 +29,8 @@ import {
   updateDoc as _rawUpdateDoc,
   deleteDoc as _rawDeleteDoc,
   writeBatch as _rawWriteBatch,
-  runTransaction as _rawRunTransaction
+  runTransaction as _rawRunTransaction,
+  doc as _doc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // Only this non-security preference document is shared. All permission,
@@ -37,6 +38,75 @@ import {
 const _prefsReads = new Map();
 const _prefsTTL = 30000;
 let _prefsAccount = null;
+
+/* عدّاد تشخيصي بسيط (ذاكرة فقط، بدون أي قراءة/كتابة على Firestore) — بيسمح
+   بقياس عدد القراءات الفعلية في الفحص الحقيقي بدل التقدير. */
+const _audit = globalThis.__blissReadAudit || (globalThis.__blissReadAudit = {
+  prefsServer: 0, prefsMemory: 0, prefsDisk: 0, prefsWrites: 0, designServer: 0
+});
+
+/* ── كاش الجهاز لإعدادات المستخدم ──────────────────────────────
+   كل getDoc لـ users/{uid}/settings/appPrefs = قراءة. عشان الفتح العادي
+   يبقى صفر قراءات، بنحفظ آخر نسخة جاية من السيرفر في localStorage
+   ونستخدمها طول ما عمرها أقل من _prefsDiskTTL. أي كتابة من المستخدم
+   نفسه بتمسح/تحدّث الكاش فورًا، فالتغيير بيظهر على طول. */
+const PREFS_DISK_KEY = "_appPrefsCache";
+const PREFS_DISK_TTL = 10 * 60 * 1000;
+function _prefsUidFromPath(path) {
+  const m = /^users\/([^/]+)\/settings\/appPrefs$/.exec(path || "");
+  return m ? m[1] : null;
+}
+function _diskRead(uid) {
+  try {
+    const raw = localStorage.getItem(PREFS_DISK_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || o.uid !== uid || !o.data || typeof o.at !== "number") return null;
+    if (Date.now() - o.at >= PREFS_DISK_TTL) return null;
+    return o.data;
+  } catch (e) { return null; }
+}
+function _diskWrite(uid, data) {
+  try { localStorage.setItem(PREFS_DISK_KEY, JSON.stringify({ uid, at: Date.now(), data })); } catch (e) {}
+}
+function _diskPatch(uid, patch, merge) {
+  try {
+    const raw = localStorage.getItem(PREFS_DISK_KEY);
+    const o = raw ? JSON.parse(raw) : null;
+    if (!o || o.uid !== uid || !o.data) return;
+    o.data = merge ? Object.assign({}, o.data, patch) : Object.assign({}, patch);
+    o.at = Date.now();
+    localStorage.setItem(PREFS_DISK_KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+function _diskDrop() {
+  try { localStorage.removeItem(PREFS_DISK_KEY); } catch (e) {}
+}
+/* حذف المستند: نمسح النسخة المحلية فقط لو هي نفس الحساب، عشان ما نمسحش
+   كاش حساب تاني محفوظ على نفس الجهاز. */
+function _diskDropFor(uid) {
+  try {
+    const raw = localStorage.getItem(PREFS_DISK_KEY);
+    if (!raw) return;
+    const o = JSON.parse(raw);
+    if (!o || o.uid !== uid) return;
+    localStorage.removeItem(PREFS_DISK_KEY);
+  } catch (e) {}
+}
+/* الكتابة المحلية للكاش آمنة فقط لو كل الحقول قيم بسيطة. أي FieldValue
+   (serverTimestamp/increment/deleteField/arrayUnion) أو مسار منقّط أو خريطة
+   متداخلة معناها إن الدمج السطحي ممكن يختلف عن دلالات Firestore — في الحالة
+   دي بنبطل الكاش بدل ما نخزّن نسخة مش مؤكدة، وأول فتح بعدها بيعمل قراءة واحدة. */
+function _patchIsExact(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+  const keys = Object.keys(data);
+  if (!keys.length) return false;
+  return keys.every(function (k) {
+    if (k.indexOf(".") !== -1) return false;
+    const v = data[k];
+    return v === null || typeof v === "string" || typeof v === "number" || typeof v === "boolean";
+  });
+}
 function _prefsKey(ref) {
   const uid = globalThis.currentUser?.uid || null;
   if (uid !== _prefsAccount) { _prefsReads.clear(); _prefsAccount = uid; }
@@ -54,7 +124,8 @@ export async function getDoc(ref) {
   if (!key) return _readDocWithOfflineFallback(ref);
   const existing = _prefsReads.get(key);
   if (existing && existing.db === ref.firestore &&
-      (existing.pending || Date.now()-existing.at < _prefsTTL)) return existing.promise;
+      (existing.pending || Date.now()-existing.at < _prefsTTL)) { _audit.prefsMemory++; return existing.promise; }
+  _audit.prefsServer++;
   const entry = { db: ref.firestore, pending: true, at: 0, promise: null };
   entry.promise = _readDocWithOfflineFallback(ref).then(snapshot => {
     // Offline snapshots may be incomplete/stale. Share that attempt while it is
@@ -66,6 +137,21 @@ export async function getDoc(ref) {
   },error => { if (_prefsReads.get(key) === entry) _prefsReads.delete(key); throw error; });
   _prefsReads.set(key,entry);
   return entry.promise;
+}
+
+/* القارئ الموحّد لإعدادات المستخدم: كاش الجهاز أولاً (صفر قراءات)،
+   وبعده قراءة واحدة مشتركة من السيرفر (نفس dedup الـ getDoc فوق).
+   بيرجّع بيانات المستند أو null لو المستند مش موجود. */
+export async function getAppPrefs(uid) {
+  const u = uid || globalThis.currentUser?.uid;
+  if (!u) return null;
+  const cached = _diskRead(u);
+  if (cached) { _audit.prefsDisk++; return cached; }
+  const snap = await getDoc(_doc(globalThis.db, "users", u, "settings", "appPrefs"));
+  if (!snap || !snap.exists()) return null;
+  const data = snap.data() || null;
+  if (data && snap.metadata && snap.metadata.fromCache === false) _diskWrite(u, data);
+  return data;
 }
 
 export async function getDocs(q) {
@@ -88,7 +174,23 @@ export async function getDocs(q) {
 ══════════════════════════════════════════ */
 function _gate(op, ref, data, opts) {
   const preferenceKey = _prefsKey(ref);
-  if (preferenceKey) _prefsReads.delete(preferenceKey);
+  if (preferenceKey) {
+    _prefsReads.delete(preferenceKey);
+    const uid = _prefsUidFromPath(preferenceKey);
+    if (uid && op === "delete") {
+      /* المستند اتحذف من السيرفر: أي نسخة محلية بقت قديمة، فبنمسحها. */
+      _audit.prefsWrites++;
+      _diskDropFor(uid);
+    } else if (uid && (op === "set" || op === "update")) {
+      _audit.prefsWrites++;
+      /* updateDoc تحديث جزئي بطبيعته، فدمجه لازم يكون دمج مش استبدال.
+         setDoc مع mergeFields دمج جزئي بأسماء حقول مختارة — مش بنحاكيه، فبنبطل الكاش. */
+      const shouldMerge = op === "update" || !!(opts && opts.merge);
+      if (opts && Array.isArray(opts.mergeFields)) _diskDrop();
+      else if (_patchIsExact(data)) _diskPatch(uid, data, shouldMerge);
+      else _diskDrop();
+    }
+  }
   try {
     const g = globalThis.__forumGate;
     if (g && ref && typeof ref.path === "string") g.touch(op, ref.path, data, opts);
