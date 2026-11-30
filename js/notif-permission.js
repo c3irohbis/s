@@ -72,6 +72,11 @@ async function _registerFcmToken(uid, fcmMod, swReg) {
       _fcmOnMessageBound = true;
       fcmMod.onMessage(_fcmMessaging, (payload) => {
         const data = payload.data || {};
+        if (data.type === "design") {
+          /* تصميم جديد: بيتطبق من الحمولة نفسها (صفر قراءات) من غير إشعار ظاهر. */
+          try { window.__blissDesignPush && window.__blissDesignPush(data); } catch (e) {}
+          return;
+        }
         if (data.senderUid && data.senderUid === window.currentUser?.uid) return;
         const curChat = _getCurrentChatIdRef ? _getCurrentChatIdRef() : null;
         if (data.chatType === "private" && data.senderUid === curChat) return;

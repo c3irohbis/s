@@ -286,7 +286,7 @@ function designEnv(ls,opts){
     serverTimestamp:()=>({_methodName:'serverTimestamp'})
   };
   vm.createContext(ctx);
-  vm.runInContext(DESIGN.replace(/^import[^\n]*\n/m,''),ctx);
+  vm.runInContext(DESIGN.replace(/^import[^\n]*\n/m,'').replaceAll('export ',''),ctx);
   return {ctx,rec};
 }
 test('site design: a stale device copy opens the listener, a fresh one does not',()=>{
@@ -324,7 +324,7 @@ test('site design: a snapshot served from the device cache never renews the wind
     setDoc:async()=>{},serverTimestamp:()=>({})
   };
   vm.createContext(ctx);
-  vm.runInContext(DESIGN.replace(/^import[^\n]*\n/m,''),ctx);
+  vm.runInContext(DESIGN.replace(/^import[^\n]*\n/m,'').replaceAll('export ',''),ctx);
   assert.ok(cb,'a stale device copy opens the listener');
   cb({exists:()=>true,data:()=>({colors:{},light:{}}),metadata:{fromCache:true}});
   assert.equal(ls.getItem('_siteDesignCacheAt'),String(old),'a cached snapshot does not renew the window');
