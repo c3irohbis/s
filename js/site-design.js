@@ -61,6 +61,8 @@ function _normalize(raw) {
     LIGHT_KEYS.forEach(k => { if (HEX.test(raw.light[k] || "")) cfg.light[k] = raw.light[k].toLowerCase(); });
   }
   cfg.lightLocked = !!(raw && raw.lightLocked === true);
+  const v = Number(raw && raw.v);
+  if (Number.isFinite(v) && v > 0) cfg.v = v;
   const a = Number(raw && raw.glassA);
   if (isFinite(a) && a >= 0.3 && a <= 1) cfg.glassA = Math.round(a * 100) / 100;
   const al = Number(raw && raw.glassALight);
@@ -126,9 +128,10 @@ function _toast(msg, type) {
    صلاحيتها (أو لما الموقع يرجع للواجهة وهي منتهية) — فأي تصميم جديد ينشره
    المالك بيوصل لكل المستخدمين في أول فتح/أول انتهاء صلاحية. */
 const CACHE_AT_KEY = "_siteDesignCacheAt";
+const CACHE_V_KEY = "_siteDesignCacheV";
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const _audit = globalThis.__blissReadAudit || (globalThis.__blissReadAudit = {
-  prefsServer: 0, prefsMemory: 0, prefsDisk: 0, prefsWrites: 0, designServer: 0
+  prefsServer: 0, prefsMemory: 0, prefsDisk: 0, prefsWrites: 0, designServer: 0, designPush: 0
 });
 
 function _cacheGet() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) { return null; } }
@@ -138,7 +141,11 @@ function _cacheGet() { try { return JSON.parse(localStorage.getItem(CACHE_KEY) |
 function _cacheSet(cfg, confirmed) {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(cfg));
-    if (confirmed) localStorage.setItem(CACHE_AT_KEY, String(Date.now()));
+    if (confirmed) {
+      localStorage.setItem(CACHE_AT_KEY, String(Date.now()));
+      const v = Number(cfg && cfg.v);
+      if (Number.isFinite(v) && v > 0) localStorage.setItem(CACHE_V_KEY, String(v));
+    }
   } catch (e) {}
 }
 function _cacheAge() {
@@ -163,14 +170,23 @@ function _listen() {
   }
   _listening = true;
   try {
-    onSnapshot(_ref(), (snap) => {
+    let unsub = null;
+    /* الاستماع بيتقفل بعد أول snapshot مؤكد: أي تحديث بعده بيوصل بالإشعار،
+       فالاستماع الدايم معناه قراءة إضافية على كل نشر لكل مستخدم متصل. */
+    const stop = () => {
+      if (typeof unsub === "function") { try { unsub(); } catch (e) {} }
+      unsub = null;
+      _listening = false;
+    };
+    unsub = onSnapshot(_ref(), (snap) => {
       /* تأكيد صريح: snapshot بدون metadata أو جاي من الكاش مش قراءة سيرفر. */
       const confirmed = snap.metadata?.fromCache === false;
       if (confirmed) _audit.designServer++;   // قراءة سيرفر فعلية فقط
-      if (!snap.exists()) return;
+      if (!snap.exists()) { if (confirmed) stop(); return; }
       _current = _normalize(snap.data());
       _cacheSet(_current, confirmed);
       applyThemeColors(_current);
+      if (confirmed) stop();   // بعد التأكيد مفيش داعي للاستماع
     }, () => {
       _listening = false;
       if (_tries++ < 70) setTimeout(_listen, 15000);
@@ -191,6 +207,68 @@ function _listen() {
 document.addEventListener("visibilitychange", function () {
   if (!document.hidden && _cacheAge() >= CACHE_TTL_MS) _listen();
 });
+
+/* ── 2.5) إشعار نشر التصميم (Push) ──
+   التصميم بيتنشر بكتابة واحدة على appSettings/themeColors. الإشعار بيوصل
+   للي فاتح الموقع فورًا (صفر قراءات)، وللي قافل/مش مسموح له بالإشعارات
+   الفتحة الجاية بتقرأ مرة واحدة بعد انتهاء صلاحية النسخة (10 دقايق).
+   المفتاح مقفول لحد ما سر حساب خدمة FCM يتضاف للـ Worker. */
+const DESIGN_PUSH_ENABLED = false;
+const DESIGN_PUSH_URL = "https://bliss-gateway.cairohbis.workers.dev/v1/design/publish";
+
+function _cacheVersion() {
+  try { return +localStorage.getItem(CACHE_V_KEY) || 0; } catch (e) { return 0; }
+}
+
+/* تطبيق تصميم وصل مع إشعار. المقارنة برقم إصدار متزايد (مش بساعة الجهاز،
+   لأن ساعة المالك وساعة المستخدم ممكن يختلفوا). ما بيعملش أي قراءة. */
+export function applyPushedDesign(payload) {
+  if (!payload || typeof payload !== "object") return false;
+  const v = Number(payload.v);
+  if (!Number.isFinite(v) || v <= 0) return false;
+  if (v <= _cacheVersion()) return false;
+  const at = Number(payload.at);
+  const stamp = Number.isFinite(at) && at > 0 ? at : Date.now();
+  const cfg = _normalize(payload.design && typeof payload.design === "object" ? payload.design : payload);
+  _current = cfg;
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cfg));
+    localStorage.setItem(CACHE_AT_KEY, String(stamp));
+    localStorage.setItem(CACHE_V_KEY, String(v));
+  } catch (e) {}
+  applyThemeColors(_current);
+  _audit.designPush++;
+  return true;
+}
+
+/* نقطة الاستقبال اللي رسالة FCM بتنادي عليها (js/notif-permission.js). */
+export function handleDesignPush(data) {
+  if (!data || typeof data !== "object") return false;
+  let payload = data;
+  if (typeof data.payload === "string") {
+    try { payload = JSON.parse(data.payload); } catch (e) { return false; }
+  }
+  return applyPushedDesign(payload);
+}
+
+/* نداء الـ Worker بعد نجاح النشر. فشل الإشعار ما بيأثرش على النشر أبدًا. */
+async function _notifyDesignPublish(v) {
+  if (!DESIGN_PUSH_ENABLED) return;
+  try {
+    const t = window.currentUser && window.currentUser.getIdToken ? await window.currentUser.getIdToken() : null;
+    if (!t) return;
+    await fetch(DESIGN_PUSH_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
+      /* بنبعت التصميم نفسه مع الإصدار: الـ Worker بيحطه في الرسالة زي ما هو،
+         فمافيش قراءة Firestore على مستوى النشر ولا عند المستخدم. */
+      body: JSON.stringify({ v: v, design: _current })
+    });
+  } catch (e) { /* الإشعار اختياري */ }
+}
+
+/* نقطة الاستقبال لرسائل FCM (بتتنادى من معالج onMessage في notif-permission.js) */
+if (typeof window !== "undefined") window.__blissDesignPush = handleDesignPush;
 
 /* ── 3) نافذة "تصميم موقع" (للمالك) ── */
 let _draft = null;
@@ -504,10 +582,12 @@ async function _save() {
     const uid = (window.currentUser && window.currentUser.uid) || null;
     const colors = {}; KEYS.forEach(k => { colors[k] = _draft.colors[k]; });
     const light = {}; LIGHT_KEYS.forEach(k => { light[k] = _draft.light[k]; });
-    await setDoc(_ref(), { colors: colors, glassA: _draft.glassA, glassALight: _draft.glassALight, light: light, lightLocked: !!_current.lightLocked, updatedBy: uid, updatedAt: serverTimestamp() });
+    const nextV = Math.max(Number(_current && _current.v) || 0, _cacheVersion()) + 1;
+    await setDoc(_ref(), { colors: colors, glassA: _draft.glassA, glassALight: _draft.glassALight, light: light, lightLocked: !!_current.lightLocked, v: nextV, updatedBy: uid, updatedAt: serverTimestamp() });
     _current = _clone(_draft);
     _cacheSet(_current, true);
     applyThemeColors(_current);
+    _notifyDesignPublish(nextV);
     _toast("تم حفظ التصميم وتطبيقه على الموقع", "success");
     closeSiteDesign();
   } catch (e) {
