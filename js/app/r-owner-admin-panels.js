@@ -1,6 +1,6 @@
 import { AuthorityClient } from "../authority-client.js";
 /* split from js/app-main.js (block R_owner_admin_panels) — verbatim code; cross-module state writes go through __set_* helpers */
-import { collection, doc, getCountFromServer, getDocs, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, doc, documentId, getCountFromServer, getDocs, limit, orderBy, query, startAfter, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { ROLES, db } from "./a-init-config.js";
 import { AUDIT_ACTIONS, writeAuditLog } from "./c-upload-audit-stub.js";
 import { canModifyUser, canSetRole, currentRole, currentUser, displayEmail, isOwner } from "./d-state-roles-email.js";
@@ -8,6 +8,25 @@ import { confirm } from "./e-toast-confirm.js";
 import { toggleChatBan } from "./n-admin-ban-unban.js";
 import { renderUserDisplay } from "./s-badges-display.js";
 import { esc } from "./v-profile-cards-picctx.js";
+/* قراءة محدودة لدليل المستخدمين: صفحات 300، مفيش استعلام بلا حد.
+   لو صفحة فشلت بعد ما جمعنا صفحات، نعرض اللي اتجمع بدل ما نضيّع الكل. */
+const USERS_PAGE = 300;
+const USERS_MAX_PAGES = 100;
+async function _pagedUsers(scopeClauses) {
+  const rows = [];
+  let cursor = null;
+  for (let page = 0; page < USERS_MAX_PAGES; page++) {
+    const clauses = [...(scopeClauses || []), orderBy(documentId(), "asc")];
+    if (cursor) clauses.push(startAfter(cursor));
+    let snap;
+    try { snap = await getDocs(query(collection(db, "users"), ...clauses, limit(USERS_PAGE))); }
+    catch (e) { if (rows.length) { console.warn("users page failed, showing loaded pages:", e?.code || e); break; } throw e; }
+    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+    if (snap.docs.length < USERS_PAGE) break;
+    cursor = snap.docs[snap.docs.length - 1];
+  }
+  return rows;
+}
 /* ══════════════════════════════════════════
    OWNER PANEL — Stats & User Management
 ══════════════════════════════════════════ */
@@ -42,12 +61,12 @@ async function loadOwnerStats() {
   if (_ownerStatsPending) return _ownerStatsPending;
   _ownerStatsPending = (async () => {
     try {
-      const usersRef = collection(db, "users");
+      /* عدّادات فقط (getCountFromServer) — لا تقرأ أي مستند */
       const counts = await Promise.all([
-        getCountFromServer(usersRef),
-        getCountFromServer(query(usersRef, where("role", "==", ROLES.ADMIN))),
-        getCountFromServer(query(usersRef, where("isBanned", "==", true))),
-        getCountFromServer(query(usersRef, where("role", "==", ROLES.USER)))
+        getCountFromServer(collection(db, "users")),
+        getCountFromServer(query(collection(db, "users"), where("role", "==", ROLES.ADMIN))),
+        getCountFromServer(query(collection(db, "users"), where("isBanned", "==", true))),
+        getCountFromServer(query(collection(db, "users"), where("role", "==", ROLES.USER)))
       ]);
       const [total, admins, banned, users] = counts.map(snap => snap.data().count);
       document.getElementById("statTotal").textContent = total;
@@ -67,9 +86,7 @@ async function loadOwnerUsers() {
   const list = document.getElementById("ownerUsersList");
   list.innerHTML = `<div class="spinner"></div>`;
   try {
-    const snap = await getDocs(collection(db, "users"));
-    _allOwnerUsers = [];
-    snap.forEach(docu => _allOwnerUsers.push({ id: docu.id, ...docu.data() }));
+    _allOwnerUsers = await _pagedUsers([]);
     renderOwnerUsers(_allOwnerUsers);
   } catch(e) {
     list.innerHTML = `<div class="empty-state">خطأ في تحميل المستخدمين</div>`;
@@ -222,14 +239,15 @@ async function loadAdminUsers() {
   if (!list) return;
   list.innerHTML = `<div class="spinner"></div>`;
   try {
-    const snap = await getDocs(collection(db, "users"));
-    const _allFetched = [];
-    snap.forEach(docu => _allFetched.push({ id: docu.id, ...docu.data() }));
     // ✅ Admin Isolation: الأونر يبقى Global بلا فلترة — الأدمن العادي يرى فقط
     // المستخدمين اللي user.worldId بتاعهم يطابق currentUserWorldId(). مستخدم
     // بلا worldId لا يُعامَل كأنه تابع لعالم الأدمن.
     const _myWorld = (typeof window.currentUserWorldId === "function") ? window.currentUserWorldId() : null;
-    _allAdminUsers = isOwner() ? _allFetched : _allFetched.filter(u => u.worldId === _myWorld);
+    const _owner = isOwner();
+    if (!_owner && !_myWorld) { _allAdminUsers = []; renderAdminUsers(_allAdminUsers); return; }
+    /* الأدمن العادي: القراءة نفسها محدودة بعالمه (مش فلترة بعد قراءة العالم كله) */
+    const _allFetched = await _pagedUsers(_owner ? [] : [where("worldId", "==", _myWorld)]);
+    _allAdminUsers = _owner ? _allFetched : _allFetched.filter(u => u.worldId === _myWorld);
     renderAdminUsers(_allAdminUsers);
   } catch(e) {
     list.innerHTML = `<div class="empty-state">خطأ في التحميل</div>`;

@@ -1,17 +1,14 @@
 /* split from js/app-main.js (block K_usercache_publicid) — verbatim code; cross-module state writes go through __set_* helpers */
-import { collection, doc, getCountFromServer, getDoc, documentId, getDocs, limit, orderBy, query, startAfter, Timestamp, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, doc, documentId, endAt, getDoc, getDocs, limit, orderBy, query, startAfter, startAt, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { OWNER_UID, db } from "./a-init-config.js";
 /* ══════════════════════════════════════════
    USER CACHE — TTL + Batch
    _userCache:     uid → { data, ts }
-   _allUsersCache: full users array (5-min TTL)
    _userFetchQ:    pending batch-fetch promises
 ══════════════════════════════════════════ */
 const CACHE_TTL_MS = 5 * 60 * 1000;  // 5 دقائق
 let _userCache     = {};
 Object.defineProperty(window, '_userCache', { get: () => _userCache, configurable: true }); // ← bridge: محتاجها js/chat-core.js (appendChatMsg قراءة فقط)
-let _allUsersCache = null;
-let _allUsersCacheTs = 0;
 const _userFetchQ  = {};  // uid → Promise (لمنع التحميل المتوازي)
 
 async function _getUser(uid) {
@@ -38,159 +35,132 @@ async function _getUser(uid) {
 window._getUserProfile = _getUser;
 
 
-// Share the complete world result without broadening a failed scoped query.
-// Pagination/substring search is a separate migration, not a silent result cap.
-let _worldUsersCache = null, _worldUsersCacheTs = 0, _worldUsersCacheW = null;
-let _worldUsersCacheUid = null, _worldUsersPending = null;
-
 /* ══════════════════════════════════════════
-   MEMBERS CACHE — أعضاء العالم على الجهاز (IndexedDB)
-   ▸ المفتاح [حساب، عالم، معرّف]: حسابان/عالمان لا يمتزجان.
-   ▸ فتح/إغلاق التطبيق = 0 قراءات (يُعرض المخزَّن). مرّة كل 10 دقائق كحد
-     أقصى يُسأل السيرفر سؤالًا واحدًا: عدّ أعضاء العالم (قراءة واحدة).
-   ▸ نفس العدد = لا شيء آخر. زاد العدد = يُقرأ الجدد فقط (createdAt بعد
-     آخر مخزَّن، يحتاج فهرس worldId+createdAt؛ بدونه أو لو لم يتطابق
-     العدد = إعادة قراءة كاملة للعالم مرة). نقص العدد = إعادة قراءة.
-   ▸ تعديل اسم/صورة عضو لا يظهر بالعدّ: يتحدّث بفتح بروفايله أو بإعادة
-     كاملة أسبوعيًا. (عضوان بدّلا مكانيهما بنفس العدد: نفس الأسبوع.)
-   ▸ IndexedDB غير متاحة أو فشلت = المسار الكامل القديم بدون كاش.
+   WORLD DIRECTORY — قراءات محدودة فقط
+   ▸ مفيش أي مسار بيقرأ كل مستخدمي العالم: كل استعلام له حد أقصى ثابت.
+   ▸ @ والبحث في الأعضاء: استعلام بادئة الاسم (حد 20 صف) — ولو الفهرس
+     المركّب users(worldId, name) لسه مش موجود على المشروع، البديل تصفّح
+     صفحات 30 بحد أقصى 4 صفحات.
+   ▸ قائمة الأعضاء: صفحات 30 بالترتيب (js/members-list.js).
+   ▸ لا كاش كامل على الجهاز: الكاش الكامل نفسه كان الثغرة.
 ══════════════════════════════════════════ */
-const MEMBERS_DB = "bliss-members-cache", MEMBERS_STORE = "members", MEMBERS_META = "\u0000meta";
-const MEMBERS_PROBE_MS = 10 * 60 * 1000, MEMBERS_FULL_MS = 7 * 24 * 60 * 60 * 1000;
-function _mTsPair(v) { const ms = v.toMillis?.() ?? v.getTime?.() ?? 0; const s = typeof v.seconds === "number" ? v.seconds : Math.floor(ms / 1000); const n = typeof v.nanoseconds === "number" ? v.nanoseconds : (ms - s * 1000) * 1e6; return [s, n]; }
-function _mSer(v) { if (v && typeof v.toMillis === "function") return { __ts: _mTsPair(v) }; if (Array.isArray(v)) return v.map(_mSer); if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = _mSer(v[k]); return o; } return v; }
-function _mDeser(v) {
-  if (v && typeof v === "object" && Array.isArray(v.__ts) && Object.keys(v).length === 1) { const ms = v.__ts[0] * 1000 + Math.floor(v.__ts[1] / 1e6); return { seconds: v.__ts[0], nanoseconds: v.__ts[1], toMillis: () => ms, toDate: () => new Date(ms) }; }
-  if (Array.isArray(v)) return v.map(_mDeser);
-  if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = _mDeser(v[k]); return o; }
-  return v;
+const DIRECTORY_PAGE_SIZE = 30;      // نفس حجم صفحة قائمة الأعضاء
+const DIRECTORY_SEARCH_LIMIT = 20;   // أقصى صفوف في قائمة @
+const SEARCH_SCAN_PAGES = 4;         // بديل محدود: 4 × 30 = 120 عضوًا كحد أقصى
+let _prefixIndexMissing = false;     // فشل فهرس البادئة مرة = البديل باقي الجلسة
+let _publicIdIndexMissing = false;
+let _searchCacheKey = null;
+const _searchCache = new Map();      // "uid|world|q|limit" → { at, list }
+const _searchPending = new Map();    // نفس المفتاح → وعد جاري (منع تكرار الاستعلام)
+
+const _directoryKey = () => JSON.stringify([window.currentUser?.uid || null, window.activeWorldContext?.() || null]);
+function _directoryCurrent(uid, w) { return window.currentUser?.uid === uid && (window.activeWorldContext?.() || null) === w; }
+function _isMissingIndex(e) { return e?.code === "failed-precondition" || /requires an index/i.test(e?.message || ""); }
+function _isNumericId(v) { return /^\d{3,6}$/.test(v); }
+function _matchesSearch(u, needle) {
+  if (!needle) return true;
+  if (String(u?.name || "").toLowerCase().startsWith(needle)) return true;
+  return _isNumericId(needle) && String(u?.publicId || "") === needle;
 }
-function _mReq(req) { return new Promise((res, rej) => { req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }); }
-function _mIdb() { return typeof indexedDB !== "undefined" && indexedDB ? indexedDB : null; }
-async function _mOpen() {
-  const idb = _mIdb(); if (!idb) return null;
-  const req = idb.open(MEMBERS_DB, 1);
-  req.onupgradeneeded = () => { req.result.createObjectStore(MEMBERS_STORE, { keyPath: ["account", "world", "id"] }); };
-  return await _mReq(req);
+
+/* بادئة الاسم داخل العالم — حد أقصى ثابت. يحتاج فهرس users(worldId ASC, name ASC). */
+async function _prefixWorldUsers(text, limitN) {
+  const uid = window.currentUser?.uid || null, w = window.activeWorldContext?.() || null;
+  if (!uid || !w) return [];
+  const t = String(text ?? "").trim();
+  const clauses = [where("worldId", "==", w), orderBy("name")];
+  if (t) clauses.push(startAt(t), endAt(t + "\uf8ff"));
+  const snap = await getDocs(query(collection(db, "users"), ...clauses, limit(limitN)));
+  if (!_directoryCurrent(uid, w)) throw new Error("Directory context changed");
+  return snap.docs.map(d => ({ id: d.id, uid: d.id, ...d.data() }));
 }
-const _mRange = (a, w) => IDBKeyRange.bound([a, w], [a, w, []]);
-async function _mLoad(account, world) {
-  let mdb = null;
-  try {
-    mdb = await _mOpen(); if (!mdb) return null;
-    const store = mdb.transaction(MEMBERS_STORE, "readonly").objectStore(MEMBERS_STORE);
-    const rows = await new Promise((res, rej) => { const out = []; const r = store.openCursor(_mRange(account, world), "next"); r.onerror = () => rej(r.error); r.onsuccess = () => { const c = r.result; if (!c) return res(out); out.push(c.value); c.continue(); }; });
-    const meta = rows.find(r => r.id === MEMBERS_META)?.meta;
-    if (!meta) return null;
-    return { meta, users: rows.filter(r => r.id !== MEMBERS_META).map(r => ({ id: r.id, uid: r.id, ...(_mDeser(r.data) || {}) })) };
-  } catch (e) { return null; } finally { try { mdb?.close(); } catch (e2) {} }
+
+/* publicId مطابق تمامًا داخل العالم — حد أقصى ثابت. يحتاج فهرس users(worldId ASC, publicId ASC). */
+async function _publicIdWorldUsers(id, limitN) {
+  const uid = window.currentUser?.uid || null, w = window.activeWorldContext?.() || null;
+  if (!uid || !w || !_isNumericId(id)) return [];
+  const snap = await getDocs(query(collection(db, "users"),
+    where("worldId", "==", w), where("publicId", "==", id), limit(limitN)));
+  if (!_directoryCurrent(uid, w)) throw new Error("Directory context changed");
+  return snap.docs.map(d => ({ id: d.id, uid: d.id, ...d.data() }));
 }
-/* users: مصفوفة المستخدمين الكاملة المراد حفظها. replace=true: امسح غيرهم. */
-async function _mSave(account, world, users, meta, replace) {
-  let mdb = null;
-  try {
-    mdb = await _mOpen(); if (!mdb) return false;
-    const tx = mdb.transaction(MEMBERS_STORE, "readwrite");
-    const store = tx.objectStore(MEMBERS_STORE);
-    const writeAll = () => {
-      for (const u of users) {
-        const data = { ...u }; delete data.id; delete data.uid;
-        if (!window.isOwner?.()) delete data.email; // لا نخزّن إيميلات الأعضاء على جهاز غير المالك
-        store.put({ account, world, id: u.id, data: _mSer(data) });
-      }
-      store.put({ account, world, id: MEMBERS_META, meta });
-    };
-    /* لا await قبل أول put: المعاملة تبقى نشطة، والكتابة تتم داخل نفس دورة أحداث IndexedDB */
-    if (replace) {
-      const r = store.openCursor(_mRange(account, world), "next");
-      r.onsuccess = () => { const c = r.result; if (!c) return writeAll(); c.delete(); c.continue(); };
-    } else writeAll();
-    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
-    return true;
-  } catch (e) { return false; } finally { try { mdb?.close(); } catch (e2) {} }
-}
-function _mNewest(users, prev) {
-  let best = prev || null;
-  for (const u of users) {
-    const c = u.createdAt; if (!c || typeof c.toMillis !== "function") continue;
-    const p = _mTsPair(c), id = String(u.id);
-    if (!best || p[0] > best[0] || (p[0] === best[0] && (p[1] > best[1] || (p[1] === best[1] && id > best[2])))) best = [p[0], p[1], id];
+
+/* بديل بلا فهرس: تصفّح صفحات 30 وتصفية على الجهاز — بحد أقصى SEARCH_SCAN_PAGES صفحة. */
+async function _scannedWorldUsers(text, limitN) {
+  const uid = window.currentUser?.uid || null, w = window.activeWorldContext?.() || null;
+  if (!uid || !w) return [];
+  const needle = String(text ?? "").trim().toLowerCase();
+  const out = [], seen = new Set();
+  let cursor = null;
+  for (let page = 0; page < SEARCH_SCAN_PAGES && out.length < limitN; page++) {
+    const clauses = [where("worldId", "==", w), orderBy(documentId(), "asc")];
+    if (cursor) clauses.push(startAfter(cursor));
+    const snap = await getDocs(query(collection(db, "users"), ...clauses, limit(DIRECTORY_PAGE_SIZE)));
+    if (!_directoryCurrent(uid, w)) throw new Error("Directory context changed");
+    snap.docs.forEach(d => {
+      if (seen.has(d.id)) return;
+      seen.add(d.id);
+      const u = { id: d.id, uid: d.id, ...d.data() };
+      if (_matchesSearch(u, needle)) out.push(u);
+    });
+    if (snap.docs.length < DIRECTORY_PAGE_SIZE) break;
+    cursor = snap.docs[snap.docs.length - 1];
   }
-  return best;
+  return out.slice(0, limitN);
 }
-async function _mFullRead(w) {
-  const [ws, os] = await Promise.all([
-    w ? getDocs(query(collection(db, "users"), where("worldId", "==", w))) : null,
-    getDoc(doc(db, "users", OWNER_UID))
-  ]);
-  const seen = new Set(), list = [];
-  [...(ws ? ws.docs : []), ...(os.exists() ? [os] : [])].forEach(d => {
-    if (seen.has(d.id)) return;
-    seen.add(d.id);
-    list.push({ id: d.id, uid: d.id, ...d.data() });
-  });
-  const wl = ws ? ws.docs.map(d => d.id) : [];
-  return { list, count: wl.length, worldIds: new Set(wl) };
+
+/* البحث الوحيد المستخدم في @ وفي بحث قائمة الأعضاء. لا يقرأ العالم كله أبدًا. */
+async function _searchWorldUsers(text, opts) {
+  const uid = window.currentUser?.uid || null, w = window.activeWorldContext?.() || null;
+  if (!uid || !w) return [];
+  const dk = _directoryKey();
+  if (dk !== _searchCacheKey) { _searchCache.clear(); _searchCacheKey = dk; }
+  const limitN = Math.min(Math.max(Number(opts?.limit) || DIRECTORY_SEARCH_LIMIT, 1), 50);
+  const t = String(text ?? "").trim();
+  const ck = JSON.stringify([uid, w, t, limitN]);
+  const hit = _searchCache.get(ck);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.list;
+  if (_searchPending.has(ck)) return _searchPending.get(ck);
+  const pending = _runSearch(ck, uid, w, t, limitN);
+  _searchPending.set(ck, pending);
+  try { return await pending; } finally { if (_searchPending.get(ck) === pending) _searchPending.delete(ck); }
 }
-/* يرجع { list, cached } — cached=true لو لم تُقرأ أي بيانات أعضاء من فايربيز */
-async function _loadMembers(uid, w, current) {
-  const stored = w ? await _mLoad(uid, w) : null;
-  const now = Date.now();
-  if (stored && now - stored.meta.checkedAt < MEMBERS_PROBE_MS && now - stored.meta.fullAt < MEMBERS_FULL_MS) return stored.users;
-  const full = async () => {
-    let r;
-    try { r = await _mFullRead(w); }
-    catch (e) { if (stored && current()) { console.warn("[members] full refresh failed, using device copy:", e?.code || e); return stored.users; } throw e; }
-    if (!current()) throw new Error("Directory context changed");
-    /* المؤشر من أعضاء العالم فقط: createdAt المالك (خارج العالم) لا يدخل فيه */
-    if (w) await _mSave(uid, w, r.list, { count: r.count, newest: _mNewest(r.list.filter(u => r.worldIds.has(u.id)), null), checkedAt: Date.now(), fullAt: Date.now() }, true);
-    return r.list;
-  };
-  if (!stored || now - stored.meta.fullAt >= MEMBERS_FULL_MS) return full();
-  let count;
-  try { count = (await getCountFromServer(query(collection(db, "users"), where("worldId", "==", w)))).data().count; }
-  catch (e) { console.warn("[members] probe failed, using device copy:", e?.code || e); return stored.users; }
-  if (!current()) throw new Error("Directory context changed");
-  const meta = stored.meta;
-  if (count === meta.count) { await _mSave(uid, w, [], { ...meta, checkedAt: Date.now() }, false); return stored.users; }
-  if (count > meta.count) {
+
+async function _runSearch(ck, uid, w, t, limitN) {
+  let list;
+  if (!_prefixIndexMissing) {
+    try { list = await _prefixWorldUsers(t, limitN); }
+    catch (e) {
+      if (!_isMissingIndex(e)) throw e;
+      _prefixIndexMissing = true;
+      list = await _scannedWorldUsers(t, limitN);
+    }
+  } else list = await _scannedWorldUsers(t, limitN);
+  if (_isNumericId(t) && !_publicIdIndexMissing && list.length < limitN) {
     try {
-      const q = meta.newest
-        ? query(collection(db, "users"), where("worldId", "==", w), orderBy("createdAt"), orderBy(documentId()), startAfter(new Timestamp(meta.newest[0], meta.newest[1]), meta.newest[2]))
-        : null;
-      if (q) {
-        const snap = await getDocs(q);
-        if (!current()) throw new Error("Directory context changed");
-        const added = snap.docs.map(d => ({ id: d.id, uid: d.id, ...d.data() })).filter(u => !stored.users.some(x => x.id === u.id));
-        if (added.length === count - meta.count) {
-          const merged = [...stored.users, ...added];
-          await _mSave(uid, w, added, { count, newest: _mNewest(added, meta.newest), checkedAt: Date.now(), fullAt: meta.fullAt }, false);
-          return merged;
-        }
-      }
-    } catch (e) { if (/context changed/.test(e?.message || "")) throw e; /* فهرس ناقص أو غيره: إعادة كاملة آمنة */ }
+      const byId = await _publicIdWorldUsers(t, limitN - list.length);
+      const have = new Set(list.map(u => u.id));
+      list = list.concat(byId.filter(u => !have.has(u.id)));
+    } catch (e) {
+      if (!_isMissingIndex(e)) throw e;
+      _publicIdIndexMissing = true;
+    }
   }
-  return full();
+  /* المالك بره نطاق العالم: يُضم لو طابق البحث (زي ما كان قبل كده) */
+  if (OWNER_UID && !list.some(u => u.id === OWNER_UID)) {
+    try {
+      const owner = await _getUser(OWNER_UID);
+      if (owner?.name && _matchesSearch({ ...owner, id: OWNER_UID }, t.toLowerCase())) {
+        list = [{ id: OWNER_UID, uid: OWNER_UID, ...owner }, ...list];
+      }
+    } catch (e) {}
+  }
+  list = list.slice(0, limitN);
+  if (_searchCache.size > 200) _searchCache.clear();
+  _searchCache.set(ck, { at: Date.now(), list });
+  return list;
 }
-async function _getWorldUsers() {
-  const w = window.activeWorldContext?.() || null;
-  const uid = window.currentUser?.uid || null;
-  if (!uid) throw new Error("Directory requires a signed-in account");
-  const current = () => window.currentUser?.uid === uid && (window.activeWorldContext?.() || null) === w;
-  if (_worldUsersCache && _worldUsersCacheUid === uid && _worldUsersCacheW === w && Date.now() - _worldUsersCacheTs < MEMBERS_PROBE_MS) return _worldUsersCache;
-  if (_worldUsersPending?.uid === uid && _worldUsersPending.w === w) return _worldUsersPending.promise;
-  const pending = { uid, w, promise: null };
-  pending.promise = (async () => {
-    const list = await _loadMembers(uid, w, current);
-    if (!current()) throw new Error("Directory context changed");
-    list.forEach(u => { _userCache[u.id] = { data: u, ts: Date.now() }; });
-    _worldUsersCache = list; _worldUsersCacheW = w; _worldUsersCacheUid = uid; _worldUsersCacheTs = Date.now();
-    return list;
-  })().finally(() => { if (_worldUsersPending === pending) _worldUsersPending = null; });
-  _worldUsersPending = pending;
-  return pending.promise;
-}
-window._getWorldUsers = _getWorldUsers;
+window._searchWorldUsers = _searchWorldUsers;
 
 /* ══════════════════════════════════════════
    _generatePublicId — إنشاء معرف عام فريد
@@ -268,6 +238,4 @@ async function _ensurePublicId(uid) {
 window._ensurePublicId = _ensurePublicId;
 
 export function __set__userCache(v){ _userCache = v; return v; }
-export function __set__allUsersCache(v){ _allUsersCache = v; return v; }
-export function __set__worldUsersCache(v){ _worldUsersCache = v; return v; }
-export { CACHE_TTL_MS, _allUsersCache, _ensurePublicId, _generatePublicId, _getUser, _getWorldUsers, _userCache, _worldUsersCache };
+export { CACHE_TTL_MS, _ensurePublicId, _generatePublicId, _getUser, _searchWorldUsers, _userCache };

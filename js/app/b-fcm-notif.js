@@ -1,11 +1,13 @@
 import { uploadMedia } from '../media-upload.js';
 /* split from js/app-main.js (block B_fcm_notif) — verbatim code; cross-module state writes go through __set_* helpers */
-import { addDoc, collection, doc, getDoc, getDocsFromServer, limit, onSnapshot, query, runTransaction, serverTimestamp, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { addDoc, collection, doc, documentId, getDoc, getDocsFromServer, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, startAfter, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { fcmSupported, showForegroundNotif } from "../notif-permission.js";
 import { OWNER_UID, db } from "./a-init-config.js";
 import { currentUser, isAdmin, isOwner } from "./d-state-roles-email.js";
-import { _getWorldUsers } from "./k-usercache-publicid.js";
 import { _currentChatId } from "./l-requests-chat-helpers-ban.js";
+/* كل قراءة دليل محدودة: صفحات 300 في إشعار المحتوى */
+const NOTIFY_DIRECTORY_PAGE = 300;
+const NOTIFY_DIRECTORY_MAX_PAGES = 100;
 async function _sendNotification(recipientUid, title, body, data) {
   if (!recipientUid || recipientUid === currentUser?.uid) return;
   try {
@@ -61,14 +63,24 @@ async function _notifyAllUsers(title, body, data, context) {
   }
   let directory;
   try {
-    directory = await getDocsFromServer(query(collection(db, "users"), where("worldId", "==", worldId)));
-    if (directory.metadata?.fromCache) throw new Error("Content notification directory is not server-confirmed");
+    /* صفحات 300: كل استعلام محدود، ولا قراءة بلا حد للعالم */
+    directory = [];
+    let cursor = null;
+    for (let page = 0; page < NOTIFY_DIRECTORY_MAX_PAGES; page++) {
+      const clauses = [where("worldId", "==", worldId), orderBy(documentId(), "asc")];
+      if (cursor) clauses.push(startAfter(cursor));
+      const snap = await getDocsFromServer(query(collection(db, "users"), ...clauses, limit(NOTIFY_DIRECTORY_PAGE)));
+      if (snap.metadata?.fromCache) throw new Error("Content notification directory is not server-confirmed");
+      snap.docs.forEach(d => directory.push(d));
+      if (snap.docs.length < NOTIFY_DIRECTORY_PAGE) break;
+      cursor = snap.docs[snap.docs.length - 1];
+    }
   } catch (_) {
     result.directoryFailed = true;
     return result;
   }
   const recipients = new Set();
-  directory.docs.forEach(d => { if (d.data().worldId === worldId) recipients.add(d.id); });
+  directory.forEach(d => { if (d.data().worldId === worldId) recipients.add(d.id); });
   recipients.add(OWNER_UID);
   recipients.delete(senderUid);
   const ids = [...recipients];
@@ -132,34 +144,8 @@ async function _notifyPrivateMsg(peerUid, senderName, text) {
 window._notifyPrivateMsg = _notifyPrivateMsg; // ← تصدير: محتاجها js/chat-core.js (module منفصل)
 window._sendNotification = _sendNotification; // ← تصدير فقط (للمكالمات: js/calls.js) — بدون تغيير المسار
 
-/* ── Mention notification (@name) ── */
-async function _notifyMentions(text, senderName) {
-  const mentionRe = /@([\u0600-\u06FFa-zA-Z0-9_\u200c]+)/g;
-  let m;
-  const notified = new Set();
-  while ((m = mentionRe.exec(text)) !== null) {
-    const handle = m[1].toLowerCase();
-    try {
-      const all = await _getWorldUsers();
-      for (const u of all) {
-        const uid = u.uid || u.id;
-        if (!uid || uid === currentUser?.uid) continue;
-        if (notified.has(uid)) continue;
-        const uName = (u.name || u.displayName || "").toLowerCase();
-        if (uName.includes(handle) || handle.includes(uName.split(" ")[0])) {
-          notified.add(uid);
-          const preview = text.length > 80 ? text.slice(0, 80) + "…" : text;
-          await _sendNotification(uid,
-            `📣 ${senderName} ذكرك في الشات`,
-            preview,
-            { chatType: "mention", senderUid: currentUser?.uid || "", tag: "mention_" + uid }
-          );
-        }
-      }
-    } catch(e) {}
-  }
-}
-window._notifyMentions = _notifyMentions; // ← تصدير: محتاجها js/chat-send.js
+/* ── Mention notifications removed on purpose ──
+   لا إشعار عند @: صفر قراءات لمستخدمي العالم من مسار الإرسال. */
 
 /* ── Reply notification ── */
 async function _notifyReply(replyData, senderName, text) {
@@ -317,4 +303,4 @@ async function uploadToCloudinary(file) {
 }
 
 export function __set__fcmNotifsUnsub(v){ _fcmNotifsUnsub = v; return v; }
-export { _fcmNotifsUnsub, _notifyAllUsers, _notifyMentions, _notifyPrivateMsg, _startNotifListener, uploadToCloudinary };
+export { _fcmNotifsUnsub, _notifyAllUsers, _notifyPrivateMsg, _startNotifListener, uploadToCloudinary };

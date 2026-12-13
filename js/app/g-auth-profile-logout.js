@@ -6,7 +6,7 @@ import { OWNER_UID, ROLES, auth, db } from "./a-init-config.js";
 import { __set__fcmNotifsUnsub, _fcmNotifsUnsub } from "./b-fcm-notif.js";
 import { __set_currentName, __set_currentPhoto, __set_currentRole, __set_currentUser, __set_msgUnsub, currentName, currentPhoto, currentRole, currentUser, msgUnsub } from "./d-state-roles-email.js";
 import { __set__acceptedPeers, _acceptedPeers } from "./j-dm-open.js";
-import { __set__allUsersCache, __set__userCache, __set__worldUsersCache, _allUsersCache, _generatePublicId, _userCache, _worldUsersCache } from "./k-usercache-publicid.js";
+import { __set__userCache, _generatePublicId, _userCache } from "./k-usercache-publicid.js";
 import { _ensuredRooms } from "./l-requests-chat-helpers-ban.js";
 import { __set__selfListenerUnsub, _selfListenerUnsub } from "./t-self-listener.js";
 /* ══════════════════════════════════════════
@@ -84,7 +84,6 @@ async function doLogout() {
   if (typeof _ensuredRooms !== "undefined") _ensuredRooms.clear();
   __set__acceptedPeers({});
   __set__userCache({});
-  __set__allUsersCache(null); __set__worldUsersCache(null);
   window._dmsStopListeners?.(); // إيقاف مستمعات قائمة الدردشات (dms-page.js) ومسح حالتها
   __set_currentUser(null); __set_currentRole(null); __set_currentName(""); __set_currentPhoto("");
   window.currentUser = null; // تنظيف للوحدات الخارجية

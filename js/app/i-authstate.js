@@ -9,7 +9,7 @@ import { __set__isChatBanned, __set_currentName, __set_currentPhoto, __set_curre
 import { goTab } from "./f-nav-chatpage.js";
 import { _clearPendingProfile, _createUserProfile, _readPendingProfile } from "./g-auth-profile-logout.js";
 import { _defaultAvatarHTML, setAvatarUI } from "./h-avatars.js";
-import { __set__allUsersCache, __set__userCache, __set__worldUsersCache, _allUsersCache, _generatePublicId, _userCache, _worldUsersCache } from "./k-usercache-publicid.js";
+import { __set__userCache, _generatePublicId, _userCache } from "./k-usercache-publicid.js";
 import { _currentChatId } from "./l-requests-chat-helpers-ban.js";
 import { renderUserDisplay } from "./s-badges-display.js";
 import { _startSelfListener } from "./t-self-listener.js";
@@ -52,7 +52,7 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
   if (!user) {
     window._dmsStopListeners?.(); // لا تُبقِ أي مستمع/قائمة DM بعد الخروج (مهما كان سبب الخروج)
     window._chatSessionListenersStop?.(); // + الكتابة/التسجيل/الاستطلاعات (مهما كان سبب الخروج)
-    __set__userCache({}); __set__allUsersCache(null); __set__worldUsersCache(null);   // نفس doLogout: لا تُبقِ بيانات الحساب السابق في الذاكرة (تُجلب من جديد عند الدخول التالي)
+    __set__userCache({});   // نفس doLogout: لا تُبقِ بيانات الحساب السابق في الذاكرة (تُجلب من جديد عند الدخول التالي)
     { const _cm = document.getElementById("chatMessages"); if (_cm) _cm.innerHTML = ""; }   // رسائل المحادثة المخفية للحساب السابق
     window.currentUser = null; // عقد doLogout للوحدات الخارجية: forum-badges.js تُسقط مستمعاتها (uid/world) ذاتيًا عند غياب الحساب
     window._maintenanceApply?.();

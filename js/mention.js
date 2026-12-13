@@ -5,48 +5,70 @@ import { collection, getDocs, query, orderBy, limit } from "https://www.gstatic.
    ▸ يعمل في الشات العام والغرف
    ▸ بحث بالاسم أو publicId
    ▸ لا يلمس sendMessage أو أي نظام آخر
+   ▸ صفر قراءة لكل أعضاء العالم: بحث بادئة بحد 20 صف عبر
+     window._searchWorldUsers، والنتيجة تتضيّق محليًا وانت بتكتب
 ══════════════════════════════════════════ */
 
-const MENTION_CACHE_TTL = 5 * 60 * 1000; // 5 دقائق
+const MENTION_LIMIT = 20;           // أقصى صفوف في القائمة
+const MENTION_TYPE_DEBOUNCE = 180;  // ms — تجميع ضغطات الكيبورد قبل أي استعلام
 const _escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let _mentionUsers    = [];
-let _mentionCacheAt  = 0;
 let _mentionActive   = false;
 let _mentionQuery    = "";
 let _mentionStart    = -1; // موضع @ في الـ input
 let _activeIndex     = -1;
 
-// ── جلب قائمة المستخدمين مع cache ──
+// ── جلب قائمة المستخدمين: استعلام بادئة محدود + تضييق محلي ──
 let _mentionContext = null;
+let _mentionServed = { q: null, list: [] };  // آخر نتيجة من السيرفر لبادئة معيّنة
+let _mentionReqId = 0;
+
+function _mapUser(d) {
+  return { uid: d.uid || d.id, name: d.name || "", photo: d.photo || "", publicId: d.publicId || "", gender: d.gender || "" };
+}
+
 async function _fetchUsers() {
   const uid = window.currentUser?.uid || null;
   const world = window.activeWorldContext?.() || null;
-  const context = JSON.stringify([uid,world]);
+  const context = JSON.stringify([uid, world]);
   if (_mentionContext !== context) {
-    _mentionContext = context; _mentionUsers = []; _mentionCacheAt = 0;
+    _mentionContext = context; _mentionUsers = []; _mentionServed = { q: null, list: [] };
   }
-  const now = Date.now();
-  if (_mentionCacheAt && now - _mentionCacheAt < MENTION_CACHE_TTL) return _mentionUsers;
-  try {
-    if (!uid || !window._getWorldUsers) return [];
-    const src = await window._getWorldUsers();
-    if (window.currentUser?.uid !== uid || (window.activeWorldContext?.() || null) !== world) return [];
-    _mentionUsers = src
-      .map(d => ({ uid: d.uid || d.id, name: d.name || "", photo: d.photo || "", publicId: d.publicId || "", gender: d.gender || "" }))
-      .filter(u => u.uid !== uid)
-      .sort((a, b) => a.name.localeCompare(b.name));
-    _mentionCacheAt = now;
+  if (!uid || typeof window._searchWorldUsers !== "function") { _mentionUsers = []; return _mentionUsers; }
+
+  const q = _mentionQuery.trim();
+  // تضييق محلي: النتيجة اللي عندنا بادئة أوسع من اللي بيكتبه ومش كاملة → صفّيها بدون قراءة
+  if (_mentionServed.q !== null && q.startsWith(_mentionServed.q) && _mentionServed.list.length < MENTION_LIMIT) {
+    _mentionUsers = _mentionServed.list.filter(u =>
+      !q || u.name.toLowerCase().startsWith(q.toLowerCase()) || (_mentionServed.list.length < MENTION_LIMIT && u.publicId === q)
+    ).slice(0, MENTION_LIMIT);
     return _mentionUsers;
-  } catch(e) { if (_mentionContext === context) { _mentionUsers = []; _mentionCacheAt = 0; } return []; }
+  }
+
+  const reqId = ++_mentionReqId;
+  try {
+    const src = await window._searchWorldUsers(q, { limit: MENTION_LIMIT });
+    if (reqId !== _mentionReqId) return _mentionUsers;            // رد قديم: اتجاهل
+    if (window.currentUser?.uid !== uid || (window.activeWorldContext?.() || null) !== world) return [];
+    _mentionServed = {
+      q,
+      list: src.map(_mapUser).filter(u => u.uid !== uid).sort((a, b) => a.name.localeCompare(b.name))
+    };
+    _mentionUsers = _mentionServed.list.slice(0, MENTION_LIMIT);
+    return _mentionUsers;
+  } catch (e) {
+    if (reqId === _mentionReqId) { _mentionUsers = []; _mentionServed = { q: null, list: [] }; }
+    return [];
+  }
 }
 
-// ── تصفية المستخدمين بالبحث ──
+// ── تصفية محلية داخل النتيجة الحالية (بدون أي قراءة) ──
 function _filterUsers(q) {
   const s = q.toLowerCase().trim();
-  if (!s) return _mentionUsers.slice(0, 20);
+  if (!s) return _mentionUsers.slice(0, MENTION_LIMIT);
   return _mentionUsers.filter(u =>
-    u.name.toLowerCase().includes(s) || u.publicId.toLowerCase().includes(s)
-  ).slice(0, 20);
+    u.name.toLowerCase().startsWith(s) || u.publicId === s
+  ).slice(0, MENTION_LIMIT);
 }
 
 // ── بناء الـ dropdown ──
@@ -83,11 +105,16 @@ function _renderDropdown(users) {
   if (inp) {
     inp.focus();
     inp.selectionStart = inp.selectionEnd = inp.value.length;
-    inp.addEventListener("input", async e => {
+    let inTimer = null;
+    inp.addEventListener("input", e => {
       _mentionQuery = e.target.value;
-      const users2 = _filterUsers(_mentionQuery);
       _activeIndex = -1;
-      _renderDropdown(users2);
+      _renderDropdown(_filterUsers(_mentionQuery));
+      clearTimeout(inTimer);
+      inTimer = setTimeout(async () => {
+        await _fetchUsers();
+        if (_mentionActive) _renderDropdown(_filterUsers(_mentionQuery));
+      }, MENTION_TYPE_DEBOUNCE);
     });
     inp.addEventListener("keydown", _onDropdownKey);
   }
@@ -165,7 +192,8 @@ function _initMention() {
   const input = document.getElementById("chatInput");
   if (!input) { setTimeout(_initMention, 300); return; }
 
-  input.addEventListener("input", async () => {
+  let typeTimer = null;
+  input.addEventListener("input", () => {
     const val = input.value;
     const pos = input.selectionStart;
 
@@ -179,12 +207,16 @@ function _initMention() {
     if (atPos !== -1) {
       _mentionStart = atPos;
       _mentionQuery = val.substring(atPos + 1, pos);
-      if (!_mentionActive) await _openDropdown();
-      else {
+      clearTimeout(typeTimer);
+      if (!_mentionActive) { _openDropdown(); return; }
+      /* تضييق محلي فوري، ثم استعلام واحد بعد ما الكتابة تهدى */
+      _renderDropdown(_filterUsers(_mentionQuery));
+      typeTimer = setTimeout(async () => {
         await _fetchUsers();
-        _renderDropdown(_filterUsers(_mentionQuery));
-      }
+        if (_mentionActive) _renderDropdown(_filterUsers(_mentionQuery));
+      }, MENTION_TYPE_DEBOUNCE);
     } else {
+      clearTimeout(typeTimer);
       if (_mentionActive) _closeDropdown();
     }
   });

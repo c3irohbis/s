@@ -56,10 +56,10 @@ window.sendChatMsg = async function() {
     const _isTrueDM2 = isPrivate;
     if (_isTrueDM2) {
       _notifyPrivateMsg(_currentChatId, currentName, text).catch(() => {});
-    } else {
-      if (_replyData) _notifyReply(_replyData, currentName, text).catch(() => {});
-      _notifyMentions(text, currentName).catch(() => {});
+    } else if (_replyData) {
+      _notifyReply(_replyData, currentName, text).catch(() => {});
     }
+    /* لا إشعار @ في الشات العام: صفر قراءات لمستخدمي العالم */
     if (isPrivate) {
       const roomRef = doc(db, "privateChats", privateChatId(_currentChatId));
       updateDoc(roomRef, {

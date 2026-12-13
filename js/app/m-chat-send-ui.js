@@ -1,7 +1,7 @@
 /* split from js/app-main.js (block M_chat_send_ui) — verbatim code; cross-module state writes go through __set_* helpers */
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { SPAM_INTERVAL_MS, __set__lastSendTime, _lastSendTime, db } from "./a-init-config.js";
-import { _notifyMentions, _notifyPrivateMsg } from "./b-fcm-notif.js";
+import { _notifyPrivateMsg } from "./b-fcm-notif.js";
 import { _buildUploadCard, _getFileCategory, uploadToCloudinaryWithProgress } from "./c-upload-audit-stub.js";
 import { _isChatBanned, currentName, currentPhoto, currentUser } from "./d-state-roles-email.js";
 import { _currentChatId } from "./l-requests-chat-helpers-ban.js";
@@ -76,10 +76,8 @@ async function sendChatMsg() {
     if (_isTrueDM) {
       // DM: notify recipient (chatId IS the peer UID)
       _notifyPrivateMsg(_currentChatId, currentName, text).catch(() => {});
-    } else {
-      // Public: detect @mentions
-      _notifyMentions(text, currentName).catch(() => {});
     }
+    /* لا إشعار @ في الشات العام: صفر قراءات لمستخدمي العالم */
     if (isPrivate) {
       const roomRef = doc(db, "privateChats", privateChatId(_currentChatId));
       updateDoc(roomRef, {

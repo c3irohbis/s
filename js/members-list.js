@@ -59,9 +59,10 @@ async function renderMembersList(q = "", containerId = "dmsMembersList", more = 
   el.innerHTML = (window._buildMemberSkeletons ? window._buildMemberSkeletons(7) : `<div class="spinner" style="margin:30px auto;"></div>`);
 
   try {
-    if (!window._getWorldUsers) throw new Error("Scoped directory unavailable");
+    if (!window._searchWorldUsers) throw new Error("Scoped directory unavailable");
     const page = q ? null : await _browseMembers(more);
-    const all = q ? await window._getWorldUsers() : page.docs;
+    /* البحث: استعلام بادئة محدود (20 صف) — لا قراءة لكل أعضاء العالم */
+    const all = q ? await window._searchWorldUsers(q, { limit: 30 }) : page.docs;
     if (generation !== _membersRenderGeneration || uidAtStart !== window.currentUser?.uid || worldAtStart !== window.activeWorldContext?.()) return;
 
     // ✅ World Isolation: أعضاء العالم الحالي فقط + الـOwner (Global) يظهر دائمًا
