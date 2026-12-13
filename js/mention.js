@@ -2,7 +2,9 @@ import { collection, getDocs, query, orderBy, limit } from "https://www.gstatic.
 
 /* ══════════════════════════════════════════
    MENTION SYSTEM — نظام المنشن @
-   ▸ يعمل في الشات العام والغرف
+   ▸ الشات العام فقط (قرار عمر، 13 ديسمبر): في الشات الخاص المنشن مقفول
+     نهائيًا — مفيش قائمة @، مفيش إدخال منشن، مفيش إشعار، ومفيش أي قراءة
+     على مستخدمي العالم
    ▸ بحث بالاسم أو publicId
    ▸ لا يلمس sendMessage أو أي نظام آخر
    ▸ صفر قراءة لكل أعضاء العالم: بحث بادئة بحد 20 صف عبر
@@ -12,6 +14,9 @@ import { collection, getDocs, query, orderBy, limit } from "https://www.gstatic.
 const MENTION_LIMIT = 20;           // أقصى صفوف في القائمة
 const MENTION_TYPE_DEBOUNCE = 180;  // ms — تجميع ضغطات الكيبورد قبل أي استعلام
 const _escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* المنشن شغال في الشات العام بس. أي شات تاني (خاص أو بريق) = مفيش منشن. */
+function _isPublicChat() { return window._currentChatId === "public"; }
+
 let _mentionUsers    = [];
 let _mentionActive   = false;
 let _mentionQuery    = "";
@@ -28,6 +33,8 @@ function _mapUser(d) {
 }
 
 async function _fetchUsers() {
+  // حارس القراءة: بره الشات العام مفيش أي استعلام على المستخدمين
+  if (!_isPublicChat()) { _mentionUsers = []; return _mentionUsers; }
   const uid = window.currentUser?.uid || null;
   const world = window.activeWorldContext?.() || null;
   const context = JSON.stringify([uid, world]);
@@ -127,6 +134,7 @@ function _renderDropdown(users) {
 
 // ── إدراج المنشن في الـ input ──
 function _insertMention(name) {
+  if (!_isPublicChat()) { _closeDropdown(); return; }
   const input = document.getElementById("chatInput");
   if (!input) return;
   const val   = input.value;
@@ -151,6 +159,8 @@ function _closeDropdown() {
 
 // ── فتح الـ dropdown ──
 async function _openDropdown() {
+  // الشات الخاص: مفيش قائمة @ خالص
+  if (!_isPublicChat()) { _closeDropdown(); return; }
   _mentionActive = true;
   const el  = document.getElementById("mentionDropdown");
   const bar = document.querySelector(".newchat-shell .input-bar");
@@ -194,6 +204,11 @@ function _initMention() {
 
   let typeTimer = null;
   input.addEventListener("input", () => {
+    // الشات الخاص: @ مجرد حرف عادي — لا قائمة، لا بحث، لا قراءة
+    if (!_isPublicChat()) {
+      if (_mentionActive) _closeDropdown();
+      return;
+    }
     const val = input.value;
     const pos = input.selectionStart;
 
