@@ -56,10 +56,12 @@ window.sendChatMsg = async function() {
     const _isTrueDM2 = isPrivate;
     if (_isTrueDM2) {
       _notifyPrivateMsg(_currentChatId, currentName, text).catch(() => {});
-    } else if (_replyData) {
-      _notifyReply(_replyData, currentName, text).catch(() => {});
+    } else {
+      if (_replyData) _notifyReply(_replyData, currentName, text).catch(() => {});
+      /* إشعار @ في الشات العام بس. الاسم المختار من القائمة = صفر قراءات،
+         والمكتوب بالإيد = استعلام بادئة محدود (≤٢٠ صف). */
+      window._notifyMentionsPublic?.(text, currentName, window._mentionTakePicked?.()).catch(() => {});
     }
-    /* لا إشعار @ في الشات العام: صفر قراءات لمستخدمي العالم */
     if (isPrivate) {
       const roomRef = doc(db, "privateChats", privateChatId(_currentChatId));
       updateDoc(roomRef, {

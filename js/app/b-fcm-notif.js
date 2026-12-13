@@ -144,8 +144,68 @@ async function _notifyPrivateMsg(peerUid, senderName, text) {
 window._notifyPrivateMsg = _notifyPrivateMsg; // ← تصدير: محتاجها js/chat-core.js (module منفصل)
 window._sendNotification = _sendNotification; // ← تصدير فقط (للمكالمات: js/calls.js) — بدون تغيير المسار
 
-/* ── Mention notifications removed on purpose ──
-   لا إشعار عند @: صفر قراءات لمستخدمي العالم من مسار الإرسال. */
+/* ── Mention notification (@) — الشات العام فقط ──
+   ▸ الاسم اللي بيتختار من قائمة @ بيجي معاه uid من الاختيار نفسه: صفر قراءات.
+   ▸ الاسم المكتوب بالإيد بيتحل باستعلام بادئة محدود (≤٢٠ صف) ومطابقة اسم كاملة؛
+     لو أكتر من مستخدم بنفس الاسم مفيش إشعار (أأمن من التخمين).
+   ▸ الشات الخاص مقفول: الدالة دي بتتنادى من مسار إرسال العام بس، وفيها حارس زيادة. */
+const MENTION_LOOKUP_LIMIT = 20;
+const _mnNorm = s => String(s ?? "").normalize("NFKC").toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u0640\u200c]/g, "")
+  .replace(/[\u0623\u0625\u0622]/g, "\u0627")
+  .replace(/\s+/g, " ").trim();
+
+async function _notifyMentionsPublic(text, senderName, picked) {
+  if (!text || text.indexOf("@") === -1) return;
+  if (window._currentChatId !== "public") return;   // حارس: العام بس
+  const preview = text.length > 80 ? text.slice(0, 80) + "…" : text;
+  const normText = _mnNorm(text);
+  const notified = new Set();
+  const notify = async uid => {
+    if (!uid || uid === currentUser?.uid || notified.has(uid)) return;
+    notified.add(uid);
+    await _sendNotification(uid, `📣 ${senderName} ذكرك في الشات`, preview,
+      { chatType: "mention", senderUid: currentUser?.uid || "", tag: "mention_" + uid });
+  };
+
+  /* 1) اللي اتختار من القائمة: uid جاهز، صفر قراءات */
+  const pickedNames = [];
+  for (const p of Array.isArray(picked) ? picked : []) {
+    if (!p || !p.uid || !p.name) continue;
+    if (normText.indexOf(_mnNorm(p.name)) === -1) continue;   // اتشال من النص قبل الإرسال
+    pickedNames.push(_mnNorm(p.name));
+    await notify(p.uid);
+  }
+
+  /* 2) المكتوب بالإيد: استعلام واحد لكل كلمة بعد @، ومطابقة اسم كاملة.
+     اللي اتختار من القائمة بيتخطى هنا — مفيش استعلام ولا قراءة. */
+  const asked = new Set();
+  let i = text.indexOf("@");
+  while (i !== -1) {
+    const rest = text.slice(i + 1, i + 81);
+    const normRest = _mnNorm(rest);
+    const word = (rest.match(/^[\p{L}\p{N}\p{M}_\u200c\u0640]+/u) || [""])[0];
+    const key = _mnNorm(word);
+    const alreadyPicked = pickedNames.some(n => normRest.indexOf(n) === 0);
+    if (!alreadyPicked && word && key.length >= 2 && !asked.has(key) && typeof window._searchWorldUsers === "function") {
+      asked.add(key);
+      let list = [];
+      try { list = await window._searchWorldUsers(word, { limit: MENTION_LOOKUP_LIMIT }) || []; }
+      catch (e) { list = []; }
+      const hits = list.filter(u => {
+        const n = _mnNorm(u?.name || u?.displayName || "");
+        return n.length >= 2 && normRest.indexOf(n) === 0;
+      });
+      const longest = hits.length
+        ? hits.reduce((a, b) => (_mnNorm(b.name).length > _mnNorm(a.name).length ? b : a))
+        : null;
+      const same = longest ? hits.filter(u => _mnNorm(u.name) === _mnNorm(longest.name)) : [];
+      if (longest && same.length === 1) await notify(longest.uid || longest.id);
+    }
+    i = text.indexOf("@", i + 1);
+  }
+}
+window._notifyMentionsPublic = _notifyMentionsPublic;
 
 /* ── Reply notification ── */
 async function _notifyReply(replyData, senderName, text) {
@@ -303,4 +363,4 @@ async function uploadToCloudinary(file) {
 }
 
 export function __set__fcmNotifsUnsub(v){ _fcmNotifsUnsub = v; return v; }
-export { _fcmNotifsUnsub, _notifyAllUsers, _notifyPrivateMsg, _startNotifListener, uploadToCloudinary };
+export { _fcmNotifsUnsub, _notifyAllUsers, _notifyPrivateMsg, _notifyMentionsPublic, _startNotifListener, uploadToCloudinary };

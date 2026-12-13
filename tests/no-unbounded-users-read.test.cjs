@@ -65,13 +65,21 @@ test('the whole-world directory reader is gone from every shipped file',()=>{
   assert.ok(!/getDocs\(\s*collection\([^)]*["']users["']\s*\)/.test(src),f+' still reads the users collection without a query');
  }
 });
-test('mention and member search are bounded and the @ notification path is gone',()=>{
+test('mention and member search are bounded and @ notifications are public-only and bounded',()=>{
  const mention=fs.readFileSync(path.join(root,'js/mention.js'),'utf8');
  const members=fs.readFileSync(path.join(root,'js/members-list.js'),'utf8');
  const notify=fs.readFileSync(path.join(root,'js/app/b-fcm-notif.js'),'utf8');
  assert.match(mention,/window\._searchWorldUsers\(q, \{ limit: MENTION_LIMIT \}\)/);
  assert.match(members,/window\._searchWorldUsers\(q, \{ limit: 30 \}\)/);
- assert.ok(!/notifyMentions/.test(notify),'the @ notification path must stay removed (zero reads on send)');
- assert.ok(!/notifyMentions/.test(fs.readFileSync(path.join(root,'js/chat-send.js'),'utf8')));
- assert.ok(!/notifyMentions/.test(fs.readFileSync(path.join(root,'js/app/m-chat-send-ui.js'),'utf8')));
+ /* إشعار المنشن رجع للعام بس (قرار عمر 13 ديسمبر): المسار موجود، محروس بالعام،
+    وبحث الأسماء محدود بلا أي قراءة كاملة للعالم. */
+ assert.match(notify,/async function _notifyMentionsPublic/);
+ assert.match(notify,/if \(window\._currentChatId !== "public"\) return;/);
+ assert.match(notify,/limit: MENTION_LOOKUP_LIMIT/);
+ assert.ok(!/_getWorldUsers/.test(notify),'لا قراءة كاملة للعالم من مسار الإشعار');
+ for(const f of ['js/chat-send.js','js/app/m-chat-send-ui.js']){
+  const src=fs.readFileSync(path.join(root,f),'utf8');
+  assert.match(src,/window\._notifyMentionsPublic\?\.\(/);
+  assert.ok(!/_notifyMentions\(/.test(src),'النسخة القديمة اللي كانت بتقرا العالم كله ما ترجعش');
+ }
 });

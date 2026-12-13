@@ -76,8 +76,11 @@ async function sendChatMsg() {
     if (_isTrueDM) {
       // DM: notify recipient (chatId IS the peer UID)
       _notifyPrivateMsg(_currentChatId, currentName, text).catch(() => {});
+    } else {
+      /* إشعار @ في الشات العام بس. الاسم المختار من القائمة = صفر قراءات،
+         والمكتوب بالإيد = استعلام بادئة محدود (≤٢٠ صف). */
+      window._notifyMentionsPublic?.(text, currentName, window._mentionTakePicked?.()).catch(() => {});
     }
-    /* لا إشعار @ في الشات العام: صفر قراءات لمستخدمي العالم */
     if (isPrivate) {
       const roomRef = doc(db, "privateChats", privateChatId(_currentChatId));
       updateDoc(roomRef, {

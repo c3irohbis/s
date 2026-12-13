@@ -18,6 +18,10 @@ const _escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", 
 function _isPublicChat() { return window._currentChatId === "public"; }
 
 let _mentionUsers    = [];
+/* الأسماء اللي اتاختارت من القائمة في الرسالة الحالية: {uid,name}
+   مسار إشعار العام بياخدها ببلاش (صفر قراءات) بدل ما يدور على الاسم */
+let _pickedMentions  = [];
+window._mentionTakePicked = function () { const out = _pickedMentions; _pickedMentions = []; return out; };
 let _mentionActive   = false;
 let _mentionQuery    = "";
 let _mentionStart    = -1; // موضع @ في الـ input
@@ -128,13 +132,14 @@ function _renderDropdown(users) {
 
   // ربط الكليك
   el.querySelectorAll(".mention-item").forEach(item => {
-    item.addEventListener("click", () => _insertMention(item.dataset.name));
+    item.addEventListener("click", () => _insertMention(item.dataset.name, item.dataset.uid));
   });
 }
 
 // ── إدراج المنشن في الـ input ──
-function _insertMention(name) {
+function _insertMention(name, uid) {
   if (!_isPublicChat()) { _closeDropdown(); return; }
+  if (uid && name && !_pickedMentions.some(p => p.uid === uid)) _pickedMentions.push({ uid, name });
   const input = document.getElementById("chatInput");
   if (!input) return;
   const val   = input.value;
@@ -191,7 +196,7 @@ function _onDropdownKey(e) {
   } else if (e.key === "Enter" && _activeIndex >= 0) {
     e.preventDefault();
     const active = document.querySelector("#mentionList .mention-item.active");
-    if (active) _insertMention(active.dataset.name);
+    if (active) _insertMention(active.dataset.name, active.dataset.uid);
   } else if (e.key === "Escape") {
     _closeDropdown();
   }
@@ -206,6 +211,7 @@ function _initMention() {
   input.addEventListener("input", () => {
     // الشات الخاص: @ مجرد حرف عادي — لا قائمة، لا بحث، لا قراءة
     if (!_isPublicChat()) {
+      _pickedMentions = [];
       if (_mentionActive) _closeDropdown();
       return;
     }
