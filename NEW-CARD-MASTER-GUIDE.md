@@ -18,59 +18,28 @@ When two of them disagree with this file, this file wins on which path to take a
 
 Current state at the time of writing, so you can tell stale advice from live advice:
 
-- `CARD_KEYS` holds 14 keys (`worker/bliss-gateway.js:41`).
-- `CARDS` (the generic mirror registry) holds `news` only (`worker/bliss-gateway.js:609`).
-- `CGW_CARDS` (the generic mirror client registry) holds `news` only (`js/card-gateway.js:21`).
+- `CARD_KEYS` holds 14 keys (`worker/bliss-gateway.js:35`).
+- There is one way a card gets data: its own `/v1/<card>/...` routes. The phase-3.0 generic mirror (`/v1/cards/{card}/...`, the `CARDS` registry, `CGW_CARDS`, `js/card-gateway.js`) was removed from the repo on 2026-12-13; a reference to it anywhere is stale.
 - `SOURCES` holds 11 badge entries (`js/forum-badges.js:25`).
 - 3 release epochs are kept: the live one and the two before it (`release/`, `manifests/`).
 
-## 1. Pick the runtime path
+## 1. The runtime path: own routes
 
-There are two ways a card can get its data through the gateway, and they are not interchangeable.
+A card gets its data one way: its own routes `/v1/<card>/<op>`.
 
-### A. Own routes: `/v1/<card>/<op>` (this is the default, and almost always the answer)
-
-The card has its own route file (`worker/news-routes.js`, `worker/lectures-routes.js`, ...), its own dispatch line in the gateway (`worker/bliss-gateway.js:1298`), and one RPC per operation. Supabase is the system of record: the browser writes through the Worker, the RPC validates authority and writes the row.
+The card has its own route file (`worker/news-routes.js`, `worker/lectures-routes.js`, ...), its own dispatch line in the gateway (`worker/bliss-gateway.js:854`), and one RPC per operation. Supabase is the system of record: the browser writes through the Worker, the RPC validates authority and writes the row.
 
 What you get:
 
 - Any operation shape you need: list with a cursor, mutate, badge, read receipt, prefs, inbox, per-user tables, owner-only tables. `news` uses six ops (`worker/news-routes.js:15-24`).
 - Per-user state (read receipts, preferences, inbox rows) with no Firestore involvement at all.
 - No response cache: the route file sets `Cache-Control: no-store` (`worker/news-routes.js:3`), so a write is visible on the next read. The realtime signal (`<card>_signal`, `worker/news.sql:30-38`) is what pushes other tabs to refetch.
-- A clean flag: `enabled: flags.<card> === 'supabase'` decides whether the route answers (`worker/bliss-gateway.js:1298`), and a disabled route answers `503 <card>-disabled` before it touches the database (`worker/news-routes.js:5`).
+- A clean flag: `enabled: flags.<card> === 'supabase'` decides whether the route answers (`worker/bliss-gateway.js:854`), and a disabled route answers `503 <card>-disabled` before it touches the database (`worker/news-routes.js:5`).
 - A real badge: the badge RPC returns a count, the client dispatches a `<card>-badge` event, and `js/forum-badges.js` renders it (`js/news-notifications.js:10`, `js/forum-badges.js:420-427`).
 
 What it costs you: one route file, one dispatch line, one `ROUTES` line per op, one SQL file with its RPCs, and a client/feed pair on the browser side.
 
-### B. Generic mirror: `/v1/cards/{card}/content|sync|reconcile|shadow`
-
-This is the phase 3.0 migration bridge, not a general card mechanism. The Worker matches `^/v1/cards/([A-Za-z]+)/(content|sync|reconcile|reconcile/fix|shadow)$` (`worker/bliss-gateway.js:1224`), requires the card to be registered in `CARDS` (`:609`, otherwise `404 unknown-card` at `:1227`), and reads the mirrored rows out of the Supabase table `card_items` (`sbGetCardItems`, `:658`).
-
-How it works: Firestore stays the write source, the owner calls `POST /v1/cards/{card}/sync` and the Worker copies Firestore documents into `card_items` through `upsert_card_item` (`handleCardSync`, `:853`; `sbUpsertCardItem`, `:679`). Reads are open to any signed-in user and cached for 60 seconds in `caches.default` with an ETag (`handleCardContent`, `:783`; `CARD_LIMITS.CACHE_TTL_S`, `:604`).
-
-Its limits, all structural:
-
-- Reads only. Every op except `content` is owner-only (`worker/bliss-gateway.js:1322`), so a student can never write through this path.
-- One flat collection per card. There is no place for per-user rows, so no read receipts, no prefs, no inbox, no per-student records.
-- Shape is fixed at migration time by `decode`/`hashOf`/`toClient` in `CARDS` (`:609-660`), and any unknown field rejects the whole document.
-- 500 items per world (`CARD_LIMITS.MAX_ITEMS`, `:601`), 512 KB response cap (`:602`).
-- The source of truth is still Firestore, so every sync run spends Firestore reads, and data is stale between syncs.
-- It has been superseded where it was used: `news` is fully cut over, and the generic route now answers `410 legacy-news-disabled` whenever the news flag is `supabase` (`worker/bliss-gateway.js:1303-1306`).
-
-### Verdict
-
-Use **A (own routes)** for every new card. Use **B** only to finish a migration of a collection that already lives in Firestore and cannot move yet, and only with the flag ladder (`shadow`, `gateway-owner`, `gateway`) that the Supabase guide describes. Starting from nothing, B gives you nothing that A does not, and it locks out per-user features and adds Firestore reads.
-
-| Question | A: own routes | B: generic mirror |
-| --- | --- | --- |
-| Where the data lives | Supabase tables | Firestore, mirrored into `card_items` |
-| Can students write | yes, through RPC | no, owner sync only |
-| Per-user state | yes | no |
-| Unread badge | badge RPC + event | none (needs the Firestore gate, see `FORUM-NEW-CARD-GUIDE.md`) |
-| Response cache | none (`no-store`) | 60 s `caches.default` + ETag |
-| Firestore reads per use | zero | sync runs (owner), plus whatever the browser still listens to |
-| Items per world | your SQL decides | 500 |
-| Rollback | flip the flag to `firebase` | flip the flag to `firebase` |
+Do not add a second, generic way for a card to get data. The phase-3.0 generic mirror (`/v1/cards/{card}/content|sync|reconcile|shadow`, the `CARDS` registry, `CGW_CARDS`, `js/card-gateway.js`) was removed on 2026-12-13. It was a migration bridge with structural limits: reads only, one flat collection per card, no per-user state, 500 items per world, and Firestore stayed the source of truth so every sync spent Firestore reads. A card that still lives in Firestore stays on its Firestore listener until it is moved to its own routes; there is no bridge to lean on.
 
 ## 2. Registration points, all of them, one table
 
@@ -78,21 +47,19 @@ Layer names: **W** = Worker, **B** = browser module, **M** = markup or generated
 
 | # | Where | Layer | What it does | Touch it when | If you forget it |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `worker/bliss-gateway.js:41` `CARD_KEYS` | W | the flag keys `readFlags` builds (`:135-143`) and `/v1/config` publishes (`:1349-1357`) | always | your key never appears in the flags map, `flags.<card>` stays `'firebase'`, `enabled` is false and every request answers `503 <card>-disabled`, even after you set the KV flag |
-| 2 | `worker/bliss-gateway.js:1209` `ROUTES` | W | the `"METHOD /path"` allowlist checked before the token (`:1229-1234`) | every op you expose | the request dies with `404 not-found` before auth, which looks like a typo in the URL |
-| 3 | `worker/bliss-gateway.js:1298` dispatch | W | `if (url.pathname.startsWith('/v1/<card>/'))` builds `{enabled, rpc}` and calls your handler | always | nothing routes to your handler; the request falls through to the admin block or 404 |
-| 4 | `worker/bliss-gateway.js:609` `CARDS` | W | generic-mirror registry: `col`, `worldScoped`, `decode`, `hashOf`, `toClient` | only for path B | `404 unknown-card` (`:1227`), the key never reaches the database |
-| 5 | `js/card-gateway.js:21` `CGW_CARDS` | B | generic-mirror client registry: field caps, item shape check, Firestore-shaped wrapper | only for path B | `CardGateway.isRegistered(key)` is false (`:171-172`), so `js/app/p-content-loaders-forum.js:147` silently keeps the Firestore listener: the card works, keeps spending Firestore reads, and gives you no error |
-| 6 | `js/forum-badges.js:25` `SOURCES` | B | badge registry: `iconClass` is how the badge finds the tile (`:162-165`), `key` is the `cardReads`/`forumMeta` key, plus `col`/`timeField`/scope | always, even for a Supabase card | no badge on the tile and no count in the forum tab badge (`_renderNav`, `:174-182`); for a Supabase card the `col`/`timeField` fields are inert but the entry is still needed for `iconClass` |
-| 7 | `js/forum-badges.js:127` `_FLAG_BY_KEY` | B | maps a `SOURCES` key to its `__BLISS_<CARD>_MODE` literal, read by `_cardUsesFirebase` (`:128-133`) | always, for a Supabase card | a missing entry makes `_cardUsesFirebase` return true, so `_scopeNeedsGate` (`:134-136`) keeps the `forumMeta` gate listener alive (`:472-473`) for a card that has no Firestore collection: Firestore reads for nothing |
-| 8 | `js/forum-badges.js:420-427` badge listeners | B | `window.addEventListener('<card>-badge', ...)` writes `_counts[key]` and re-renders | always, for a Supabase card | the count your RPC computed never reaches the tile; the badge stays empty even though the network shows the call |
-| 9 | `js/<card>-config.js` (e.g. `js/news-config.js:2-3`) | B | `window.__BLISS_<CARD>_MODE` and the public Supabase anon key | always | `enabled()` in the client returns false (`js/news-client.js:23`), the feed never runs, and `_cardUsesFirebase` reads the undefined literal as Firebase |
-| 10 | `release/<generation>/index.html` script and style lines (e.g. `:98` for `css/forum-cards-colors.css`, `:102-104` for the news config/client/feed) | M | loads the config, client and feed | every new browser file | the module never loads, `window.<Card>API` is undefined, the card opens empty or throws; `tests/split-integrity.test.cjs:9-13` only catches a tag pointing at a file that does not exist, not a missing tag |
-| 11 | `lazy-sections.js:3-11` | M | registers an overlay module (`window.<Module>.open`) that loads its JS and CSS on first use | only if the card is an overlay, not an in-page list | the tile's `onclick="window.<Module> && window.<Module>.open()"` does nothing, with no console error: a dead tile |
-| 12 | tile markup in `release/<generation>/index.html:428-433`, content panel at `:520-523` | M | the tile itself (`forum-card-icon--<key>`), plus the `tab-<card>-content` panel for an in-page list | always | no tile on the forum screen, so the feature is unreachable and the badge has nowhere to render |
-| 13 | `css/forum-cards-colors.css:9-14` (pattern) | D | icon gradient and `:has()` glow, one block per card | always | the tile renders with the default icon background and no glow, which breaks `FORUM-CARDS.md` rule 3 |
-| 14 | `js/notif-settings.js:7` `NS_KEYS` | B | notification preference keys, and the branches that route prefs to Supabase instead of Firestore (`:48-50`, `:100-102`, `:140-150`) | only if the card has a notification toggle | no toggle for your card, and the Firestore pref payload path may write a store your card no longer reads |
-| 15 | `js/app/q-add-content.js:24` | B | owner add form: routes `news`/`lectures`/`exams`/`sections` to their Supabase `add`, everything else to Firestore `addDoc` | only if the card has an owner add form | the owner's new item lands in Firestore while the card reads Supabase, so it never appears |
+| 1 | `worker/bliss-gateway.js:35` `CARD_KEYS` | W | the flag keys `readFlags` builds (`:129-137`) and `/v1/config` publishes (`:890-900`) | always | your key never appears in the flags map, `flags.<card>` stays `'firebase'`, `enabled` is false and every request answers `503 <card>-disabled`, even after you set the KV flag |
+| 2 | `worker/bliss-gateway.js:778` `ROUTES` | W | the `"METHOD /path"` allowlist checked before the token (`:793-799`) | every op you expose | the request dies with `404 not-found` before auth, which looks like a typo in the URL |
+| 3 | `worker/bliss-gateway.js:854` dispatch | W | `if (url.pathname.startsWith('/v1/<card>/'))` builds `{enabled, rpc}` and calls your handler | always | nothing routes to your handler; the request falls through to the admin block or 404 |
+| 4 | `js/forum-badges.js:25` `SOURCES` | B | badge registry: `iconClass` is how the badge finds the tile (`:162-165`), `key` is the `cardReads`/`forumMeta` key, plus `col`/`timeField`/scope | always, even for a Supabase card | no badge on the tile and no count in the forum tab badge (`_renderNav`, `:174-182`); for a Supabase card the `col`/`timeField` fields are inert but the entry is still needed for `iconClass` |
+| 5 | `js/forum-badges.js:127` `_FLAG_BY_KEY` | B | maps a `SOURCES` key to its `__BLISS_<CARD>_MODE` literal, read by `_cardUsesFirebase` (`:128-133`) | always, for a Supabase card | a missing entry makes `_cardUsesFirebase` return true, so `_scopeNeedsGate` (`:134-136`) keeps the `forumMeta` gate listener alive (`:472-473`) for a card that has no Firestore collection: Firestore reads for nothing |
+| 6 | `js/forum-badges.js:420-427` badge listeners | B | `window.addEventListener('<card>-badge', ...)` writes `_counts[key]` and re-renders | always, for a Supabase card | the count your RPC computed never reaches the tile; the badge stays empty even though the network shows the call |
+| 7 | `js/<card>-config.js` (e.g. `js/news-config.js:2-3`) | B | `window.__BLISS_<CARD>_MODE` and the public Supabase anon key | always | `enabled()` in the client returns false (`js/news-client.js:23`), the feed never runs, and `_cardUsesFirebase` reads the undefined literal as Firebase |
+| 8 | `release/<generation>/index.html` script and style lines (e.g. `:98` for `css/forum-cards-colors.css`, `:102-104` for the news config/client/feed) | M | loads the config, client and feed | every new browser file | the module never loads, `window.<Card>API` is undefined, the card opens empty or throws; `tests/split-integrity.test.cjs:9-13` only catches a tag pointing at a file that does not exist, not a missing tag |
+| 9 | `lazy-sections.js:3-11` | M | registers an overlay module (`window.<Module>.open`) that loads its JS and CSS on first use | only if the card is an overlay, not an in-page list | the tile's `onclick="window.<Module> && window.<Module>.open()"` does nothing, with no console error: a dead tile |
+| 10 | tile markup in `release/<generation>/index.html:428-433`, content panel at `:520-523` | M | the tile itself (`forum-card-icon--<key>`), plus the `tab-<card>-content` panel for an in-page list | always | no tile on the forum screen, so the feature is unreachable and the badge has nowhere to render |
+| 11 | `css/forum-cards-colors.css:9-14` (pattern) | D | icon gradient and `:has()` glow, one block per card | always | the tile renders with the default icon background and no glow, which breaks `FORUM-CARDS.md` rule 3 |
+| 12 | `js/notif-settings.js:7` `NS_KEYS` | B | notification preference keys, and the branches that route prefs to Supabase instead of Firestore (`:48-50`, `:100-102`, `:140-150`) | only if the card has a notification toggle | no toggle for your card, and the Firestore pref payload path may write a store your card no longer reads |
+| 13 | `js/app/q-add-content.js:24` | B | owner add form: routes `news`/`lectures`/`exams`/`sections` to their Supabase `add`, everything else to Firestore `addDoc` | only if the card has an owner add form | the owner's new item lands in Firestore while the card reads Supabase, so it never appears |
 
 Three rules that keep this table from growing:
 
@@ -130,7 +97,7 @@ The pattern, in order:
 5. Success envelope `{source:'supabase', complete:true, data}` (`:25`). The client refuses anything else.
 6. Fixed error translation: `authority-denied` to 403, `invalid-*` to 400, `conflict` to 409, body timeout to 408, everything else 503 (`:26`).
 
-Then in `worker/bliss-gateway.js`: the import (`:10`), the dispatch block (`:1298`) with `enabled: (await readFlags(env)).<card> === 'supabase'` and an `rpc` wrapper that turns a non-ok Supabase response into a thrown `<card>-backend`, the `ROUTES` lines (`:1209-1219`), and the key in `CARD_KEYS` (`:41`). Deploy the Worker, and set the KV `flags` entry to `supabase` only after the SQL and the browser side are live.
+Then in `worker/bliss-gateway.js`: the import (`:10`), the dispatch block (`:854`) with `enabled: (await readFlags(env)).<card> === 'supabase'` and an `rpc` wrapper that turns a non-ok Supabase response into a thrown `<card>-backend`, the `ROUTES` lines (`:778-791`), and the key in `CARD_KEYS` (`:35`). Deploy the Worker, and set the KV `flags` entry to `supabase` only after the SQL and the browser side are live.
 
 ### 3.3 Browser: config, client, feed
 
@@ -170,15 +137,12 @@ Do not mix the two for one card. `_cardUsesFirebase` (`js/forum-badges.js:128-13
 
 | Layer | Setting | Where |
 | --- | --- | --- |
-| Worker response cache | 60 s + ETag, `caches.default`, generic path only | `worker/bliss-gateway.js:783-843`, `CARD_LIMITS.CACHE_TTL_S` `:604` |
 | Own-route responses | `Cache-Control: no-store` | `worker/news-routes.js:3` |
 | `/v1/config` | 60 s + ETag, 304 on `If-None-Match` | `worker/bliss-gateway.js:1353-1357` |
-| Browser config cache | `sessionStorage`, 60 s | `js/card-gateway.js:15`, `:57` |
-| Browser circuit breaker | 60 s per card after a gateway failure | `js/card-gateway.js:17`, `:75-77` |
 | Badge count cache | 12 h for a saved count, Firestore gate only | `js/forum-badges.js:57` (`POS_MAX_AGE`) |
 | Offline | release epoch + `offline-release.json` + service worker | `docs/DIRECT-BUILD.md`, `scripts/build-direct.py` |
 
-A card's data is not cached anywhere else: the feed refetches on open, and the realtime signal makes other tabs refetch. That is deliberate (decision D9=A, `js/card-gateway.js:5-7`): no polling while the card is open.
+A card's data is not cached anywhere else: the feed refetches on open, and the realtime signal makes other tabs refetch. That is deliberate (decision D9=A, owner review 2026-11-22): no polling while the card is open.
 
 ### 3.7 What runs on login, and what runs on open
 
@@ -206,7 +170,6 @@ The reason this system exists is the Firestore read quota. A new card must not a
 | Open a card | 0 | 1 page read + 1 read-receipt write |
 | Owner publishes | 0 | 1 mutate RPC, 1 signal update, inbox rows for recipients |
 | Someone else publishes (other tab, other device) | 0 | 1 realtime signal event, then one refetch per open card |
-| Owner sync on the generic path | 1 read per document, every sync | 1 upsert per document |
 
 Rules that keep it true:
 
@@ -221,11 +184,11 @@ Rules that keep it true:
 
 ### 5.1 Unit test
 
-Add `tests/<card>.test.cjs` with `node:test` in a `vm` sandbox and a fake `window`/`fetch`, the way `tests/card-gateway.test.cjs:1-30` does. Cover at least: the disabled path returns `503` and issues no request; a malformed envelope is rejected; a world or account change mid-flight is discarded; an authority-denied response surfaces as 403; a read receipt is only sent with a server token.
+Add `tests/<card>.test.cjs` with `node:test` in a `vm` sandbox and a fake `window`/`fetch`, the way `tests/attendance-records.test.cjs:1-30` does. Cover at least: the disabled path returns `503` and issues no request; a malformed envelope is rejected; a world or account change mid-flight is discarded; an authority-denied response surfaces as 403; a read receipt is only sent with a server token.
 
 Run the suite with `node --test tests/*.test.cjs`.
 
-Measured on 2026-12-13 with Node 22.24.0 on a clean clone of `433ceeb`: 384 tests, 320 pass, 54 fail, 10 skipped. The same 54 failures appear on the parent commit `2ca5efc`, so they are pre-existing and not caused by a new card; they sit in the news and instructions `vm` tests. Judge your card by its own test file and by whether you changed the failure count, not by expecting a green run. (`docs/DIRECT-BUILD.md` says "128 tests", which is stale.)
+Measured on 2026-12-13 with Node 22.24.0: 373 tests, 309 pass, 54 fail, 10 skipped, after the generic-mirror removal (the 11 passes it took away were `tests/card-gateway.test.cjs`, deleted with the path). The same 54 tests fail on the commit before that change, so they are pre-existing and not caused by a new card; they sit in the news and instructions `vm` tests. Judge your card by its own test file and by whether you changed the failure count, not by expecting a green run. (`docs/DIRECT-BUILD.md` says "128 tests", which is stale.)
 
 Two other suites police registration for you:
 
@@ -276,7 +239,7 @@ Order matters when rolling back a card: browser literal first, then the Worker f
 
 Tick in this order. Each line names the thing that proves it.
 
-1. [ ] Pick path A (own routes) unless you are finishing a Firestore migration.
+1. [ ] Use own routes (`/v1/<card>/...`). There is no other path.
 2. [ ] Write `worker/<card>.sql`: prefixed tables, `world_id` checks, RLS + revokes, `<card>_<op>` RPCs opening with `authority_current`, audit rows, request idempotency, read receipts with view tickets, a constant `<card>_signal`, grants to `service_role` only. Run it in the Supabase SQL editor.
 3. [ ] Write `worker/<card>-routes.js` as `handle<Card>(request, env, user, {rpc, enabled})`: method check, `503` when disabled, 64 KB / 3 s body, one RPC per op, `{source:'supabase', complete:true, data}`, the fixed error map.
 4. [ ] Register it in `worker/bliss-gateway.js`: import (`:10`), `ROUTES` lines (`:1209`), dispatch block (`:1298`), `CARD_KEYS` (`:41`).

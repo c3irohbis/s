@@ -290,7 +290,6 @@ async function deleteItem(col, id, cardEl) {
     );
 
     toast("تم الحذف");
-    try { window.CardGateway?.syncAfterWrite(col, id, (typeof window.activeWorldContext === "function") ? window.activeWorldContext() : null); } catch(_) {} // مزامنة البوابة (كامنة) — لا تمنع الحذف أبدًا
   } catch(e) { toast("فشل الحذف", "error"); console.error(e); }
 }
 window.deleteItem = deleteItem;

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generation": "0102690a3e80f43c1574dd9673795c8244fed30c3b5066a835e7013ecd8882b7",
+  "generation": "ce5ed57af6784edc42d9f767d0d74134116fd933f1fe303fdc25ee38f3fbfc2f",
   "resources": [
     {
       "url": "release/afb5e48307dffd99e74d66193e28cbaab0249ccf8c6801623bd39d5753ab202f/ai/ai-assistant.css",
@@ -1493,9 +1493,9 @@
       "sha256": "6c4adacc606ce68400e8e242a141473baa8c8f9059e27e51e1ad01d737b67f69"
     },
     {
-      "url": "forum-feed.js?v=052ea25d56fc",
-      "size": 19474,
-      "sha256": "052ea25d56fc5ec2ba6e486d684fc70b7b4a0fe5735eb7cc17d79a188d074fa7"
+      "url": "forum-feed.js?v=e975c43823de",
+      "size": 19233,
+      "sha256": "e975c43823decf04e517e059ced59ac2f614175305b60749f0303879a0d4d534"
     },
     {
       "url": "direct-entry-bridge.js?v=de8b29206463",
@@ -1508,7 +1508,7 @@
     "kind": "direct-network-entry",
     "parent": "afb5e48307dffd99e74d66193e28cbaab0249ccf8c6801623bd39d5753ab202f",
     "bridge": "de8b2920646355a48cd3d8a01539804cfb523e2a70d9c925956fe9110b5b2a95",
-    "forum": "052ea25d56fc5ec2ba6e486d684fc70b7b4a0fe5735eb7cc17d79a188d074fa7",
+    "forum": "e975c43823decf04e517e059ced59ac2f614175305b60749f0303879a0d4d534",
     "lazy": "985fcc885cfe893a9001e52e6864458a7f7fe4c40e83d5229ee4fc08b581f0b2",
     "library": "700c36dd5ec43ae6869a7e533993a31e7f8b0deb3d6563f934ec99772620a52c",
     "notification": "6c4adacc606ce68400e8e242a141473baa8c8f9059e27e51e1ad01d737b67f69",

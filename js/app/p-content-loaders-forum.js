@@ -142,33 +142,6 @@ async function _forumLiveStart(key, ctx) {
   // عالم غير محدد (مثلاً أونر لسه ما اختارش) → قائمة فاضية زي السلوك القديم، من غير مستمع
   if (!ctx.world) { list.innerHTML = _FORUM_EMPTY_HTML; e.rendered = true; e.dataSig = ctx.sig; return; }
 
-  // بوابة بليس (مرحلة 3.0 — كامنة خلف علم KV): الكروت المسجلة في js/card-gateway.js تجرّب البوابة أولًا،
-  // وأي فشل أو غياب الوضع "gateway" ← المستمع الحالي بالأسفل كما هو بلا أي تغيير.
-  if (window.CardGateway && window.CardGateway.isRegistered(key)) {
-    const renderGwDocs = (docs) => {
-      if (gen !== e.gen || window.currentUser?.uid !== ctx.uid || _forumLiveCtx().sig !== ctx.sig) return;
-      let els = [];
-      try { els = docs.map(d => e.render(d)); }
-      catch (err) {
-        console.error(err);
-        list.innerHTML = `<div class="empty-state">خطأ في التحميل</div>`;
-        e.rendered = false;
-        return;
-      }
-      list.innerHTML = "";
-      if (!docs.length) { list.innerHTML = _FORUM_EMPTY_HTML; }
-      else els.forEach(el => { if (el) list.appendChild(el); });
-      e.rendered = true; e.dataSig = ctx.sig;
-      _bariqRememberNews(key, docs, ctx);
-    };
-    let served = false;
-    try { served = await window.CardGateway.serveCard(key, ctx, renderGwDocs); }
-    catch (err) { console.error(err); served = false; }
-    if (gen !== e.gen) return;                 // الكارت اتقفل/اتبدل أثناء الانتظار (والرسم نفسه محروس بالجيل والبصمة)
-    if (served) return;                        // خُدم من البوابة: بلا مستمع Firestore
-    // وإلا: يكمل للمستمع الحالي كما هو
-  }
-
   const mk    = _forumLiveMarkerKey(ctx, e.col);
   const still = () => gen === e.gen && window.currentUser?.uid === ctx.uid && _forumLiveCtx().sig === ctx.sig;
   let first = true;
@@ -309,7 +282,6 @@ async function deleteItem(col, id, cardEl) {
     );
 
     toast("تم الحذف");
-    try { window.CardGateway?.syncAfterWrite(col, id, (typeof window.activeWorldContext === "function") ? window.activeWorldContext() : null); } catch(_) {} // مزامنة البوابة (كامنة) — لا تمنع الحذف أبدًا
   } catch(e) { toast("فشل الحذف", "error"); console.error(e); }
 }
 window.deleteItem = deleteItem;

@@ -40,7 +40,6 @@ function makeAdder(btnId, getFields, colName, successMsg, reloadFn) {
       if(colName==='lectures'&&(window.__BLISS_LECTURES_MODE!=='firebase')){try{reloadFn();}catch{}return;}
       if(colName==='exams'&&(window.__BLISS_EXAMS_MODE!=='firebase'))return;
       if(colName==='sections'&&(window.__BLISS_SECTIONS_MODE!=='firebase'))return;
-      try { window.CardGateway?.syncAfterWrite(colName, _newId, _worldId); } catch(_) {} // مزامنة البوابة (كامنة) — لا تمنع الإضافة أبدًا
       try { reloadFn(); } catch(_) {}
       if(colName==='news'&&(window.__BLISS_NEWS_MODE!=='firebase'))return;
       // FCM: notify all users
