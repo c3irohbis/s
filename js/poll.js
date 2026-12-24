@@ -1,4 +1,6 @@
-import { doc, getDoc, updateDoc, collection, addDoc, onSnapshot, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { doc, updateDoc, collection, addDoc, serverTimestamp, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { localMessageData, runChatAction, applyReactionLocal, applyVoteLocal, applyEditLocal,
+         revertLocalIfUnchanged } from "./chat-local-update.js";
 
 /* ══════════════════════════════════════════
    POLL SYSTEM — نظام الاستطلاعات
@@ -60,15 +62,20 @@ function _refreshPollCard(docId, poll) {
 window._refreshPollCard = _refreshPollCard;
 
 // ── التصويت في الاستطلاع ──
-window.castPollVote = async function(docId, optionIndex) {
-  if (!window.currentUser?.uid) return;
+window.castPollVote = function(docId, optionIndex) {
+  if (!window.currentUser?.uid) return Promise.resolve();
   const myUid   = window.currentUser.uid;
-  const colPath = window.chatColPath(window._currentChatId);
+  const chatId  = window._currentChatId;
+  const colPath = window.chatColPath(chatId);
   const msgRef  = doc(window.db, colPath, docId);
+  // طابور لكل رسالة: ضغطتان سريعتان على خيارين ما بيبعتوش arrayUnion مرتين
+  return runChatAction(`vote:${chatId}:${docId}`, () => {
   try {
-    const snap = await getDoc(msgRef);
-    if (!snap.exists()) return;
-    const d    = snap.data();
+    // البطاقة المعروضة محمّلة على الجهاز أصلًا: التصويت يُقرأ ويُحدَّث محليًا
+    // فقط. لا مسار احتياطي بقراءة من السيرفر — رسالة مش محمّلة مالهاش بطاقة
+    // معروضة، فلا يوجد إجراء ممكن عليها من الأساس.
+    const d = localMessageData(docId);
+    if (!d) { console.warn("castPollVote: message not loaded on this device"); return; }
     const poll = d.poll;
     if (!poll) return;
     const votes   = poll.votes || {};
@@ -81,38 +88,17 @@ window.castPollVote = async function(docId, optionIndex) {
       upd[`poll.votes.${myVote}`] = arrayRemove(myUid);
     }
     upd[`poll.votes.${optionIndex}`] = arrayUnion(myUid);
-    await updateDoc(msgRef, upd);
+    // البطاقة تتحدث فورًا، والكتابة من غير انتظار التأكيد (نفس سبب التفاعل)
+    const before = poll;
+    applyVoteLocal(docId, optionIndex, myUid, chatId);
+    const after = localMessageData(docId)?.poll ?? {};
+    updateDoc(msgRef, upd).catch(e => {
+      console.warn("castPollVote:", e);
+      revertLocalIfUnchanged(docId, { poll: after }, { poll: before }, chatId);
+    });
   } catch(e) { console.warn("castPollVote:", e); }
+  });
 };
-
-// ── مستمع تحديث الاستطلاعات المعروضة ──
-const _pollListeners = {}; // docId → unsub
-
-function _ensurePollListener(docId) {
-  if (window._chatOwnsMessageUpdates) return;
-  if (_pollListeners[docId]) return;
-  const colPath = window.chatColPath(window._currentChatId);
-  const msgRef  = doc(window.db, colPath, docId);
-  _pollListeners[docId] = onSnapshot(msgRef, snap => {
-    if (!snap.exists()) return;
-    const d = snap.data();
-    if (d.poll) _refreshPollCard(docId, d.poll);
-  }, () => {});
-}
-window._ensurePollListener = _ensurePollListener;
-
-// تنظيف المستمعين عند تغيير الشات
-(function _patchChatForPolls() {
-  const _oc = window.selectChat || null;
-  if (_oc) {
-    const _orig = _oc;
-    window.selectChat = function(chatId) {
-      Object.values(_pollListeners).forEach(u => { try{u();}catch(e){} });
-      Object.keys(_pollListeners).forEach(k => delete _pollListeners[k]);
-      return _orig.apply(this, arguments);
-    };
-  }
-})();
 
 // ── Modal ──
 window.openPollModal = function() {
@@ -226,16 +212,25 @@ async function ctxReact(emoji) {
 }
 window.ctxReact = ctxReact;
 
-async function toggleReaction(docId, emoji, chatId) {
-  if (!window.currentUser?.uid) return;
+function toggleReaction(docId, emoji, chatId) {
+  if (!window.currentUser?.uid) return Promise.resolve();
   const uid = window.currentUser.uid;
-  const colPath = window.chatColPath(chatId || window._currentChatId);
+  const cid = chatId || window._currentChatId;
+  const colPath = window.chatColPath(cid);
   const msgRef  = doc(window.db, colPath, docId);
+  // طابور لكل رسالة: ضغطتان متتاليتان بيتنفذوا بالتسلسل، فالتانية بتحسب
+  // دلتاها من الحالة بعد تطبيق الأولى (نفس اللي السيرفر وصله)
+  return runChatAction(`react:${cid}:${docId}`, () => {
   try {
-    // Read current reactions for this emoji to decide add vs remove
-    const snap = await getDoc(msgRef);
-    if (!snap.exists()) return;
-    const existing = snap.data().reactions || {};
+    // التفاعل يُقرأ ويُحدَّث من الجهاز فقط: الرسالة معروضة ومحمّلة أصلًا، ولا
+    // مسار احتياطي بقراءة من السيرفر. رسالة بلا تفاعلات = {} مش «غير محمّلة».
+    const local = localMessageData(docId);
+    if (!local) {
+      console.warn("reaction: message not loaded on this device");
+      window.toast("تعذر التفاعل، أعد فتح المحادثة", "error");
+      return;
+    }
+    const existing = local.reactions || {};
     const voters   = existing[emoji] || [];
     const hasVoted = voters.includes(uid);
 
@@ -245,16 +240,27 @@ async function toggleReaction(docId, emoji, chatId) {
       // Toggle off
       upd[`reactions.${emoji}`] = arrayRemove(uid);
     } else {
-      // Remove from any other emoji the user had (one reaction per user)
-      REACTION_EMOJIS.forEach(e => {
+      // Remove from every other emoji the user actually has (one reaction per
+      // user) — same set the local function clears, so the two can never differ
+      Object.keys(existing).forEach(e => {
         if (e !== emoji && (existing[e] || []).includes(uid)) {
           upd[`reactions.${e}`] = arrayRemove(uid);
         }
       });
       upd[`reactions.${emoji}`] = arrayUnion(uid);
     }
-    await updateDoc(msgRef, upd);
+    // التحديث المحلي فورًا، والكتابة بعدها من غير انتظار تأكيد السيرفر: الطابور
+    // بيسلسل القرار المحلي بس. لو استنى الـ await، أي تفاعل تاني (وإلغاء تفاعل)
+    // بيتعلّق لحد ما الشبكة ترجع، والشاشة تفضل ثابتة.
+    applyReactionLocal(docId, emoji, uid, cid);
+    const after = localMessageData(docId)?.reactions ?? {};
+    updateDoc(msgRef, upd).catch(e => {
+      console.warn("reaction error:", e);
+      revertLocalIfUnchanged(docId, { reactions: after }, { reactions: existing }, cid);
+      window.toast("فشل التفاعل: " + (e.code || e.message || "خطأ غير معروف"), "error");
+    });
   } catch(e) { console.warn("reaction error:", e); window.toast("فشل التفاعل: " + (e.code || e.message || "خطأ غير معروف"), "error"); }
+  });
 }
 window.toggleReaction = toggleReaction;
 
@@ -348,7 +354,11 @@ function _hideEditBar() {
 }
 window.cancelEdit = _hideEditBar;
 
-async function _saveEdit() {
+function _saveEdit() {
+  if (!_editDocId || !window.currentUser) return Promise.resolve();
+  return runChatAction(`edit:${window._currentChatId}:${_editDocId}`, _saveEditNow);
+}
+async function _saveEditNow() {
   if (!_editDocId || !window.currentUser) return;
   const input = document.getElementById("chatInput");
   const rawText = input ? input.value.trim() : "";
@@ -357,10 +367,21 @@ async function _saveEdit() {
   if (newText === _editOrigText) { _hideEditBar(); return; }
   try {
     const colPath = window.chatColPath(window._currentChatId);
-    await updateDoc(doc(window.db, colPath, _editDocId), {
+    const editedId = _editDocId;
+    const before = localMessageData(editedId) || {};
+    // النص و«تم التعديل» يظهران فورًا، والكتابة بعدها من غير انتظار التأكيد
+    applyEditLocal(editedId, newText, window._currentChatId);
+    updateDoc(doc(window.db, colPath, editedId), {
       text: newText,
       edited: true,
       editedAt: serverTimestamp()
+    }).catch(e => {
+      console.warn("edit:", e);
+      revertLocalIfUnchanged(editedId,
+        { text: newText, edited: true },
+        { text: before.text ?? "", edited: !!before.edited },
+        window._currentChatId);
+      window.toast("فشل تعديل الرسالة", "error");
     });
     _hideEditBar();
     window.toast("تم تعديل الرسالة", "success");
@@ -575,12 +596,6 @@ function _initSwipeDelegation(container) {
   container.addEventListener("touchcancel", _onEnd, { passive: true });
 }
 window._initSwipeDelegation = _initSwipeDelegation;
-
-// ── Cleanup hook for logout (called from core) ──
-window._cleanupPollListeners = () => {
-  Object.values(_pollListeners).forEach(u => { try{u();}catch(e){} });
-  Object.keys(_pollListeners).forEach(k => delete _pollListeners[k]);
-};
 
 // Intercept chatSendBtn click for edit mode
 (function() {

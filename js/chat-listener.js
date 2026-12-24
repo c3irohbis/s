@@ -18,12 +18,9 @@ let _chatGeneration = 0;
 let _messageStore = new Map();
 let _pendingTimes = new Map();
 let _renderDate = null, _renderSender = null;
-let _historyObserver = null;
 /* كاش الشات معطَّل لهذه الجلسة بعد فشل قراءة أو كتابة فعلي (القاعدة فُتحت ثم
    خانت). لا يُضبط عند غياب IndexedDB أصلًا (وضع خاص) — ذلك مسار بلا كاش قائم. */
 let _chatCacheDown = false;
-const _historyStops = new Map();
-const _historyRows = new Map();
 window._chatLiveIds = new Set();
 const _chatIsVisible = () => !document.hidden &&
   !!document.getElementById("page-chat")?.classList.contains("active");
@@ -109,7 +106,6 @@ function _drawMessages(chatId, initial = false) {
     if (next) container.scrollTop += next.getBoundingClientRect().top-anchorTop;
   }
   container.style.scrollBehavior = behavior;
-  _syncVisibleHistory(chatId);
 }
 
 function _appendStoredMessage(container,d) {
@@ -144,57 +140,38 @@ function _refreshLoadedMessage(d) {
   }
 }
 
-// Only older messages actually on screen need document listeners. The latest
-// forty, including their polls/reactions, are already covered by the head.
-function _syncVisibleHistory(chatId) {
-  if (chatId === "public") {
-    // الشات العام المحلي-أولًا: لا مستمعات منفصلة على الرسائل القديمة —
-    // التحديثات تصل عبر مستمع الذيل داخل النافذة الحية، والباقي من الكاش.
-    for (const [id,row] of _historyRows) {
-      _historyObserver?.unobserve(row);
-      _historyStops.get(id)?.();
+/* تحديث رسالة محليًا بعد إجراء من المستخدم (تفاعل/تصويت/تعديل/حذف):
+   لا مستمع على الرسائل القديمة بعد اليوم — الرسالة تُدمج من المخزَّن على
+   الجهاز وتُعاد رسمها، وتُحفظ في كاش الجهاز للشات العام. صفر قراءات. */
+function _applyLocalPatch(docId, patch, chatId) {
+  const current = _messageStore.get(docId);
+  if (!current) return false;
+  const data = { ...current.data(), ...patch };
+  const next = { id: docId, exists: () => true, data: () => data };
+  _messageStore.set(docId, next);
+  _refreshLoadedMessage(next);
+  const cid = chatId || _activeChatId;
+  if (cid === "public" && !_chatCacheDown) {
+    const account = window.currentUser?.uid || "";
+    const worldId = window.activeWorldContext?.();
+    if (account && worldId) {
+      openChatCache()
+        .then(cache => cache && cache.saveDocs(account, worldId, [next]))
+        .catch(e => { _chatCacheDown = true; console.warn("chat cache local update:", e); });
     }
-    _historyRows.clear();_historyStops.clear();
-    return;
   }
-  if(!_historyObserver || !_chatIsVisible()) return;
-  const live=window._chatLiveIds;
-  for(const [id,row] of _historyRows) {
-    if(live.has(id) || !row.isConnected) {
-      _historyObserver.unobserve(row);_historyRows.delete(id);
-      _historyStops.get(id)?.();_historyStops.delete(id);
-    }
-  }
-  for(const id of _messageStore.keys()) {
-    if(live.has(id) || _historyRows.has(id)) continue;
-    const row=document.getElementById('msg-'+id);
-    if(row) {_historyRows.set(id,row);_historyObserver.observe(row);}
-  }
+  return true;
 }
+window._chatLocalStore = {
+  get: docId => _messageStore.get(docId) || null,
+  apply: (docId, patch, chatId) => _applyLocalPatch(docId, patch, chatId),
+};
 
 async function startChatListener(chatId) {
   if (!_chatIsVisible()) return;
   window._stopChatListener();
   const generation = _chatGeneration;
   _activeChatId = chatId;
-  window._chatOwnsMessageUpdates = true;
-  if(typeof IntersectionObserver!=='undefined') _historyObserver=new IntersectionObserver(entries=>{
-    if(!_isCurrent(chatId,generation)) return;
-    for(const entry of entries) {
-      const id=entry.target.id.slice(4);
-      if(_historyRows.get(id)!==entry.target) continue;
-      if(!entry.isIntersecting || window._chatLiveIds.has(id)) {
-        _historyStops.get(id)?.();_historyStops.delete(id);continue;
-      }
-      if(_historyStops.has(id)) continue;
-      const stop=onSnapshot(doc(db,chatColPath(chatId),id),snap=>{
-        if(!_isCurrent(chatId,generation)) return;
-        if(snap.exists()) {_messageStore.set(id,snap);_refreshLoadedMessage(snap);}
-        else {_messageStore.delete(id);document.getElementById('msg-'+id)?.remove();}
-      },err=>console.warn('visible history:',err.code));
-      _historyStops.set(id,stop);
-    }
-  },{root:document.getElementById('chatMessages')});
   _messageStore = new Map();
   _pendingTimes = new Map();
   _oldestDoc = null; _allLoaded = false; _loadingMore = false;
@@ -260,7 +237,6 @@ async function startChatListener(chatId) {
       container.querySelector('.empty-state')?.remove();
       added.sort(_compareDocs).forEach(d=>_appendStoredMessage(container,d));
       if(nearBottom && added.length) container.scrollTop=container.scrollHeight;
-      _syncVisibleHistory(chatId);
     }
     if (isPrivate && first) _markMessagesSeenAsync(chatId);
     else if (isPrivate) snap.docChanges().forEach(c=>{
@@ -627,9 +603,6 @@ window._stopChatListener = () => {
   _activeChatId=null;
   if(msgUnsub) {try{msgUnsub();}catch(e){}msgUnsub=null;}
   window._chatLiveIds=new Set();
-  window._chatOwnsMessageUpdates=false;
-  _historyObserver?.disconnect();_historyObserver=null;
-  _historyStops.forEach(stop=>stop());_historyStops.clear();_historyRows.clear();
   window._cleanupPollListeners?.();
   const container=document.getElementById('chatMessages');
   if(container) container.onscroll=null;
