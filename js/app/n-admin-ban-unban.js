@@ -1,5 +1,5 @@
 /* split from js/app-main.js (block N_admin_ban_unban) — verbatim code; cross-module state writes go through __set_* helpers */
-import { deleteField, doc, getDoc, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { deleteField, doc, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { db } from "./a-init-config.js";
 import { AUDIT_ACTIONS, writeAuditLog } from "./c-upload-audit-stub.js";
 import { __set__isChatBanned, _isChatBanned, currentRole, currentUser, isAdmin, isOwner } from "./d-state-roles-email.js";
@@ -12,12 +12,12 @@ import { esc } from "./v-profile-cards-picctx.js";
 window.adminDeleteMsg = async function(docId) {
   const chatPath = chatColPath(_currentChatId);
 
-  // احفظ بيانات الرسالة قبل أي قرار — تُستخدم لفحص الملكية وللـ Audit Log
-  let msgData = {};
-  try {
-    const _msgSnap = await getDoc(doc(db, chatPath, docId));
-    if (_msgSnap.exists()) msgData = _msgSnap.data();
-  } catch(_e) {}
+  // بيانات الرسالة تُقرأ من الجهاز فقط — تُستخدم لفحص الملكية وللـ Audit Log.
+  // الرسالة المعروضة محمّلة أصلًا، والقائمة بتفتح من صف معروض، فمافيش حالة
+  // شرعية لحذف رسالة مش محمّلة: من غيرها الحذف بيقف بدل ما يقرأ من السيرفر.
+  const _localMsg = window._chatLocalStore?.get?.(docId);
+  if (!_localMsg) { toast("تعذر الحذف، أعد فتح المحادثة", "error"); return; }
+  const msgData = _localMsg.data() || {};
 
   const _isOwnMsg = currentUser && msgData.uid === currentUser.uid;
   if (!isAdmin() && !_isOwnMsg) return;
@@ -33,6 +33,10 @@ window.adminDeleteMsg = async function(docId) {
       deletedByRole:  currentRole,
       deletedAt:      serverTimestamp(),
     });
+
+    // تحديث المخزَّن المحلي أولًا: إعادة رسم الشات بعدها تعرض «تم حذف هذه
+    // الرسالة» بدل نصها القديم (لا مستمع على الرسالة بعد اليوم).
+    window._chatLocalAfterAction?.delete?.(docId, currentUser.uid, currentRole, _currentChatId);
 
     // إخفاء فوري من الـ DOM
     const msgEl = document.getElementById(`msg-${docId}`);

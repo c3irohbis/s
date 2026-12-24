@@ -547,8 +547,9 @@ function appendChatMsg(container, docId, d, prevDate, setDate, prevSenderUid, se
 
   container.appendChild(row);
 
-  // ── Poll: بدون أي تغيير ──
-  if (d.poll && typeof window._ensurePollListener === "function") window._ensurePollListener(docId);
+  // ── Poll: بطاقة الاستطلاع تُحدَّث من المخزَّن المحلي بعد التصويت ──
+  // (مستمع الاستطلاع القديم أُزيل: كان لا يعمل أصلًا لأن مستمع الشات يملك
+  // تحديثات الرسائل، وكان سيضيف مستمعًا لكل بطاقة استطلاع معروضة.)
 
   // ── Reaction chips: بدون أي تغيير ──
   if (d.reactions && Object.keys(d.reactions).length) {
