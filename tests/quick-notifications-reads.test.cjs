@@ -14,7 +14,7 @@ function setup(opts){
   const stateDocs=opts.stateDocs||[];          // [{id,data:{dismissed:true}}]
   const els={};const el=id=>els[id]||(els[id]={id,textContent:'',innerHTML:'',classList:{add(){},remove(){}},appendChild(){}});
   const document={getElementById:id=>el(id),createElement:()=>({classList:{add(){}},appendChild(){},style:{}}),body:{appendChild(){}}};
-  const listeners=[];const timers=[];
+  const listeners=[];const timers=[];const pending=[];
   const sdk={
     collection:(db,...p)=>({col:p}),
     query:(...a)=>a,
@@ -27,6 +27,7 @@ function setup(opts){
     getDocs:async q=>{
       calls.getDocs.push(q);
       if(opts.failGetDocs)throw Error('offline');
+      if(opts.deferGetDocs)return new Promise(res=>{pending.push(()=>res({docs:[]}));});
       const w=q.find(x=>x&&x.where&&x.where[0]==='__name__');
       const ids=w?w.where[2]:[];
       return {docs:stateDocs.filter(d=>ids.includes(d.id)).map(d=>({id:d.id,data:()=>d.data}))};
@@ -56,7 +57,8 @@ function setup(opts){
     for(let i=0;i<40;i++){const t=els['qnTitle'];if(t&&t.textContent&&seen[seen.length-1]!==t.textContent)seen.push(t.textContent);runTimers();if(seen.length>=40)break;}
     return seen;
   }
-  return {window,ctx,storage,calls,listeners,fire,runTimers,el,showTitles};
+  const resolveAll=()=>{while(pending.length)pending.shift()();};
+  return {window,ctx,storage,calls,listeners,fire,runTimers,el,showTitles,resolveAll};
 }
 
 const ids=n=>Array.from({length:n},(_,i)=>'n'+i);
@@ -165,4 +167,19 @@ test('فشل الاستعلام بيعرض بدل ما يخفي، وما بيك�
   assert.deepEqual(y.showTitles(),['إخطار n0'],'عند الشك نعرض بدل ما نخفي');
   y.fire(0,['n0']);await flush();
   assert.equal(y.calls.getDocs.length,1,'ما بيسألش تاني عن نفس الإخطار في الجلسة');
+});
+
+test('snapshot تاني بنفس المعرفات أثناء استعلام شغال ما بيعملش استعلام تاني',async()=>{
+  const x=setup({deferGetDocs:true});
+  x.window.qnStartListening();
+  x.fire(0,ids(5));
+  await flush();
+  assert.equal(x.calls.getDocs.length,1,'الاستعلام الأول شغال');
+  x.fire(0,ids(5));
+  await flush();
+  assert.equal(x.calls.getDocs.length,1,'نفس المعرفات وهي in-flight ما طلبتش استعلام تاني');
+  x.resolveAll();await flush();
+  x.fire(0,ids(5));
+  await flush();
+  assert.equal(x.calls.getDocs.length,1,'وبعد ما خلص، اتفحصت في الجلسة → صفر استعلام');
 });

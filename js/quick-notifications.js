@@ -50,6 +50,7 @@ import {
   var _showing = false;   // فيه نافذة معروضة دلوقتي؟
   var _seenIds = {};      // منع تكرار نفس الإخطار في نفس الجلسة
   var _checkedIds = {};   // إخطارات اتفحصت حالتها في الجلسة دي (ظاهرة أو مخفية) — صفر قراءة تانية
+  var _inFlight = {};     // إخطارات استعلامها شغال دلوقتي — ما تتطلبش مرتين لو جه snapshot تاني في نفس اللحظة
   var _hidden = null;     // { id: 1 } مخفيات المستخدم الحالي (من الجهاز)
   var _hiddenUid = null;  // المستخدم اللي _hidden بتاعه محمّل
   var _toCheck = [];      // ids منتظرة دفعة فحص واحدة
@@ -114,6 +115,7 @@ import {
     _queue = [];
     _seenIds = {};
     _checkedIds = {};
+    _inFlight = {};
     _toCheck = [];
     _toCheckDocs = {};
     _flushScheduled = false;
@@ -150,6 +152,7 @@ import {
 
     for (var s = 0; s < ask.length; s += BATCH_MAX) {
       var chunk = ask.slice(s, s + BATCH_MAX);
+      chunk.forEach(function (fid) { _inFlight[fid] = true; });
       try {
         var snap = await getDocs(query(
           collection(window.db, "users", uid, "quickNotificationStates"),
@@ -165,7 +168,7 @@ import {
         // ونسجل إننا سألنا عشان ما نكررش نفس القراءة مع كل تعديل.
         console.error("[QuickNotif] تعذّر فحص حالة الإخفاء:", e);
       }
-      chunk.forEach(function (cid) { _checkedIds[cid] = true; });
+      chunk.forEach(function (cid) { delete _inFlight[cid]; _checkedIds[cid] = true; });
     }
 
     if (!(window.currentUser && window.currentUser.uid === uid)) return;
@@ -284,7 +287,7 @@ import {
     if (_seenIds[id]) return;                 // اتعرَض خلاص في الجلسة دي
     if (_checkedIds[id]) return;              // اتفحصت حالته في الجلسة دي → صفر قراءة تانية
     if (_hiddenFor(uid)[id]) return;          // مخفي ومعروف على الجهاز → صفر قراءة
-    if (_toCheckDocs[id]) return;             // مستني في الدفعة الحالية
+    if (_toCheckDocs[id] || _inFlight[id]) return; // مستني في الدفعة الحالية أو استعلامه شغال
 
     _toCheck.push(id);
     _toCheckDocs[id] = docSnap;
@@ -358,6 +361,7 @@ import {
     _unsubWorld = null;
     _unsubGlobal = null;
     _checkedIds = {};
+    _inFlight = {};
     _toCheck = [];
     _toCheckDocs = {};
     _flushScheduled = false;
