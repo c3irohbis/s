@@ -89,3 +89,19 @@ test('حذف منشور محليًا بيشيله من نتائج البحث',as
   x.view.removeLocal('0','me');
   assert.equal(x.view.getDocs().some(p=>p.id==='0'),false);
 });
+
+test('«مفيش نتائج» بيعرض «ابحث في الأقدم» طول ما فيه صفحات لسه، والزرار بيختفي لما تخلص',async()=>{
+  const x=setup();
+  x.view.render(x.el);await flush();
+  x.view.onSearchInput('زفت');await flush();
+  assert.match(x.el.innerHTML,/مفيش نتائج في المنشورات المحملة/);
+  assert.match(x.el.innerHTML,/lf-found-more/,'الزرار ظاهر مش مخفي');
+  assert.match(x.el.innerHTML,/ابحث في الأقدم/);
+  assert.equal(x.view.getMore(),true);
+  await x.view.loadNext(x.view.getState());
+  assert.match(x.el.innerHTML,/ابحث في الأقدم/,'لسه فيه صفحة تالتة');
+  await x.view.loadNext(x.view.getState());
+  assert.equal(x.view.getMore(),false);
+  assert.match(x.el.innerHTML,/مفيش نتائج مطابقة/);
+  assert.doesNotMatch(x.el.innerHTML,/lf-found-more/,'الزرار اختفى بعد آخر صفحة');
+});
