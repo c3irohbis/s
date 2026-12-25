@@ -5,12 +5,17 @@
  * ══════════════════════════════════════════
  *
  *  مسؤوليته فقط:
- *   - realtime listener على lostFound حيث status == "published"
+ *   - قراءة صفحات المنشورات published (30 في الصفحة، بمؤشر startAfter)
  *   - بناء كروت المنشورات + الفلترة المحلية عند البحث
  *   - فتح مودال "تفاصيل المنشور" ويستدعي comments.render() جواه
  *
+ *  البحث: على المنشورات المحملة بالفعل فقط — صفر قراءة زيادة.
+ *  اللي مش محمّل بيتحمّل بزرار «ابحث في الأقدم» اللي بينادي نفس loadNext
+ *  بنفس المؤشر، فالمنشور ما يتقريش مرتين.
+ *
  *  ما لا يفعله عمدًا:
  *   - لا يكتب أي شيء في Firestore (قراءة فقط)
+ *   - لا يقرأ كل المنشورات دفعة واحدة في أي مسار (مفيش استعلام بلا limit)
  *   - لا يغيّر حالة المنشور لـ found — بيفوّض لـ found.markAsFound()
  *   - لا يبني أي منطق تعليقات — بيفوّض لـ comments.render()
  */
@@ -23,19 +28,26 @@
 
   const PAGE_SIZE = 30;
   let _generation = 0, _ctx = null, _containerEl = null;
-  let _allDocs = [], _browseDocs = [], _searchDocs = null, _searchTerm = "";
-  let _cursor = null, _more = true, _loading = false, _searchPending = null, _searchOffline = false;
+  let _allDocs = [], _browseDocs = [], _searchTerm = "";
+  let _cursor = null, _more = true, _loading = false;
   let _countObserver = null;
   const _countCache = new Map();
   function stop() { ++_generation; _ctx = null; _countObserver?.disconnect(); _countObserver=null; }
   core.registerUnsubscribe(stop);
   const current = ctx => !!ctx && ctx === _ctx && ctx.generation === _generation && ctx.uid === window.currentUser?.uid && ctx.world === (window.activeWorldContext?.() || null);
 
+  // البحث بيتبع خانة البحث الظاهرة على الشاشة، مش متغير قديم عايش من فتحة سابقة
+  function searchTermFromInput() {
+    const input = core.state?.root?.querySelector(".lf-search");
+    return (input?.value || "").trim().toLowerCase();
+  }
+
   function render(container) {
-    stop(); _containerEl=container; _browseDocs=[]; _allDocs=[]; _searchDocs=null;
-    _cursor=null; _more=true; _loading=false; _searchPending=null; _searchOffline=false; _countCache.clear();
+    stop(); _containerEl=container; _browseDocs=[]; _allDocs=[];
+    _cursor=null; _more=true; _loading=false; _countCache.clear();
+    _searchTerm=searchTermFromInput();
     _ctx={generation:_generation,uid:window.currentUser?.uid,world:window.activeWorldContext?.() || null,local:new Map()};
-    if (_searchTerm) loadSearch(_ctx); else loadNext(_ctx);
+    loadNext(_ctx);
   }
 
   async function loadNext(ctx) {
@@ -58,39 +70,24 @@
     finally {if(current(ctx)){_loading=false;renderList();}}
   }
 
-  async function loadSearch(ctx) {
-    if (!current(ctx)) return;
-    if (_searchDocs) {renderList();return;}
-    if (_searchPending) return _searchPending;
-    const pending=Promise.resolve().then(async()=>{
-      renderList();
-      try {
-        const {db,collection,query,where,orderBy,getDocs}=await core.getFS();
-        if (!current(ctx)) return;
-        const snap=await getDocs(query(collection(db,"lostFound"),where("status","==","published"),orderBy("createdAt","desc")));
-        if (!current(ctx)) return;
-        const merged=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));ctx.local.forEach((p,id)=>{if(p)merged.set(id,p);else merged.delete(id);});
-        _searchDocs=[...merged.values()];_searchOffline=!!snap.metadata?.fromCache;
-      }catch(e){if(current(ctx))window.toast?.("تعذر البحث الشامل، اضغط تحديث للمحاولة","error");}
-      finally{if(current(ctx)){_searchPending=null;renderList();}}
-    });
-    _searchPending=pending;return pending;
-  }
-
   function onSearchInput(term) {
     _searchTerm=(term || "").trim().toLowerCase();
-    if(_searchTerm)loadSearch(_ctx);else renderList();
+    renderList();
   }
 
   function renderList() {
     if (!_containerEl || !current(_ctx)) return;
     _countObserver?.disconnect();_countObserver=null;
-    _allDocs=_searchTerm ? (_searchDocs || []) : _browseDocs;
+    _allDocs=_browseDocs;
     const docs=_searchTerm ? _allDocs.filter(p=>(p.title || "").toLowerCase().includes(_searchTerm)||(p.description || "").toLowerCase().includes(_searchTerm)) : _allDocs;
-    const waiting=!!_searchTerm && !_searchDocs;
-    _containerEl.innerHTML=`<div class="lf-found-toolbar"><span>${_searchTerm ? (_searchOffline?"نتائج محفوظة قد تكون غير مكتملة":"البحث يشمل كل المنشورات المنشورة") : "منشورات الصفحات المحملة، حسب آخر تحديث"}</span><button type="button" class="lf-found-refresh">تحديث</button></div>` +
-      (waiting ? `<div class="lf-empty">${_searchPending?"جارٍ البحث الشامل...":"اضغط تحديث لإعادة البحث الشامل"}</div>` : docs.length ? `<div class="lf-feed-list">${docs.map(renderPostCard).join("")}</div>` : `<div class="lf-empty"><i class="fa-solid fa-box-open"></i><p>${_searchTerm?"مفيش نتائج مطابقة":_more?"اضغط تحميل المزيد للتحقق من المنشورات":"لسه مفيش منشورات"}</p></div>`) +
-      (!_searchTerm && _more ? `<button type="button" class="lf-found-more" ${_loading?"disabled":""}>${_loading?"جارٍ التحميل...":"تحميل المزيد من المنشورات"}</button>` : "");
+    const toolbarText=_searchTerm ? "البحث في المنشورات المحملة فقط" : "منشورات الصفحات المحملة، حسب آخر تحديث";
+    const emptyText=_searchTerm
+      ? (_more ? "مفيش نتائج في المنشورات المحملة — اضغط «ابحث في الأقدم»" : "مفيش نتائج مطابقة")
+      : (_more ? "اضغط تحميل المزيد للتحقق من المنشورات" : "لسه مفيش منشورات");
+    const moreLabel=_loading ? "جارٍ التحميل..." : (_searchTerm ? "ابحث في الأقدم" : "تحميل المزيد من المنشورات");
+    _containerEl.innerHTML=`<div class="lf-found-toolbar"><span>${toolbarText}</span><button type="button" class="lf-found-refresh">تحديث</button></div>` +
+      (docs.length ? `<div class="lf-feed-list">${docs.map(renderPostCard).join("")}</div>` : `<div class="lf-empty"><i class="fa-solid fa-box-open"></i><p>${emptyText}</p></div>`) +
+      (_more ? `<button type="button" class="lf-found-more" ${_loading?"disabled":""}>${moreLabel}</button>` : "");
     _containerEl.querySelector(".lf-found-refresh")?.addEventListener("click",()=>render(_containerEl));
     _containerEl.querySelector(".lf-found-more")?.addEventListener("click",()=>loadNext(_ctx));
     wireCardEvents(); loadCommentCounts(docs);
@@ -114,14 +111,14 @@
   function removeLocal(id,actorUid=window.currentUser?.uid) {
     if(!current(_ctx)||actorUid!==_ctx.uid)return;
     _ctx.local.set(id,null);
-    _browseDocs=_browseDocs.filter(p=>p.id!==id);if(_searchDocs)_searchDocs=_searchDocs.filter(p=>p.id!==id);_countCache.delete(id);renderList();
+    _browseDocs=_browseDocs.filter(p=>p.id!==id);_countCache.delete(id);renderList();
   }
   function upsertLocal(post,actorUid=window.currentUser?.uid) {
     if(!current(_ctx)||actorUid!==_ctx.uid)return;
     if(post.status!=="published"){removeLocal(post.id,actorUid);return;}
     _ctx.local.set(post.id,post);
     const update=list=>[post,...list.filter(p=>p.id!==post.id)];
-    _browseDocs=update(_browseDocs);if(_searchDocs)_searchDocs=update(_searchDocs);renderList();
+    _browseDocs=update(_browseDocs);renderList();
   }
   function invalidateCount(id) {_countCache.delete(id);if(current(_ctx))renderList();}
 
