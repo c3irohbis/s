@@ -42,6 +42,8 @@ before(async () => {
   await call('PATCH', `${DOCS}/users/u1/quickNotificationStates/n0`, {fields: {dismissed: B(true)}});
   await call('PATCH', `${DOCS}/users/u1/quickNotificationStates/n2`, {fields: {dismissed: B(true)}});
   await call('PATCH', `${DOCS}/quickNotifications/g1`, {fields: {title: S('عام'), active: B(true), audience: S('global')}});
+  await call('PATCH', `${DOCS}/messages/m1`, {fields: {uid: S('u1'), worldId: S('is_1'), text: S('داخل عالمي')}});
+  await call('PATCH', `${DOCS}/messages/m2`, {fields: {uid: S('u1'), worldId: S('lt_2'), text: S('عالم تاني')}});
 });
 
 test('استعلام واحد documentId() in [..] على حالات المستخدم نفسه بيعدي القواعد الحية', {skip: !HOST}, async () => {
@@ -81,4 +83,11 @@ test('مستمعا الإخطارات (العالم + العام) لسه شغا�
   }}, token('u1'));
   assert.equal(world.status, 200);
   assert.equal(global.status, 200);
+});
+
+test('المحاكي شغّال على القواعد المنشورة فعلًا: عزل عوالم الشات العام مطبّق', {skip: !HOST}, async () => {
+  const mine = await call('GET', `${DOCS}/messages/m1`, undefined, token('u1'));
+  const other = await call('GET', `${DOCS}/messages/m2`, undefined, token('u1'));
+  assert.equal(mine.status, 200, 'رسالة عالمه مقروءة');
+  assert.equal(other.status, 403, 'رسالة عالم تاني مرفوضة — لو المحاكي على قواعد أقدم كانت هتعدي');
 });
