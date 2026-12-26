@@ -1175,3 +1175,28 @@ html.theme-light #page-dms, html.theme-light #page-dms-archive{ background:trans
   -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
   backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
 }
+
+/* ──────────────────────────────────────────────
+   28) زجاج شفاف خالص لصندوق البحث والدائرة العائمة في الدردشات
+   المالك: «علامه بحث صندوق دردشات عايزه شفاف مش اسود غامق او كريمي» و
+   «الدائره البيضاء نفس الشي». الاتنين كانوا بياخدوا لون مصمت
+   (rgba(--g-bg2-rgb, --glass-a) للدائرة، و--bt-w-60/--bt-k-50 للبحث)،
+   فبقوا على توكن زجاج شفاف جديد في البوابة: نفس الـblur-24 بتاع زر
+   الخروج لكن بتعبئة أخف بكتير عشان الصورة تبان من وراها.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-glass-clear:rgba(255,255,255,.055);
+  --bt-glass-clear-border:rgba(255,255,255,.16);
+}
+html.theme-light{
+  --bt-glass-clear:rgba(255,255,255,.30);
+  --bt-glass-clear-border:rgba(0,0,0,.12);
+}
+#page-dms .dms-search-bar, #page-dms .dms-archive-box,
+#page-dms .dms-fab-btn, #page-dms .dms-fab-item{
+  background:var(--bt-glass-clear) !important;
+  border:1px solid var(--bt-glass-clear-border) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
+}
+#page-dms .dms-fab-item.active{ background:var(--bt-gold-2-140) !important; }
