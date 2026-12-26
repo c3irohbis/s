@@ -264,9 +264,13 @@ function _ianNow() {
   const n = new Date();
   return n.getHours().toString().padStart(2,"0")+":"+n.getMinutes().toString().padStart(2,"0");
 }
-function showInAppNotif(title, body, data, onClick) {
+function showInAppNotif(title, body, data, onClick, origin) {
   const container = document.getElementById("inAppNotifContainer");
   if (!container) return;
+  // origin = {uid, id} لإشعار Firestore: أي إجراء من المستخدم (فتح الكارت أو
+  // إخفاء البانر) يشيله من نسخة الجهاز ويعلّمه مقروء؛ الاختفاء التلقائي بعد
+  // 6 ثواني مش إجراء — الإشعار يفضل معلقًا ويعود في الفتح الجاي بصفر قراءة.
+  const acted = () => { if (origin && origin.uid && origin.id) _fcmActed(origin.uid, origin.id); };
   const existing = container.querySelectorAll(".ian");
   if (existing.length >= _IAN_MAX) _ianDismiss(existing[0]);
   const kind = _ianTypeFromData(data);
@@ -289,11 +293,12 @@ function showInAppNotif(title, body, data, onClick) {
     '<button class="ian-close" title="إغلاق"><i class="fa-solid fa-xmark"></i></button>'+
     '<div class="ian-progress"></div>';
   el.addEventListener("click", e => {
-    if (e.target.closest(".ian-close")) { _ianDismiss(el); return; }
+    if (e.target.closest(".ian-close")) { acted(); _ianDismiss(el); return; }
+    acted();
     _ianDismiss(el);
     if (typeof onClick === "function") onClick(data);
   });
-  el.querySelector(".ian-close").addEventListener("click", e => { e.stopPropagation(); _ianDismiss(el); });
+  el.querySelector(".ian-close").addEventListener("click", e => { e.stopPropagation(); acted(); _ianDismiss(el); });
   container.appendChild(el);
   requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("ian-in")));
   el._ianTimer = setTimeout(() => _ianDismiss(el), _IAN_DURATION);
@@ -321,10 +326,17 @@ window.toggleNotifPanel = function() {
 function _startNotifListener(uid) {
   if (_fcmNotifsUnsub) { try { _fcmNotifsUnsub(); } catch(e){} _fcmNotifsUnsub = null; }
   if (!uid) return;
-  const q = query(collection(db, "fcmNotifications"),
-    where("recipientUid", "==", uid),
-    where("read", "==", false),
-    limit(20));
+  // نسخة الجهاز: الإشعار غير المتَّخذ إجراء عليه يعاد عرضه في كل فتح من
+  // النسخة المحفوظة (صفر قراءة)، ومصدره قراءة واحدة وقت وصوله فعلاً.
+  _fcmPending = null; _fcmPendingUid = null;
+  for (const p of _fcmPendingFor(uid)) _fcmReplay(uid, p);
+  const from = _fcmSeenFor(uid);
+  const clauses = [where("recipientUid", "==", uid), where("read", "==", false)];
+  // أول فتح على الجهاز: من غير شرط زمني (نفس السلوك القديم، يشمل أي مستند قديم
+  // بلا createdAt). بعد كده: بس ما هو أحدث من آخر إشعار وصلك لهذا الجهاز.
+  if (from > 0) clauses.push(where("createdAt", ">", new Date(from)));
+  clauses.push(limit(20));
+  const q = query(collection(db, "fcmNotifications"), ...clauses);
   _fcmNotifsUnsub = onSnapshot(q, async (snap) => {
     for (const change of snap.docChanges()) {
       if (change.type !== "added") continue;
@@ -332,16 +344,18 @@ function _startNotifListener(uid) {
       if (_fcmShownIds.has(docId)) continue;
       _fcmShownIds.add(docId);
       const d = change.doc.data(), data = d.data || {};
-      if(data.type==='news'&&(window.__BLISS_NEWS_MODE!=='firebase'))continue;
-      if (data.senderUid && data.senderUid === uid) { updateDoc(change.doc.ref, { read: true }).catch(() => {}); continue; }
-      if (data.chatType === "private" && _currentChatId === data.senderUid) { updateDoc(change.doc.ref, { read: true }).catch(() => {}); continue; }
-      showInAppNotif(d.title, d.body, data, (dat) => {
-        if (dat && dat.chatType === "private" && dat.senderUid) try { openDMChat(dat.senderUid); } catch(e2) {}
-        else if (dat && dat.type === "news")     try { openForumSection("tab-news","tab-news-content"); } catch(e2) {}
-        else if (dat && dat.type === "lectures") try { openForumSection("tab-lectures","tab-lectures-content"); } catch(e2) {}
-        else if (dat && dat.type === "exams")    try { openForumSection("tab-exams","tab-exams-content"); } catch(e2) {}
-        else if (dat && dat.type === "sections") try { openForumSection("tab-sections","tab-sections-content"); } catch(e2) {}
+      const createdMs = _fcmCreatedMs(d);
+      if(data.type==='news'&&(window.__BLISS_NEWS_MODE!=='firebase')){ _fcmRememberSeen(uid, createdMs); continue; }
+      if (data.senderUid && data.senderUid === uid) { updateDoc(change.doc.ref, { read: true }).catch(() => {}); _fcmRememberSeen(uid, createdMs); continue; }
+      if (data.chatType === "private" && _currentChatId === data.senderUid) { updateDoc(change.doc.ref, { read: true }).catch(() => {}); _fcmRememberSeen(uid, createdMs); continue; }
+      const kept = _fcmAddPending(uid, {
+        id: docId, title: d.title || "", body: d.body || "", data: data, createdAtMs: createdMs
       });
+      // مفيش تخزين على الجهاز (وضع خاص مثلاً) → نفس السلوك القديم: يتعلّم مقروء
+      // فورًا عشان ما يتقرّاش تاني، بدل ما يضيع.
+      if (!kept) { updateDoc(change.doc.ref, { read: true }).catch(() => {}); }
+      _fcmRememberSeen(uid, createdMs);
+      _fcmShow(uid, docId, d.title, d.body, data);
       if (fcmSupported() && window.Notification && window.Notification.permission === "granted") {
         try {
           const reg = await navigator.serviceWorker.ready;
@@ -350,10 +364,102 @@ function _startNotifListener(uid) {
             tag: (data && data.tag) ? data.tag : "uni", data: data, requireInteraction: false });
         } catch(e) { showForegroundNotif(d.title, d.body, data); }
       }
-      updateDoc(change.doc.ref, { read: true }).catch(() => {});
     }
   }, () => {});
 }
+
+/* ── النسخة المحفوظة على الجهاز للإشعارات غير المتَّخذ إجراء عليها ──
+   وصول إشعار جديد = قراءة واحدة، ثم يتخزن ويتردد عرضه من الجهاز في كل فتح
+   (صفر قراءة) لحد ما المستخدم يفتح الكارت أو يخفيه. */
+const _FCM_PENDING_PREFIX = "fcmPending:";
+const _FCM_SEEN_PREFIX    = "fcmSeen:";
+const _FCM_PENDING_CAP    = 20;
+let _fcmPending = null, _fcmPendingUid = null;
+
+function _fcmStorage() {
+  try { return window.localStorage || null; } catch (e) { return null; }
+}
+function _fcmPendingFor(uid) {
+  if (_fcmPending && _fcmPendingUid === uid) return _fcmPending;
+  let list = [];
+  const ls = _fcmStorage();
+  try {
+    const raw = ls ? ls.getItem(_FCM_PENDING_PREFIX + uid) : null;
+    if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) list = arr.filter(x => x && x.id); }
+  } catch (e) { list = []; }
+  _fcmPending = list; _fcmPendingUid = uid;
+  return list;
+}
+function _fcmSavePending(uid, list) {
+  const ls = _fcmStorage();
+  if (!ls) return false;
+  try {
+    ls.setItem(_FCM_PENDING_PREFIX + uid, JSON.stringify(list.slice(-_FCM_PENDING_CAP)));
+    _fcmPending = list.slice(-_FCM_PENDING_CAP); _fcmPendingUid = uid;
+    return true;
+  } catch (e) { return false; }
+}
+function _fcmAddPending(uid, item) {
+  if (!uid || !item || !item.id) return false;
+  const list = _fcmPendingFor(uid);
+  if (list.some(x => x.id === item.id)) return true;
+  return _fcmSavePending(uid, list.concat([item]));
+}
+function _fcmDropPending(uid, id) {
+  if (!uid || !id) return;
+  const list = _fcmPendingFor(uid);
+  const next = list.filter(x => x.id !== id);
+  if (next.length !== list.length) _fcmSavePending(uid, next);
+}
+function _fcmSeenFor(uid) {
+  const ls = _fcmStorage();
+  try {
+    const raw = ls ? ls.getItem(_FCM_SEEN_PREFIX + uid) : null;
+    const n = raw ? parseInt(raw, 10) : 0;
+    if (!isFinite(n) || n <= 0) return 0;
+    if (n > Date.now() + 24 * 3600 * 1000) return 0; // ساعة جهاز بايظة
+    return n;
+  } catch (e) { return 0; }
+}
+function _fcmRememberSeen(uid, ms) {
+  if (!uid || !(ms > 0)) return;
+  const ls = _fcmStorage();
+  if (!ls) return;
+  try {
+    if (ms > Date.now() + 24 * 3600 * 1000) ms = Date.now();
+    if (ms <= _fcmSeenFor(uid)) return;
+    ls.setItem(_FCM_SEEN_PREFIX + uid, String(ms));
+  } catch (e) {}
+}
+function _fcmCreatedMs(d) {
+  const c = d && d.createdAt;
+  if (!c) return 0;
+  if (typeof c.toMillis === "function") return c.toMillis() || 0;
+  if (typeof c.seconds === "number") return c.seconds * 1000;
+  return 0;
+}
+/* المستخدم اتخذ إجراء: يفتح الكارت أو يخفي → يتشال من الجهاز ويتعلّم مقروء */
+function _fcmActed(uid, id) {
+  if (!uid || !id) return;
+  _fcmDropPending(uid, id);
+  try { updateDoc(doc(db, "fcmNotifications", id), { read: true }).catch(() => {}); } catch (e) {}
+}
+function _fcmShow(uid, id, title, body, data) {
+  showInAppNotif(title, body, data, (dat) => {
+    if (dat && dat.chatType === "private" && dat.senderUid) try { openDMChat(dat.senderUid); } catch(e2) {}
+    else if (dat && dat.type === "news")     try { openForumSection("tab-news","tab-news-content"); } catch(e2) {}
+    else if (dat && dat.type === "lectures") try { openForumSection("tab-lectures","tab-lectures-content"); } catch(e2) {}
+    else if (dat && dat.type === "exams")    try { openForumSection("tab-exams","tab-exams-content"); } catch(e2) {}
+    else if (dat && dat.type === "sections") try { openForumSection("tab-sections","tab-sections-content"); } catch(e2) {}
+  }, { uid: uid, id: id });
+}
+function _fcmReplay(uid, item) {
+  if (!item || !item.id) return;
+  if (_fcmShownIds.has(item.id)) return;
+  _fcmShownIds.add(item.id);
+  _fcmShow(uid, item.id, item.title, item.body, item.data || {});
+}
+
 window._startNotifListener = _startNotifListener;
 /* FCM END */
 

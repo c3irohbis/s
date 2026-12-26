@@ -289,3 +289,20 @@ test('«ذكرني» المتكرر ما بيتكررش في القائمة، و
   const w = createdAtWhere(y.listeners[1].q);
   assert.equal(w.where[2].getTime(), Date.parse('2026-01-01T00:00:00Z'), 'قيمة مستقبلية بعيدة = ساعة بايظة → تاريخ الحساب');
 });
+
+test('إشعار اتعرَض ومااتقفلش ولا اتحذفش: يعود في الفتح الجاي بصفر قراءة', async () => {
+  const x = setup();
+  x.window.qnStartListening();
+  x.fire(0, ['n0']);
+  await flush();
+  assert.deepEqual(x.showTitles(), ['إخطار n0']);
+  // من غير أي ضغط: الإشعار بيتخزن وقت الوصول
+  const saved = JSON.parse(x.storage.getItem('qnRemind:u1'));
+  assert.equal(saved.length, 1, 'اتخزن وقت الوصول مش وقت الإغلاق');
+
+  const y = setup({ storage: { 'qnRemind:u1': x.storage.getItem('qnRemind:u1') } });
+  y.window.qnStartListening();
+  await flush();
+  assert.deepEqual(y.showTitles(), ['إخطار n0'], 'بيظهر تاني من الجهاز');
+  assert.equal(y.calls.getDocs.length, 0, 'صفر قراءة');
+});

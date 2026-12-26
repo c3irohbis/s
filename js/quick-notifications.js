@@ -402,6 +402,10 @@ import {
   function _enqueue(item) {
     if (_seenIds[item.id]) return;
     _seenIds[item.id] = true;
+    // يتخزن على الجهاز وقت وصوله (مش وقت إغلاقه): الإشعار غير المتَّخذ إجراء
+    // عليه يعود في كل فتح بصفر قراءة لحد ما المستخدم يضغط «إخفاء».
+    var uid = window.currentUser && window.currentUser.uid;
+    if (uid) _rememberRemind(uid, item);
     _queue.push(item);
     _showNext();
   }
