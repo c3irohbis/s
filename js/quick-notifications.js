@@ -28,7 +28,13 @@
        where(documentId(), "in", ids) — أقصى 30 في الاستعلام.
      - أي إخطار اتفحص في الجلسة (ظاهر أو مخفي) مش بيتسأل عنه تاني، حتى لو
        الـsnapshot بعت "modified" لنفس المستند.
-     - قراءات المستمعين نفسها (10 + 10 كحد أقصى) باقية زي ما هي.
+     - المستمعان نفسيهما ما بقاشا يقرآن آخر 10 إخطارات في كل فتح: كل مستمع
+       بيبدأ من آخر إخطار اتقرأ فعلًا على الجهاز (localStorage:
+       qnSeen:<uid>:global | qnSeen:<uid>:world:<worldId>) بشرط
+       where("createdAt", ">", آخر قراءة). مفيش جديد = صفر مستندات = صفر
+       قراءة، مع بقاء التسليم الفوري لأي إخطار جديد يوصل والمستخدم فاتح.
+     - «ذكرني»/الإغلاق بيحفظ الإخطار على الجهاز (qnRemind:<uid>) ويعيد عرضه
+       في الفتح اللي بعده بدون أي قراءة — نفس السلوك القديم بالظبط.
    ══════════════════════════════════════════ */
 import {
   collection, query, where, orderBy, limit, onSnapshot,
@@ -45,6 +51,10 @@ import {
   var BATCH_MAX = 30;                      // أقصى عدد ids في استعلام documentId() in
   var HIDDEN_KEY_PREFIX = "qnHidden:";     // مفتاح localStorage لكل مستخدم على حدة
   var HIDDEN_CAP = 500;                    // سقف الحفظ المحلي للمخفيات
+  var SEEN_KEY_PREFIX = "qnSeen:";         // qnSeen:<uid>:global | qnSeen:<uid>:world:<worldId>
+  var REMIND_KEY_PREFIX = "qnRemind:";     // قائمة «ذكرني» المحفوظة على الجهاز لكل مستخدم
+  var REMIND_CAP = 50;                     // سقف المحفوظ من «ذكرني»
+  var SEEN_SKEW_CAP_MS = 24 * 60 * 60 * 1000; // فرق ساعة مسموح قبل ما نتجاهل القيمة المحفوظة
 
   var _queue = [];        // إخطارات لسه منتظرة تتعرض للمستخدم الحالي
   var _showing = false;   // فيه نافذة معروضة دلوقتي؟
@@ -58,6 +68,8 @@ import {
   var _flushScheduled = false;
   var _unsubWorld  = null; // اشتراك onSnapshot الخاص بإخطارات عالم المستخدم فقط
   var _unsubGlobal = null; // اشتراك onSnapshot الخاص بالإخطارات العامة (audience=="global") فقط
+  var _reminders = null;   // قائمة «ذكرني» للمستخدم الحالي (من الجهاز)
+  var _remindUid = null;   // المستخدم اللي _reminders بتاعته محمّلة
   var _listening   = false; // true بين qnStartListening وqnStopListening — يمنع أي محاولة بدء بعد إيقاف صريح
   var _worldRetryTries = 0; // عدّاد محاولات محدود لبدء استماع العالم لو currentUserWorldId() لسه null (فجوة توقيت بعد Login)
 
@@ -110,6 +122,124 @@ import {
     }
   }
 
+  // ────────────────────────────────────────────
+  // «آخر إخطار اتقرأ» على الجهاز — أساس المستمعين المحدودين زمنيًا:
+  // مفيش جديد = الاستعلام ما بيرجّعش ولا مستند = صفر قراءة.
+  // ────────────────────────────────────────────
+  function _seenKey(uid, scope) { return SEEN_KEY_PREFIX + uid + ":" + scope; }
+
+  function _seenFor(uid, scope) {
+    if (!uid || !scope) return 0;
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(_seenKey(uid, scope)) : null;
+      var n = raw ? parseInt(raw, 10) : 0;
+      if (!isFinite(n) || n <= 0) return 0;
+      // قيمة مستقبلية بعيدة = ساعة جهاز بايظة؛ نتجاهلها بدل ما نبلع إخطارات
+      if (n > Date.now() + SEEN_SKEW_CAP_MS) return 0;
+      return n;
+    } catch (e) { return 0; }
+  }
+
+  function _rememberSeen(uid, scope, ms) {
+    if (!uid || !scope || !(ms > 0)) return;
+    try {
+      if (!window.localStorage) return;
+      if (ms > Date.now() + SEEN_SKEW_CAP_MS) ms = Date.now();
+      if (ms <= _seenFor(uid, scope)) return;
+      window.localStorage.setItem(_seenKey(uid, scope), String(ms));
+    } catch (e) {
+      console.error("[QuickNotif] تعذّر حفظ آخر قراءة على الجهاز:", e);
+    }
+  }
+
+  function _createdAtMs(d) {
+    var c = d && d.createdAt;
+    if (!c) return 0;
+    if (typeof c.toMillis === "function") return c.toMillis() || 0;
+    if (typeof c.seconds === "number") return c.seconds * 1000;
+    return 0;
+  }
+
+  function _userCreatedMs() {
+    var _uca = window._currentUserData && window._currentUserData.createdAt;
+    if (_uca && typeof _uca.toMillis === "function") return _uca.toMillis() || 0;
+    var ct = window.currentUser && window.currentUser.metadata && window.currentUser.metadata.creationTime;
+    return ct ? (Date.parse(ct) || 0) : 0;
+  }
+
+  // الحد الأدنى للاستعلام: آخر قراءة على الجهاز، وإلا تاريخ إنشاء الحساب
+  // (نفس دلالة الفلتر القديم اللي كان بيتجاهل إخطارات ما قبل الحساب).
+  function _lowerBoundMs(uid, scope) {
+    var seen = _seenFor(uid, scope);
+    var created = _userCreatedMs();
+    return Math.max(seen, created, 0);
+  }
+
+  // ────────────────────────────────────────────
+  // «ذكرني» محفوظ على الجهاز: يعيد العرض في الفتح الجاي بصفر قراءة
+  // ────────────────────────────────────────────
+  function _remindFor(uid) {
+    if (_reminders && _remindUid === uid) return _reminders;
+    var list = [];
+    try {
+      var raw = window.localStorage ? window.localStorage.getItem(REMIND_KEY_PREFIX + uid) : null;
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) list = arr.filter(function (x) { return x && x.id; });
+      }
+    } catch (e) { list = []; }
+    _reminders = list;
+    _remindUid = uid;
+    return list;
+  }
+
+  function _saveReminders(uid, list) {
+    _reminders = list;
+    _remindUid = uid;
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(REMIND_KEY_PREFIX + uid, JSON.stringify(list.slice(-REMIND_CAP)));
+      }
+    } catch (e) {
+      console.error("[QuickNotif] تعذّر حفظ «ذكرني» على الجهاز:", e);
+    }
+  }
+
+  function _rememberRemind(uid, item) {
+    if (!uid || !item || !item.id) return;
+    var list = _remindFor(uid);
+    for (var i = 0; i < list.length; i++) if (list[i].id === item.id) return;
+    var next = list.concat([{
+      id: item.id, title: item.title || "", body: item.body || "",
+      mascotImage: item.mascotImage || "", createdAtMs: item.createdAtMs || 0
+    }]);
+    _saveReminders(uid, next);
+  }
+
+  function _forgetRemind(uid, id) {
+    if (!uid || !id) return;
+    var list = _remindFor(uid);
+    var next = list.filter(function (x) { return x.id !== id; });
+    if (next.length !== list.length) _saveReminders(uid, next);
+  }
+
+  // إعادة عرض «ذكرني» المحفوظ قبل أي مستمع: صفر قراءة، ومفيش تكرار
+  function _restoreReminders(uid) {
+    var list = _remindFor(uid);
+    if (!list.length) return;
+    var hidden = _hiddenFor(uid);
+    var kept = [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (hidden[r.id]) continue;         // اتخفى نهائيًا بعد ما اتحفظ
+      kept.push(r);
+      if (_seenIds[r.id] || _checkedIds[r.id]) continue;
+      _checkedIds[r.id] = true;           // معروف على الجهاز → مش هنسأل عنه
+      _enqueue({ id: r.id, title: r.title, body: r.body, mascotImage: r.mascotImage });
+    }
+    if (kept.length !== list.length) _saveReminders(uid, kept);
+  }
+
   // بداية جلسة جديدة (دخول/تبديل حساب): نصفّر كل ما يخص الجلسة السابقة
   function _resetSession(uid) {
     _queue = [];
@@ -121,6 +251,8 @@ import {
     _flushScheduled = false;
     _hidden = null;
     _hiddenUid = null;
+    _reminders = null;
+    _remindUid = null;
     _hiddenFor(uid); // تحميل مخفيات المستخدم الجديد فورًا
   }
 
@@ -179,7 +311,7 @@ import {
       var docSnap = docs[nid];
       if (!docSnap) continue;
       var d = docSnap.data();
-      _enqueue({ id: nid, title: d.title, body: d.body, mascotImage: d.mascotImage });
+      _enqueue({ id: nid, title: d.title, body: d.body, mascotImage: d.mascotImage, createdAtMs: _createdAtMs(d) });
     }
   }
 
@@ -229,8 +361,16 @@ import {
       setTimeout(_showNext, 260); // نعرض اللي بعده لو فيه أكتر من إخطار معلّق
     }
 
-    document.getElementById("qnCloseBtn").onclick = close; // زي "ذكرني" بالظبط
-    document.getElementById("qnRemindBtn").onclick = close;
+    // «ذكرني» و«إغلاق» = نفس السلوك: يتحفظ على الجهاز ويعود في الفتح الجاي
+    // بدون أي قراءة (بدل ما كان يعتمد على إعادة قراءة آخر 10 إخطارات).
+    function keepForNextOpen() {
+      var uid = window.currentUser && window.currentUser.uid;
+      if (uid) _rememberRemind(uid, item);
+      close();
+    }
+
+    document.getElementById("qnCloseBtn").onclick = keepForNextOpen;
+    document.getElementById("qnRemindBtn").onclick = keepForNextOpen;
 
     document.getElementById("qnDismissBtn").onclick = async function () {
       var confirmed = true;
@@ -250,6 +390,7 @@ import {
           });
           _checkedIds[item.id] = true;
           _rememberHidden(uid, item.id);
+          _forgetRemind(uid, item.id); // مخفي نهائي = مايتعرضش تاني من «ذكرني»
         }
       } catch (e) {
         console.error("[QuickNotif] تعذّر حفظ حالة الإخفاء:", e);
@@ -286,7 +427,7 @@ import {
     var id = docSnap.id;
     if (_seenIds[id]) return;                 // اتعرَض خلاص في الجلسة دي
     if (_checkedIds[id]) return;              // اتفحصت حالته في الجلسة دي → صفر قراءة تانية
-    if (_hiddenFor(uid)[id]) return;          // مخفي ومعروف على الجهاز → صفر قراءة
+    if (_hiddenFor(uid)[id]) { _forgetRemind(uid, id); return; } // مخفي ومعروف → صفر قراءة
     if (_toCheckDocs[id] || _inFlight[id]) return; // مستني في الدفعة الحالية أو استعلامه شغال
 
     _toCheck.push(id);
@@ -294,10 +435,32 @@ import {
     _scheduleFlush();
   }
 
-  function _attachSnapshot(q) {
+  // scope = "global" أو "world:<worldId>" — بيحدد مفتاح «آخر قراءة» على الجهاز
+  function _advanceSeen(scope, docSnap) {
+    var uid = window.currentUser && window.currentUser.uid;
+    if (!uid || !scope) return;
+    var ms = _createdAtMs(docSnap.data ? docSnap.data() : null);
+    if (!ms) return; // serverTimestamp لسه ماوصلش للنسخة المحلية
+    _rememberSeen(uid, scope, ms);
+  }
+
+  function _buildListenerQuery(scope, worldId) {
+    var uid = window.currentUser && window.currentUser.uid;
+    var seenScope = (scope === "global") ? "global" : ("world:" + worldId);
+    var clauses = (scope === "global")
+      ? [where("audience", "==", "global")]
+      : [where("worldId", "==", worldId)];
+    var from = _lowerBoundMs(uid, seenScope);
+    if (from > 0) clauses.push(where("createdAt", ">", new Date(from)));
+    clauses.push(orderBy("createdAt", "desc"), limit(10));
+    return query.apply(null, [collection(window.db, "quickNotifications")].concat(clauses));
+  }
+
+  function _attachSnapshot(q, scope) {
     return onSnapshot(q, function (snap) {
       snap.docChanges().forEach(function (change) {
         if (change.type === "added" || change.type === "modified") {
+          _advanceSeen(scope, change.doc);
           _checkNotification(change.doc);
         }
       });
@@ -321,9 +484,8 @@ import {
       return;
     }
     try {
-      var qWorld = query(collection(window.db, "quickNotifications"),
-        where("worldId", "==", worldId), orderBy("createdAt", "desc"), limit(10));
-      _unsubWorld = _attachSnapshot(qWorld);
+      var qWorld = _buildListenerQuery("world", worldId);
+      _unsubWorld = _attachSnapshot(qWorld, "world:" + worldId);
     } catch (e) {
       console.error("[QuickNotif] تعذّر بدء استماع العالم:", e);
     }
@@ -338,12 +500,13 @@ import {
     _listening = true;
     _worldRetryTries = 0;
     _resetSession(window.currentUser.uid); // جلسة جديدة = كاش جلسة نظيف لمستخدمها
+    try { _restoreReminders(window.currentUser.uid); } catch (e) { console.error("[QuickNotif] استرجاع «ذكرني»:", e); }
     try {
       // ✅ استماع الإخطارات العامة — مقيّد بـ where(audience=="global")،
-      // مقتصر على الإخطارات الجديدة الموسومة صراحةً (انظر qnPublish).
-      var qGlobal = query(collection(window.db, "quickNotifications"),
-        where("audience", "==", "global"), orderBy("createdAt", "desc"), limit(10));
-      _unsubGlobal = _attachSnapshot(qGlobal);
+      // مقتصر على الإخطارات الجديدة الموسومة صراحةً (انظر qnPublish)،
+      // ومن آخر إخطار اتقرأ على الجهاز: مفيش جديد = صفر قراءة.
+      var qGlobal = _buildListenerQuery("global");
+      _unsubGlobal = _attachSnapshot(qGlobal, "global");
     } catch (e) {
       console.error("[QuickNotif] تعذّر بدء استماع Global:", e);
     }

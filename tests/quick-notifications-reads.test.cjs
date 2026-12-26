@@ -183,3 +183,109 @@ test('snapshot تاني بنفس المعرفات أثناء استعلام شغ
   await flush();
   assert.equal(x.calls.getDocs.length,1,'وبعد ما خلص، اتفحصت في الجلسة → صفر استعلام');
 });
+
+/* ── المستمعون المحدودون زمنيًا: مفيش جديد = صفر قراءة ── */
+const createdAtWhere = q => q.find(y => y && y.where && y.where[0] === 'createdAt');
+
+test('أول فتح: الحد الأدنى = تاريخ إنشاء الحساب (نفس دلالة الفلتر القديم)', async () => {
+  const x = setup();
+  x.window.qnStartListening();
+  x.runTimers();
+  const created = Date.parse('2026-01-01T00:00:00Z');
+  for (const l of x.listeners) {
+    const w = createdAtWhere(l.q);
+    assert.ok(w, 'كل مستمع لازم يكون مقيّد بـ createdAt');
+    assert.equal(w.where[1], '>');
+    assert.equal(w.where[2].getTime(), created);
+  }
+  assert.equal(x.listeners.length, 2, 'مستمع العالم + المستمع العام');
+});
+
+test('بعد ما إخطار يتعرض، آخر قراءة بتتحفظ والفتح اللي بعده بصفر مستندات', async () => {
+  const x = setup();
+  x.window.qnStartListening();
+  x.runTimers();
+  x.fire(1, ['n0']);                 // مستمع العالم
+  await flush();
+  const shown = x.showTitles();
+  assert.deepEqual(shown, ['إخطار n0']);
+  const saved = Number(x.storage.getItem('qnSeen:u1:world:is_1'));
+  assert.equal(saved, Date.parse('2026-02-01T00:00:00Z'), 'آخر قراءة = createdAt بتاع الإخطار');
+
+  // الجلسة اللي بعدها على نفس الجهاز: الاستعلام يبدأ من آخر قراءة، والسيرفر
+  // بيرجّع صفر مستندات (مفيش جديد) → صفر عرض وصفر استعلام حالة.
+  const y = setup({ storage: { 'qnSeen:u1:world:is_1': String(saved) } });
+  y.window.qnStartListening();
+  y.runTimers();
+  const w = createdAtWhere(y.listeners[1].q);
+  assert.equal(w.where[2].getTime(), saved, 'الاستعلام بيبدأ من آخر قراءة على الجهاز');
+  y.fire(1, []);            // snapshot فاضي = مفيش جديد
+  await flush();
+  assert.equal(y.calls.getDocs.length, 0, 'صفر قراءة حالة');
+  assert.deepEqual(y.showTitles(), [], 'مفيش إعادة عرض');
+});
+
+test('إخطار جديد بعد آخر قراءة بيتعرض مرة واحدة ويحدّث آخر قراءة', async () => {
+  const seen = Date.parse('2026-02-01T00:00:00Z');
+  const x = setup({ storage: { 'qnSeen:u1:world:is_1': String(seen) } });
+  x.window.qnStartListening();
+  x.runTimers();
+  x.listeners[1].cb({ docChanges: () => [{ type: 'added', doc: { id: 'n9', data: () => ({ title: 'جديد', body: 'نص', active: true, createdAt: { toMillis: () => Date.parse('2026-03-01T00:00:00Z') } }) } }] });
+  await flush();
+  assert.deepEqual(x.showTitles(), ['جديد']);
+  assert.equal(Number(x.storage.getItem('qnSeen:u1:world:is_1')), Date.parse('2026-03-01T00:00:00Z'));
+});
+
+test('«ذكرني» بيتحفظ على الجهاز ويعود في الفتح الجاي بصفر قراءة', async () => {
+  const x = setup();
+  x.window.qnStartListening();
+  x.fire(0, ['n0']);
+  await flush();
+  x.el('qnRemindBtn').onclick();       // ذكرني
+  await flush();
+  const saved = JSON.parse(x.storage.getItem('qnRemind:u1'));
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].id, 'n0');
+  assert.equal(saved[0].title, 'إخطار n0');
+
+  // جهاز/فتح جديد: مفيش أي snapshot ولا استعلام، وبرضه بيظهر
+  const y = setup({ storage: { 'qnRemind:u1': x.storage.getItem('qnRemind:u1') } });
+  y.window.qnStartListening();
+  await flush();
+  assert.deepEqual(y.showTitles(), ['إخطار n0'], 'بيظهر من الجهاز');
+  assert.equal(y.calls.getDocs.length, 0, 'صفر قراءة');
+});
+
+test('«إخفاء» بيمسح «ذكرني» المحفوظ فما يرجعش تاني', async () => {
+  const y = setup({ storage: { 'qnRemind:u1': JSON.stringify([{ id: 'n0', title: 'إخطار n0', body: '', createdAtMs: 1 }]) } });
+  y.window.qnStartListening();
+  await flush();
+  assert.deepEqual(y.showTitles(), ['إخطار n0']);
+  y.el('qnDismissBtn').onclick();
+  await flush();
+  assert.deepEqual(JSON.parse(y.storage.getItem('qnRemind:u1')), [], 'اتشال من قائمة «ذكرني»');
+  assert.deepEqual(JSON.parse(y.storage.getItem('qnHidden:u1')), ['n0']);
+
+  const z = setup({ storage: { 'qnRemind:u1': '[]', 'qnHidden:u1': '["n0"]' } });
+  z.window.qnStartListening();
+  await flush();
+  assert.deepEqual(z.showTitles(), [], 'مايرجعش لا من الجهاز ولا من السيرفر');
+});
+
+test('«ذكرني» المتكرر ما بيتكررش في القائمة، والقيمة المستقبلية البعيدة بتتجاهل', async () => {
+  const x = setup();
+  x.window.qnStartListening();
+  x.fire(0, ['n0']);
+  await flush();
+  x.el('qnRemindBtn').onclick();
+  x.fire(0, ['n0']);
+  await flush();
+  assert.equal(JSON.parse(x.storage.getItem('qnRemind:u1')).length, 1, 'معرّف واحد = سطر واحد');
+
+  const far = Date.now() + 400 * 24 * 3600 * 1000;
+  const y = setup({ storage: { 'qnSeen:u1:world:is_1': String(far) } });
+  y.window.qnStartListening();
+  y.runTimers();
+  const w = createdAtWhere(y.listeners[1].q);
+  assert.equal(w.where[2].getTime(), Date.parse('2026-01-01T00:00:00Z'), 'قيمة مستقبلية بعيدة = ساعة بايظة → تاريخ الحساب');
+});
