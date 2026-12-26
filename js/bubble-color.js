@@ -26,7 +26,7 @@
   /* حساب لون خط مقابل (أبيض/أسود) يضمن ظهور النص فوق أي لون فقاعة */
   function _contrastText(hex) {
     const m = /^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/.exec(hex);
-    if (!m) return "#ffffff";
+    if (!m) return "var(--bt-white)";
     const r = parseInt(m[1], 16), g = parseInt(m[2], 16), b = parseInt(m[3], 16);
     const brightness = (r * 299 + g * 587 + b * 114) / 1000; // 0 (غامق) → 255 (فاتح)
     return brightness >= 140 ? "#111111" : "#ffffff";
@@ -93,7 +93,7 @@
     slot.innerHTML = `
       <div class="smod-sec-label" style="margin-top:4px"><i class="fa-solid fa-droplet"></i> لون فقاعة رسائلك</div>
       <div class="smod-row bcolor-row">
-        <div class="smod-icon" style="background:rgba(201,169,110,.12)"><i class="fa-solid fa-palette" style="color:var(--gold)"></i></div>
+        <div class="smod-icon" style="background:var(--bt-x-201-169-110-120)"><i class="fa-solid fa-palette" style="color:var(--gold)"></i></div>
         <div class="smod-info">
           <div class="smod-label">لون فقاعتك ("أنا") في كل محادثاتك</div>
           <div class="smod-desc">يظهر لك بس — الطرف التاني بيفضل شايف لونه هو</div>
@@ -101,7 +101,7 @@
         <input type="color" id="bubbleColorInput" class="bcolor-input" value="${DEFAULT_HEX}">
       </div>
       <div class="smod-row bcolor-row">
-        <div class="smod-icon" style="background:rgba(201,169,110,.12)"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--gold)"></i></div>
+        <div class="smod-icon" style="background:var(--bt-x-201-169-110-120)"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--gold)"></i></div>
         <div class="smod-info">
           <div class="smod-label">شفافية اللون</div>
           <div class="smod-desc">تفعيل شفافية خفيفة بدل اللون الصريح</div>

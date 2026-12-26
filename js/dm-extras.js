@@ -382,8 +382,8 @@ document.addEventListener("dragstart", e => {
   style.id = "dmExtrasStyles";
   style.textContent = `
     .dms-ex-badge { font-size: 12px; opacity: .85; }
-    .dms-ex-badge.dms-ex-fav  { color: #ffc94d; }
-    .dms-ex-badge.dms-ex-mute { color: var(--muted, #8d8d94); }
+    .dms-ex-badge.dms-ex-fav  { color: var(--bt-yellow); }
+    .dms-ex-badge.dms-ex-mute { color: var(--muted, var(--bt-grey-2)); }
     .dms-ex-inline {
       display: flex; align-items: center; gap: 4px;
       margin-inline-start: auto; margin-inline-end: 6px; flex-shrink: 0;
@@ -397,10 +397,10 @@ document.addEventListener("dragstart", e => {
     .dmex-bar {
       position: absolute; top: 84px; left: 20px; right: 20px;
       display: flex; align-items: center; gap: 8px;
-      background: rgba(20,20,22,0.10);
+      background: var(--bt-x-20-20-22-100);
       backdrop-filter: blur(8px) saturate(140%);
       -webkit-backdrop-filter: blur(8px) saturate(140%);
-      border: 1px solid rgba(255,255,255,.06);
+      border: 1px solid var(--bt-x-255-255-255-60);
       border-radius: 14px;
       padding: 8px 10px;
       pointer-events: auto;
@@ -410,29 +410,29 @@ document.addEventListener("dragstart", e => {
     @keyframes dmexBarIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
     .dmex-close {
       width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
-      background: rgba(255,255,255,.06); border: none; color: var(--muted, #8d8d94);
+      background: var(--bt-x-255-255-255-60); border: none; color: var(--muted, var(--bt-grey-2));
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .dmex-actions { display: flex; align-items: center; gap: 6px; flex: 1; overflow-x: auto; }
     .dmex-pill {
       display: flex; align-items: center; gap: 6px; flex-shrink: 0;
-      background: rgba(255,255,255,.05);
-      border: 1px solid var(--panel-border, rgba(255,255,255,.07));
+      background: var(--bt-x-255-255-255-50);
+      border: 1px solid var(--panel-border, var(--bt-x-255-255-255-70));
       border-radius: 12px; padding: 7px 12px;
-      font-size: 13px; font-family: inherit; color: var(--text, #f2f2f4); cursor: pointer;
+      font-size: 13px; font-family: inherit; color: var(--text, var(--bt-ink-2)); cursor: pointer;
       white-space: nowrap;
     }
-    .dmex-pill i { color: rgba(224,178,60,.55); font-size: 12.5px; }
-    .dmex-pill.active { background: rgba(224,178,60,.08); border-color: rgba(224,178,60,.18); color: rgba(224,178,60,.75); }
-    .dmex-pill.active i { color: rgba(224,178,60,.75); }
+    .dmex-pill i { color: var(--bt-x-224-178-60-550); font-size: 12.5px; }
+    .dmex-pill.active { background: var(--bt-x-224-178-60-80); border-color: var(--bt-x-224-178-60-180); color: var(--bt-x-224-178-60-750); }
+    .dmex-pill.active i { color: var(--bt-x-224-178-60-750); }
 
     .dmex-mute-options {
       position: absolute; top: 138px; left: 20px; right: 20px;
       display: none; flex-direction: column; gap: 4px;
-      background: rgba(20,20,22,0.10);
+      background: var(--bt-x-20-20-22-100);
       backdrop-filter: blur(8px) saturate(140%);
       -webkit-backdrop-filter: blur(8px) saturate(140%);
-      border: 1px solid rgba(255,255,255,.06);
+      border: 1px solid var(--bt-x-255-255-255-60);
       border-radius: 14px; padding: 8px;
       pointer-events: auto;
       font-family: 'Cairo', system-ui, sans-serif;
@@ -440,16 +440,16 @@ document.addEventListener("dragstart", e => {
     .dmex-mute-options.open { display: flex; }
     .dmex-mute-opt {
       background: transparent; border: none; text-align: right;
-      color: var(--text, #f2f2f4); font-size: 14px; font-family: inherit;
+      color: var(--text, var(--bt-ink-2)); font-size: 14px; font-family: inherit;
       padding: 9px 12px; border-radius: 10px; cursor: pointer;
     }
-    .dmex-mute-opt:active { background: rgba(255,255,255,.05); }
-    .dmex-unmute { color: #e07b7b; }
+    .dmex-mute-opt:active { background: var(--bt-x-255-255-255-50); }
+    .dmex-unmute { color: var(--bt-hex-e07b7b); }
 
     /* تمييز بصري خفيف جداً وشفاف للعنصر المحدَّد أثناء فتح قائمة الخيارات
        (دردشة أو عضو) — يختفي تلقائياً عند إغلاق القائمة */
     .dmex-highlighted {
-      background: rgba(255,255,255,0.04) !important;
+      background: var(--bt-x-255-255-255-40) !important;
       border-radius: 12px;
       transition: background .15s ease;
     }
@@ -457,12 +457,12 @@ document.addEventListener("dragstart", e => {
     /* ── فاصل الرسائل غير المقروءة ── */
     .dm-extras-unread-divider {
       display: flex; align-items: center; gap: 10px;
-      margin: 14px 10px; color: var(--gold, #e0b23c); font-size: 12px;
+      margin: 14px 10px; color: var(--gold, var(--bt-hex-e0b23c)); font-size: 12px;
       opacity: 0; animation: dmexFadeIn .25s ease forwards;
     }
     .dm-extras-unread-divider::before,
     .dm-extras-unread-divider::after {
-      content: ""; flex: 1; height: 1px; background: rgba(224,178,60,.35);
+      content: ""; flex: 1; height: 1px; background: var(--bt-x-224-178-60-350);
     }
     @keyframes dmexFadeIn { to { opacity: 1; } }
 

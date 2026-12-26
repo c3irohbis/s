@@ -159,7 +159,7 @@ async function renderMembersList(q = "", containerId = "dmsMembersList", more = 
         item.style.cssText = "cursor:pointer;";
         item.innerHTML = `
           <div class="dm-avatar-wrap">
-            <div class="dm-avatar" style="${g.key==="owner"?"background:linear-gradient(135deg,var(--gold),var(--goldL));color:#060d1a;":g.key==="admin"?"background:linear-gradient(135deg,var(--orange),#fb923c);color:#fff;":""}">
+            <div class="dm-avatar" style="${g.key==="owner"?"background:linear-gradient(135deg,var(--gold),var(--goldL));color:var(--bt-ink-deep);":g.key==="admin"?"background:linear-gradient(135deg,var(--orange),var(--bt-orange-l));color:var(--bt-white);":""}">
               ${u.photo ? `<img src="${window.esc(u.photo)}" alt="">` : window._defaultAvatarHTML(u.gender, 46)}
             </div>
           </div>
