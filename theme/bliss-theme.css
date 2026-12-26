@@ -69,15 +69,15 @@
    2) القيم — الوضع الفاتح
    ────────────────────────────────────────────── */
 html.theme-light{
-  --bt-glass-bar:rgba(255,250,240,.86);
-  --bt-glass-card:rgba(255,250,240,.80);
+  --bt-glass-bar:rgba(255,250,240,.55);
+  --bt-glass-card:rgba(255,250,240,.52);
   --bt-border-bar:rgba(0,0,0,.08);
   --bt-border-card:rgba(0,0,0,.08);
   --bt-border-card-hover:rgba(201,169,110,.55);
   --bt-shadow-bar:0 8px 32px rgba(60,45,10,.10), inset 0 1px 0 rgba(255,255,255,.65);
   --bt-shadow-card:0 10px 30px rgba(60,45,10,.12), inset 0 1px 0 rgba(255,255,255,.55);
   --bt-page-photo:url("../images/backgrounds/bg-light.webp");
-  --bt-page-scrim:rgba(245,236,212,.44);
+  --bt-page-scrim:rgba(245,236,212,.34);
   --bt-topfade:rgba(245,236,212,0);
   --bt-topfade-h:170px;
 }
@@ -1259,7 +1259,7 @@ html.theme-light{
     --bt-border-card:color-mix(in srgb, var(--t-border,#3a3a3c) 18%, var(--bt-w-100));
   }
   html.theme-light{
-    --bt-page-scrim:color-mix(in srgb, var(--t-bg,#f5ecd4) 44%, transparent);
+    --bt-page-scrim:color-mix(in srgb, var(--t-bg,#f5ecd4) 34%, transparent);
     --bt-glass-btn:color-mix(in srgb, var(--t-card2,#faf1da) 14%, rgba(0,0,0,.06));
     --bt-glass-clear:color-mix(in srgb, var(--t-bg2,#ecdfbd) 10%, rgba(255,255,255,.30));
     --bt-border-card:color-mix(in srgb, var(--t-border,#d4bd85) 18%, rgba(0,0,0,.10));
