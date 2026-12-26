@@ -753,8 +753,8 @@ html.theme-light .lp-hint::before {
 .fb>i{display:none}
 .fb .fb-text{position:relative;z-index:10}
 .fb svg{display:block;position:absolute;pointer-events:none}
-.fb .figure{bottom:5px;right:18px;width:30px;z-index:4;fill:var(--gold);transform:var(--transform-figure);transition:transform calc(var(--figure-duration) * 1ms) cubic-bezier(.2,.1,.8,.9)}
-.fb .door,.fb .doorway{bottom:4px;right:12px;width:32px}
+.fb .figure{bottom:6.9px;right:20.25px;width:41.25px;z-index:4;fill:var(--gold);transform:var(--transform-figure);transition:transform calc(var(--figure-duration) * 1ms) cubic-bezier(.2,.1,.8,.9)}
+.fb .door,.fb .doorway{bottom:5.5px;right:12px;width:44px}
 .fb .doorway{z-index:3;fill:currentColor}
 .fb .door{z-index:5;transform:none;transform-origin:100% 50%;transform-style:preserve-3d;transition:transform 200ms ease}
 .fb .door path{fill:var(--gold);stroke:var(--gold);stroke-width:4}
@@ -773,10 +773,8 @@ html:not(.theme-light) .fb .figure{fill:var(--text)}
 .fb .calf1{transform:var(--transform-calf1);transform-origin:55.5% 71.5%}
 .fb .leg2{transform:var(--transform-leg2);transform-origin:43% 63%}
 .fb .calf2{transform:var(--transform-calf2);transform-origin:41.5% 73%}
-/* الباب الصغير جوه زر الدخول بيفضل ظاهر، بس مرسوم كإطار + ضلفة + أكرة عشان يتقري كباب
-   مش مستطيل غامق. الراجل اللي بيمشي جوه ما بيظهرش غير وقت اللمس أو التركيز أو الدخول. */
-.fb .figure { opacity: 0; transition: opacity 160ms ease, transform calc(var(--figure-duration) * 1ms) cubic-bezier(.2,.1,.8,.9) }
-.fb:hover .figure, .fb:focus-visible .figure, .fb.clicked .figure { opacity: 1 }
+/* الباب والراجل جوه زر الدخول ظاهرين على طول زي الأصل، والباب مرسوم كإطار + ضلفة + أكرة
+   عشان يتقري كباب مش مستطيل غامق. الحجم بس هو اللي اتغيّر. */
 .fb.door-open .door{transform:rotateY(35deg)}
 .fb.door-slammed .door{transform:none;transition:transform 100ms ease-in 250ms}
 .fb.falling{animation:fb-shake 200ms linear}
