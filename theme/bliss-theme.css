@@ -802,3 +802,17 @@ html.theme-light .modal-backdrop.show .modal .modal-actions .btn-danger{
   --bt-x-90-116-153-850:rgba(90,116,153,.85);
   --bt-x-90-116-153-900:rgba(90,116,153,.9);
 }
+
+/* ──────────────────────────────────────────────
+   14) الوضع الفاتح — عناوين حقول البروفايل والقيمة الفاضية
+   في الفاتح كان لونها --muted (ذهبي فاتح على كريمي، تباين 2.13:1).
+   بقت بني غامق مقروء (نفس حبر إصلاح كارت الإشعارات)، والقيم المليانة
+   لسه بلون --text اللي اختاره المالك من نافذة التصميم.
+   ────────────────────────────────────────────── */
+html.theme-light{
+  --bt-light-ink:#4a3d22;
+}
+html.theme-light #profInfoCard .pic-label,
+html.theme-light #profInfoCard .pic-value.empty{
+  color:var(--bt-light-ink);
+}
