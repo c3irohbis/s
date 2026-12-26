@@ -965,3 +965,20 @@ html.theme-light .prof-quick-btn{
 #page-ai-chat{
   background:transparent !important;
 }
+
+/* ──────────────────────────────────────────────
+   21) سطح الإعدادات وإدارة المستخدمين من البوابة
+   الشاشتين دول كانوا بيرسموا لون صريح var(--bg) فوق الخلفية. جرّبنا قبل كده
+   نحطّ صور الخلفية فطلعت فاتحة في الداكن والنصوص الدهبية بقت باهتة.
+   الحل الصح: سطح زجاجي من البوابة نفسها (--bt-glass-card) بنفس ضبابية
+   البوابة، فالنص الدهبي في الداكن يقعد على غامق، والنص الغامق في الفاتح
+   يقعد على كريمي — والاتنين من نفس توكنز البوابة.
+   ────────────────────────────────────────────── */
+#settingsModal{
+  background:transparent !important;
+}
+#settingsSheet, .um-backdrop{
+  background:var(--bt-glass-card) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+}
