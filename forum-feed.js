@@ -1,10 +1,10 @@
 /* split from js/app-main.js (block P_content_loaders_forum) — verbatim code; cross-module state writes go through __set_* helpers */
 import { collection, deleteDoc, doc, getDoc, limit, limitToLast, startAfter, endBefore, onSnapshot, orderBy, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { db } from "/s/release/6afa323f1dd8efd5ce3cd94e9af5fbc7148c525b6495b714e5b39cac1c2f9573/js/app/a-init-config.js";
-import { AUDIT_ACTIONS, writeAuditLog } from "/s/release/6afa323f1dd8efd5ce3cd94e9af5fbc7148c525b6495b714e5b39cac1c2f9573/js/app/c-upload-audit-stub.js";
-import { isAdmin, isOwner } from "/s/release/6afa323f1dd8efd5ce3cd94e9af5fbc7148c525b6495b714e5b39cac1c2f9573/js/app/d-state-roles-email.js";
-import { confirm } from "/s/release/6afa323f1dd8efd5ce3cd94e9af5fbc7148c525b6495b714e5b39cac1c2f9573/js/app/e-toast-confirm.js";
-import { esc } from "/s/release/6afa323f1dd8efd5ce3cd94e9af5fbc7148c525b6495b714e5b39cac1c2f9573/js/app/v-profile-cards-picctx.js";
+import { db } from "/s/release/d6419adcb026c3d6d0ccbc6c60504097b29093fc5157c8f07df83821e83a7b0d/js/app/a-init-config.js";
+import { AUDIT_ACTIONS, writeAuditLog } from "/s/release/d6419adcb026c3d6d0ccbc6c60504097b29093fc5157c8f07df83821e83a7b0d/js/app/c-upload-audit-stub.js";
+import { isAdmin, isOwner } from "/s/release/d6419adcb026c3d6d0ccbc6c60504097b29093fc5157c8f07df83821e83a7b0d/js/app/d-state-roles-email.js";
+import { confirm } from "/s/release/d6419adcb026c3d6d0ccbc6c60504097b29093fc5157c8f07df83821e83a7b0d/js/app/e-toast-confirm.js";
+import { esc } from "/s/release/d6419adcb026c3d6d0ccbc6c60504097b29093fc5157c8f07df83821e83a7b0d/js/app/v-profile-cards-picctx.js";
 /* ══════════════════════════════════════════
    CONTENT LOADERS
 ══════════════════════════════════════════ */
