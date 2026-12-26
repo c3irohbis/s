@@ -1,8 +1,8 @@
 {
-  "epoch": 78,
-  "generation": "b6f9da2fa06dbeb3a47e769b7508732152b436101f45490fb524cbc3d4f4c5b7",
-  "manifest": "manifests/b6f9da2fa06dbeb3a47e769b7508732152b436101f45490fb524cbc3d4f4c5b7.json",
-  "manifestSHA256": "e524c425ed70f136f7a8db2e1a8bba4718cb20d6f4ed3427baff7c36d3271a45",
+  "epoch": 79,
+  "generation": "2f8d1974930dfb8738a2970db25d184e6a08833664cef5780fd03b580d6620bf",
+  "manifest": "manifests/2f8d1974930dfb8738a2970db25d184e6a08833664cef5780fd03b580d6620bf.json",
+  "manifestSHA256": "42f17002ac66bf634b4e40c59a39cc110cff34f41b19a126a1a58d06217ee089",
   "rollback": false,
   "schema": 1
 }
