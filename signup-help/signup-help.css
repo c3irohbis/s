@@ -62,9 +62,23 @@
 }
 
 .sshelp-title {
-  margin: 0 0 6px; font-size: 16.5px; font-weight: 900; text-align: center;
+  margin: 0 0 6px; padding: 0 36px; font-size: 16.5px; font-weight: 900; text-align: center;
   color: var(--gold, #c9a96e);
 }
+
+/* زرار الإغلاق X في كورنر الكارت */
+.sshelp-x {
+  position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2;
+  width: 34px; height: 34px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center;
+  background: rgba(201, 169, 110, .12); border: 1px solid rgba(201, 169, 110, .38);
+  color: var(--gold, #c9a96e); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .16s, border-color .16s, color .16s;
+}
+.sshelp-x:hover { background: rgba(201, 169, 110, .22); border-color: rgba(201, 169, 110, .7); color: var(--text, #e8edf5); }
+.sshelp-x:focus-visible { outline: 2px solid var(--gold, #c9a96e); outline-offset: 2px; }
+.sshelp-x svg { display: block; }
 .sshelp-sub {
   margin: 0 0 14px; font-size: 12.5px; line-height: 1.7; font-weight: 600;
   text-align: center; color: var(--muted, #5a7499);
@@ -131,6 +145,8 @@
 /* الوضع الفاتح: نفس الزجاج بلون الورقة الفاتح، وذهب أغمق للنص */
 html.theme-light .sshelp-panel { border-color: rgba(0, 0, 0, .08); box-shadow: 0 -14px 44px rgba(0, 0, 0, .18); }
 html.theme-light .sshelp-title { color: #8a6a25; }
+html.theme-light .sshelp-x { color: #8a6a25; background: rgba(138, 106, 37, .10); border-color: rgba(138, 106, 37, .42); }
+html.theme-light .sshelp-x:hover { color: #1a1405; background: rgba(138, 106, 37, .18); }
 html.theme-light .sshelp-n { color: #8a6a25; background: rgba(138, 106, 37, .10); border-color: rgba(138, 106, 37, .42); }
 html.theme-light .sshelp-trigger { color: #8a6a25; }
 html.theme-light .sshelp-trigger:hover { color: var(--text, #1a1405); }

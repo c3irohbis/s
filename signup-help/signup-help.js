@@ -83,6 +83,9 @@
       '<div class="sshelp-bd" data-sshelp-close></div>' +
       '<div class="sshelp-panel" role="dialog" aria-modal="true" aria-labelledby="sshelpTitle" tabindex="-1">' +
         '<div class="sshelp-grip" aria-hidden="true"></div>' +
+        '<button type="button" class="sshelp-x" data-sshelp-close aria-label="إغلاق">' +
+          '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+        '</button>' +
         '<h2 class="sshelp-title" id="sshelpTitle">مش لاقي رسالة التأكيد؟</h2>' +
         '<p class="sshelp-sub">الرسالة ساعات بتنزل في «الرسائل غير المرغوب فيها». اتبع الخطوات دي وهتلاقيها.</p>' +
         '<ol class="sshelp-steps">' + steps + '</ol>' +

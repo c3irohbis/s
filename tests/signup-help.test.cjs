@@ -6,6 +6,7 @@ const { shouldShow } = require('../signup-help/signup-help.js');
 const channel = JSON.parse(fs.readFileSync(path.join(root, 'release-channel.json'), 'utf8'));
 const entry = fs.readFileSync(path.join(root, 'release', channel.generation, 'index.html'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'signup-help/signup-help.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'signup-help/signup-help.css'), 'utf8');
 
 test('السطر يظهر مع رسالة إرسال الرابط', () => {
   assert.equal(shouldShow({ hidden: false, ok: true,
@@ -57,4 +58,10 @@ test('الكارت بيتقفل بالضغط برّه وبـ Esc', () => {
 
 test('صفر قراءات: مفيش أي نداء Firebase أو fetch في الملف', () => {
   assert.doesNotMatch(js, /fetch\(|firebase|firestore|getDocs|onSnapshot/i);
+});
+
+test('فيه زرار إغلاق X في كورنر الكارت', () => {
+  assert.match(js, /class="sshelp-x"/);
+  assert.match(js, /aria-label="إغلاق"/);
+  assert.match(css, /\.sshelp-x\s*\{/);
 });
