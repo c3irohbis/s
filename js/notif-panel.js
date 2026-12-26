@@ -136,7 +136,7 @@
 
     list.innerHTML = filtered.map(n => `
       <div class="np-item ${n.read ? "" : "np-unread"}" id="npi_${n.id}" onclick="_npClickItem('${n.id}')">
-        <div class="np-item-icon">${n.icon || ""}</div>
+        <div class="np-item-icon">${_stripEmoji(n.icon) || ""}</div>
         <div class="np-item-body">
           <div class="np-item-title">${_esc(_stripEmoji(n.title))}</div>
           <div class="np-item-msg">${_esc(_stripEmoji(n.body))}</div>
