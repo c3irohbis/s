@@ -5,6 +5,7 @@
   let _npOpen  = false;
 
   /* ── نسخة الجهاز: القائمة والتاريخ والعدّاد كلهم محليين (صفر قراءة) ── */
+  let _npLoadedFor = null;
   const _npKey = () => "npNotifs:" + (window.currentUser?.uid || "");
   function _npLoad() {
     try {
@@ -14,6 +15,17 @@
       if (Array.isArray(arr)) _notifs = arr.filter(x => x && x.id);
     } catch (e) { _notifs = []; }
   }
+  /* التحميل بيتأجل لحد ما يبقى فيه مستخدم مسجّل — وقت تحميل الصفحة لسه مفيش uid */
+  function _npEnsureLoaded() {
+    const uid = window.currentUser?.uid || "";
+    if (!uid || _npLoadedFor === uid) return;
+    _npLoadedFor = uid;
+    _npLoad();
+    _renderNotifs();
+    _updateProfileBadge();
+  }
+  window._npEnsureLoaded = _npEnsureLoaded;
+
   function _npSave() {
     try {
       if (!window.localStorage) return;
@@ -48,6 +60,7 @@
 
   /* ── Add a notification (called by patched showInAppNotif) ── */
   window._npAddNotif = function(title, body, data, onClickCb, id) {
+    _npEnsureLoaded();
     if (id && _notifs.some(x => x.id === id)) return _notifs.find(x => x.id === id);
     const n = {
       id: id || (Date.now() + "_" + Math.random().toString(36).slice(2)),
@@ -142,6 +155,7 @@
 
   /* ── Badge ── */
   function _updateProfileBadge() {
+    _npEnsureLoaded();
     const cnt = _notifs.filter(n => !n.read).length;
     const b = document.getElementById("profileNotifBadge");
     if (b) { b.textContent = cnt > 99 ? "99+" : cnt; b.style.display = cnt > 0 ? "inline-block" : "none"; }
@@ -151,6 +165,7 @@
 
   /* ── Open / Close ── */
   window.openNotifPanel = function() {
+    _npEnsureLoaded();
     // فتح القائمة = شافها: العدّاد يرجع صفر ويتحفظ على الجهاز
     if (_notifs.some(n => !n.read)) {
       _notifs.forEach(n => { n.read = true; });
@@ -270,6 +285,8 @@
     };
     _renderNotifs();
     _updateProfileBadge();
+    setTimeout(_npEnsureLoaded, 2500);
+    setTimeout(_npEnsureLoaded, 6000);
   }
   // Try immediately first; fallback to DOMContentLoaded
   if (document.readyState === "loading") {
