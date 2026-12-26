@@ -1455,3 +1455,68 @@ html.theme-light{
   .card,.item-card,.lib-item-card,.news-card,.user-card,.stat-card,.panel-sec{ background:var(--bt-glass-card2) !important; }
   .sheet,.ins-sheet,.md-sheet,.ss-sheet,.tf-sheet,.sht-sheet,.aa-sheet,.mil-sheet,.grades-sheet,.lf-sheet,#settingsSheet{ background:var(--bt-glass-sheet) !important; }
 }
+
+/* ──────────────────────────────────────────────
+   34) إكمال الزجاج — الوضع الفاتح + الأسطح اللي كانت مصمتة
+   أهم حاجة هنا: css/theme-light-fix.css كان بيخلّي --glass-a = .72 في الفاتح،
+   ودي القيمة اللي كانت بتخلّي كل الأسطح اللي بتستخدم rgba(--g-*-rgb, --glass-a)
+   تطلع كريمي مصمت في الوضع الفاتح. البوابة بتحطها .34 فالسطح يفضل شفاف.
+   ────────────────────────────────────────────── */
+html.theme-light{ --glass-a:.34; }
+
+:root{
+  --bt-glass-field:rgba(255,255,255,.055);
+  --bt-glass-field-line:rgba(255,255,255,.10);
+}
+html.theme-light{
+  --bt-glass-field:rgba(255,255,255,.42);
+  --bt-glass-field-line:rgba(0,0,0,.08);
+}
+
+/* التوست */
+.toast{
+  background:var(--bt-glass-sheet) !important;
+  border:1px solid var(--bt-glass-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+  box-shadow:var(--bt-shadow-sheet) !important;
+}
+
+/* جرس الإشعارات في الشريط العلوي */
+.notif-bell-btn{
+  background:var(--bt-glass-field) !important;
+  border:1px solid var(--bt-glass-field-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+}
+
+/* حقول الكتابة والاختيار */
+.inp,
+.inp:focus,
+select.inp,
+textarea.inp{
+  background:var(--bt-glass-field) !important;
+  border-color:var(--bt-glass-field-line) !important;
+}
+
+/* أزرار ثانوية */
+.btn-dark{
+  background:var(--bt-glass-btn) !important;
+  border:1px solid var(--bt-glass-btn-border) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-12)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-12)) !important;
+}
+
+/* شريط كتابة الدردشة */
+.chat-input{
+  background:var(--bt-glass-bar) !important;
+  border-top:1px solid var(--bt-glass-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-soft)) !important;
+}
+
+/* النوافذ المنبثقة العامة */
+.modal{
+  background:var(--bt-glass-sheet) !important;
+  border-color:var(--bt-glass-line) !important;
+}
