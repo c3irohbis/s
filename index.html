@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/8c2cf169cbb6be12859e5de11d0d31641eb796243db258f002ecbb6a0dd1f9cc/"/>
+<head><base href="/s/release/79bd3746834c6d1fa8cbdf11e30a0a7f4bb0612e175e8a9875d5a1551dd09d73/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=26f69c424a33",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=ab051fc17de2",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=27672c3af2b5"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=6f8f69c6df9c"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -120,7 +120,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<meta content="c64a951552887bd0bb012943f0fb197d637ec5c71b65f4182e27b1ba31061941" name="bis-release"/></head>
+<meta content="fde615d33227f041160a0456c58bc2661d83d4ac45ee6a14fb4066db1d477375" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -357,6 +357,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="page" id="page-home">
 <div class="topbar">
 <div class="topbar-left" id="topbarLeft">
+<button aria-label="الإشعارات" class="notif-bell-btn" id="notifBellBtn" onclick="openNotifPanel()" title="الإشعارات" type="button"><i class="fa-solid fa-bell"></i></button>
 <div class="avatar" id="avatar">U</div>
 <div>
 <div class="topbar-hello">أهلاً <i class="fa-solid fa-hand"></i> <span id="roleBadgeTop"></span></div>

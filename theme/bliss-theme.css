@@ -1107,3 +1107,23 @@ html.theme-light{
   -webkit-backdrop-filter:blur(var(--bt-blur-24)) !important;
   backdrop-filter:blur(var(--bt-blur-24)) !important;
 }
+
+/* ──────────────────────────────────────────────
+   25) زر الإشعارات في الشريط العلوي
+   المالك قال: «عايز أقدر افتح دا» — البانل ماكانش ليه أي زر.
+   الزر جنب الصورة الشخصية، وبيقرا نفس توكن زجاج الإشعارات/زر الخروج
+   (--bt-glass-btn + --bt-glass-btn-border + blur-24) عشان يفضل متطابق معاهم.
+   ────────────────────────────────────────────── */
+.notif-bell-btn{
+  width:40px; height:40px; border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--bt-glass-btn) !important;
+  border:1px solid var(--bt-glass-btn-border) !important;
+  -webkit-backdrop-filter:blur(var(--bt-blur-24)) !important;
+  backdrop-filter:blur(var(--bt-blur-24)) !important;
+  color:var(--text); font-size:15px; line-height:1; cursor:pointer;
+  flex:0 0 auto; padding:0;
+  transition:transform .15s ease;
+}
+.notif-bell-btn:hover{ transform:translateY(-1px); }
+.notif-bell-btn:active{ transform:scale(.94); }
