@@ -318,7 +318,15 @@ function _femaleSVG(size) {
     var gr = $("cpDept").closest(".av-grid2"); if (gr) gr.hidden = !(m.dept || m.year);
     var tr = $("cpTerms").closest(".terms-row"); if (tr) tr.hidden = !m.terms;
   }
-  function openVerify() { openScreen("Verify"); if (S.pending) $("verifyEmail").textContent = S.pending.email; var r = S.pending ? Math.ceil((S.pending.cdEnd - Date.now()) / 1000) : 0; startCooldown(r > 0 ? r : 0); }
+  /* سطر إرشادي على شاشة تأكيد البريد: الرسالة ممكن تقع في Spam/Promotions (يُضاف مرة واحدة) */
+  var SPAM_HINT = "لو الرسالة مش في الإنبوكس، بص في Spam وPromotions، ولو لقيتها اضغط ليس سبام.";
+  function verifySpamHint() {
+    var card = document.querySelector("#screenVerify .av-card"); if (!card || card.querySelector("#verifySpamHint")) return;
+    var sub = card.querySelector(".av-sub"); var p = document.createElement("p");
+    p.id = "verifySpamHint"; p.className = "av-sub"; p.textContent = SPAM_HINT;
+    if (sub && sub.parentNode) sub.parentNode.insertBefore(p, sub.nextSibling); else card.appendChild(p);
+  }
+  function openVerify() { openScreen("Verify"); verifySpamHint(); if (S.pending) $("verifyEmail").textContent = S.pending.email; var r = S.pending ? Math.ceil((S.pending.cdEnd - Date.now()) / 1000) : 0; startCooldown(r > 0 ? r : 0); }
   /* دخول ناجح: فتح الموقع مباشرة بدون شاشة نجاح */
   /* بعد إنشاء حساب الباسورد: حفظ بيانات الملف الشخصي (من مسودة التسجيل) ثم الدخول للموقع. يُستخدم من صفحة الرابط ومن المتصفح اللي بدأ التسجيل */
   function finishCreated(em) {

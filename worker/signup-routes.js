@@ -75,7 +75,8 @@ async function gmailTokenFresh(env, f) {
 const mimeWord = (s) => '=?UTF-8?B?' + btoa(String.fromCharCode(...enc.encode(s))) + '?=';
 const b64lines = (s) => btoa(String.fromCharCode(...enc.encode(s))).replace(/.{1,76}/g, '$&\r\n');
 const escHtml = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export function buildMessage(to, link, fromAddr) {
+// نص الرسالة الواحد الذي تستخدمه كلتا القناتين: Brevo (HTML + نص) وجيميل (MIME).
+export function buildContent(to, link) {
   const text = [
     'مرحبًا،', '',
     'وصلنا طلب لإنشاء حساب في منتدى الجامعة بهذا البريد الإلكتروني (' + to + ').', '',
@@ -91,9 +92,14 @@ export function buildMessage(to, link, fromAddr) {
     + '<p style="color:#555;font-size:13px">أو انسخ هذا الرابط في المتصفح:<br><a href="' + escHtml(link) + '" dir="ltr" style="color:#555;word-break:break-all">' + escHtml(link) + '</a></p>'
     + '<p style="color:#555;font-size:13px">الرابط صالح لمدة 30 دقيقة ويُستخدم مرة واحدة فقط.<br>إذا لم تطلب إنشاء حساب، تجاهل هذه الرسالة. لن يُنشأ أي حساب ولن يُحفظ أي شيء، ويُحذف الطلب تلقائيًا.</p>'
     + '<p style="color:#555;font-size:13px">منتدى الجامعة</p></div></body></html>';
+  return { subject: SUBJECT, text, html };
+}
+
+export function buildMessage(to, link, fromAddr) {
+  const { subject, text, html } = buildContent(to, link);
   const bnd = 'b_' + b64url(crypto.getRandomValues(new Uint8Array(12)));
   return [
-    'From: ' + mimeWord(SENDER_NAME) + ' <' + fromAddr + '>', 'To: ' + to, 'Reply-To: ' + fromAddr, 'Subject: ' + mimeWord(SUBJECT),
+    'From: ' + mimeWord(SENDER_NAME) + ' <' + fromAddr + '>', 'To: ' + to, 'Reply-To: ' + fromAddr, 'Subject: ' + mimeWord(subject),
     'Auto-Submitted: auto-generated', 'X-Auto-Response-Suppress: All', 'Content-Language: ar', 'MIME-Version: 1.0',
     'Content-Type: multipart/alternative; boundary="' + bnd + '"', '',
     '--' + bnd, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64lines(text),
@@ -101,11 +107,90 @@ export function buildMessage(to, link, fromAddr) {
     '--' + bnd + '--', ''].join('\r\n');
 }
 
-async function sendMail(env, f, to, link) {
+/* ── قناة الإرسال: Brevo أولًا (٣٠٠ رسالة/يوم في الخطة المجانية)، وجيميل احتياطي تلقائي ──
+   لا شيء من هذا في الكود: BREVO_API_KEY و BREVO_SENDER (و BREVO_DAILY_CAP اختياري) في الـ Worker فقط.
+   العدّاد لكل قناة ولكل يوم UTC في KV، فمع أول رسالة بعد منتصف الليل يرجع Brevo لوحده بلا أي تدخل. */
+const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
+const BREVO_DAILY_CAP_DEFAULT = 300;
+const BREVO_RESERVE = 10;      // آخر ١٠ رسائل في اليوم تبقى غير مستخدمة (هامش أمان على سقف Brevo)
+const BREVO_BACKOFF_S = 600;   // بعد أي فشل: نتجاهل Brevo ١٠ دقائق ثم نحاول تلقائيًا من جديد
+const DAY_TTL_S = 172800;
+
+const utcDay = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
+const mailKey = (name, day) => 'mail:' + name + ':' + day;
+
+async function kvRead(env, key) { try { return env.FLAGS ? await env.FLAGS.get(key) : null; } catch (_) { return null; } }
+async function kvWrite(env, key, value, ttl) { try { if (env.FLAGS) await env.FLAGS.put(key, String(value), { expirationTtl: ttl }); } catch (_) {} }
+
+export const brevoReady = (env) => !!(env && env.BREVO_API_KEY && env.BREVO_SENDER);
+export const gmailReady = (env) => !!(env && env.GMAIL_REFRESH_TOKEN && env.GMAIL_CLIENT_ID && env.GMAIL_CLIENT_SECRET);
+
+// حالة اليوم: عدّاد كل قناة + هل Brevo متوقف مؤقتًا. قراءة فقط.
+export async function mailState(env, now = Date.now()) {
+  const day = utcDay(now);
+  const [b, g, backoff] = await Promise.all([
+    kvRead(env, mailKey('brevo', day)), kvRead(env, mailKey('gmail', day)), kvRead(env, 'mail:brevo:backoff')]);
+  const rawCap = Number(env.BREVO_DAILY_CAP || BREVO_DAILY_CAP_DEFAULT);
+  const cap = Math.max(0, (Number.isFinite(rawCap) && rawCap > 0 ? rawCap : BREVO_DAILY_CAP_DEFAULT) - BREVO_RESERVE);
+  return { day, brevo: Number(b) || 0, gmail: Number(g) || 0, backoff: !!backoff, cap };
+}
+
+async function sendViaBrevo(env, f, to, link) {
+  const c = buildContent(to, link);
+  const r = await f(BREVO_ENDPOINT, {
+    method: 'POST',
+    headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({
+      sender: { name: SENDER_NAME, email: env.BREVO_SENDER },
+      to: [{ email: to }],
+      replyTo: { email: env.BREVO_SENDER },
+      subject: c.subject,
+      htmlContent: c.html,
+      textContent: c.text,
+      headers: { 'Auto-Submitted': 'auto-generated', 'X-Auto-Response-Suppress': 'All', 'Content-Language': 'ar' },
+      tags: ['signup-link'],
+    }),
+  });
+  if (!r.ok) throw Error('brevo-send');
+}
+
+async function sendViaGmail(env, f, to, link) {
   const token = await gmailToken(env, f);
   const raw = b64url(enc.encode(buildMessage(to, link, env.SIGNUP_SENDER || 'cairohbis@gmail.com')));
   const r = await f('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ raw }) });
   if (!r.ok) throw Error('mail-send');
+}
+
+// هل نقدر نبعت الآن؟ Brevo متاح وليس مستنفدًا/متوقفًا، وإلا جيميل جاهز.
+async function canSend(env, f) {
+  const st = await mailState(env);
+  if (brevoReady(env) && !st.backoff && st.brevo < st.cap) return true;
+  if (!gmailReady(env)) return false;
+  try { await gmailToken(env, f); return true; } catch (_) { return false; }
+}
+
+// Brevo أولًا، وأي فشل أو استنفاد للسقف ← جيميل في نفس الطلب، بلا تدخل.
+export async function sendMail(env, f, to, link, now = Date.now()) {
+  const st = await mailState(env, now);
+  if (brevoReady(env) && !st.backoff && st.brevo < st.cap) {
+    try {
+      await sendViaBrevo(env, f, to, link);
+      await kvWrite(env, mailKey('brevo', st.day), st.brevo + 1, DAY_TTL_S);
+      return { channel: 'brevo', sentToday: st.brevo + 1 };
+    } catch (_) {
+      await kvWrite(env, 'mail:brevo:backoff', '1', BREVO_BACKOFF_S);
+    }
+  }
+  await sendViaGmail(env, f, to, link);
+  await kvWrite(env, mailKey('gmail', st.day), st.gmail + 1, DAY_TTL_S);
+  return { channel: 'gmail', sentToday: st.gmail + 1 };
+}
+
+// سجل بسيط للمالك: كام رسالة اتبعتت النهارده وعلى أي قناة.
+export async function handleMailStats(env, now = Date.now()) {
+  const st = await mailState(env, now);
+  return { day: st.day, brevo: st.brevo, gmail: st.gmail, cap: st.cap,
+    brevoConfigured: brevoReady(env), gmailConfigured: gmailReady(env), brevoPaused: st.backoff };
 }
 
 async function authLookup(env, f, email) {
@@ -143,7 +228,7 @@ export async function handleSignup(request, env, { rpc, fetch: rawFetch = fetch,
   const route = new URL(request.url).pathname;
   let body;
   try { body = await readJson(request); } catch (_) { return reply(400, { error: 'invalid' }); }
-  if (!env.SIGNUP_SA_KEY || !env.GMAIL_REFRESH_TOKEN || !env.GMAIL_CLIENT_ID || !env.GMAIL_CLIENT_SECRET) return reply(503, { error: 'unavailable' });
+  if (!env.SIGNUP_SA_KEY || (!brevoReady(env) && !gmailReady(env))) return reply(503, { error: 'unavailable' });
   try {
     if (route === '/v1/signup/start') {
       const email = normEmail(body.email);
@@ -163,7 +248,7 @@ export async function handleSignup(request, env, { rpc, fetch: rawFetch = fetch,
       }
       if (BOT_CHECK) diag('token-ok', '');
       // System-level check first (same for every address): can we send mail at all?
-      try { await gmailToken(env, f); } catch (_) { return reply(503, { error: 'send-failed' }); }
+      if (!(await canSend(env, f))) return reply(503, { error: 'send-failed' });
       const raw = crypto.getRandomValues(new Uint8Array(32)); const token = b64url(raw);
       const hash = await sha256hex(token);
       // Durable quotas run before any account lookup, so every address gets the same answer.
@@ -178,7 +263,8 @@ export async function handleSignup(request, env, { rpc, fetch: rawFetch = fetch,
           const u = await authLookup(env, f, email);
           // A verified (or social) account exists: send nothing. An unverified password-only squat is not a reason to block the real owner.
           if (u && (u.verified || !u.passwordOnly)) { if (!ph) await rpc('signup_finish', { p_hash: hash }); return; }   // with a handle the row just expires, so the poll answer does not reveal a registered address
-          await sendMail(env, f, email, base + '#signup=' + token);
+          const sent = await sendMail(env, f, email, base + '#signup=' + token);
+          diag('mail-sent', sent.channel + ':' + sent.sentToday);
           await rpc('signup_activate', { p_hash: hash });
         } catch (_) { await rpc('signup_finish', { p_hash: hash }).catch(() => {}); }
       })();

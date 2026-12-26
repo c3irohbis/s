@@ -70,3 +70,12 @@ test('client scripts parse (syntax check)', () => {
   new Function(fs.readFileSync('js/auth-ui.js', 'utf8'));
   new Function(fs.readFileSync('js/auth-bridge.js', 'utf8').replace(/^import[\s\S]*?from\s+"[^"]+";?/mg, '').replace(/^export /mg, '').replace(/^\}\s*from\s+"[^"]+";?/mg, ''));
 });
+test('verify screen tells the user to look in Spam/Promotions and mark the message not spam', () => {
+  assert.match(ui, /بص في Spam وPromotions/);
+  assert.match(ui, /اضغط ليس سبام/);
+  const ov = ui.slice(ui.indexOf('function openVerify()'), ui.indexOf('function openScreen('));
+  assert.match(ov, /verifySpamHint\(\)/);
+  assert.match(ui, /#screenVerify \.av-card/);
+  // السطر يُضاف مرة واحدة فقط مهما تكرر فتح الشاشة
+  assert.match(ui, /card\.querySelector\("#verifySpamHint"\)\) return/);
+});

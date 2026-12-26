@@ -9,7 +9,7 @@ import {handleMyDocs} from './mydocs-routes.js';
 import {handleAttendance} from './attendance-routes.js';
 import {handleNews} from './news-routes.js';
 import {handleAuthority,drainAuthority} from './authority-routes.js';
-import {handleSignup} from './signup-routes.js';
+import {handleSignup,handleMailStats} from './signup-routes.js';
 import {handleAI} from './ai-routes.js';
 import {getAISnapshot,invalidateAllAISnapshots,cleanSnapshotField} from './ai-context.js';
 /* ══════════════════════════════════════════════════════════════════
@@ -787,7 +787,7 @@ export default {
       "GET /v1/content/instructions/badge":1,"POST /v1/content/instructions/read":1,"POST /v1/admin/content/instructions": 1, "POST /v1/media/upload": 1, "GET /v1/config": 1, "GET /v1/content/instructions": 1,
       "POST /v1/ai/chat": 1,
       "POST /v1/admin/sync/instructions": 1, "GET /v1/admin/reconcile/instructions": 1,
-      "POST /v1/admin/reconcile/instructions/fix": 1, "GET /v1/admin/shadow/instructions": 1,
+      "POST /v1/admin/reconcile/instructions/fix": 1, "GET /v1/admin/shadow/instructions": 1, "GET /v1/admin/mail-stats": 1,
     };
     const routeKey = request.method + " " + url.pathname;
     if (!ROUTES[routeKey]) {
@@ -877,6 +877,7 @@ export default {
       if (routeKey === "GET /v1/admin/reconcile/instructions") return handleReconcile(request, env, user);
       if (routeKey === "POST /v1/admin/reconcile/instructions/fix") return handleReconcileFix(request, env, user);
       if (routeKey === "GET /v1/admin/shadow/instructions") return handleShadow(request, env, user);
+      if (routeKey === "GET /v1/admin/mail-stats") return ok(request, env, await handleMailStats(env), { complete: true, count: 0, generatedAt: Date.now() }, { "Cache-Control": "no-store" });
     }
 
     if(routeKey==='GET /v1/content/instructions/badge')return handleInstructionBadge(request,env,user,false);
