@@ -109,12 +109,12 @@
   // =========================================================================
   var MoodManager = (function () {
     var EMOTIONS = {
-      happy:     { color: "#c9a96e", icon: "smile" },
-      sad:       { color: "#5a7499", icon: "frown" },
-      angry:     { color: "#ef4444", icon: "angry" },
-      thinking:  { color: "#3b82f6", icon: "bulb" },
-      surprised: { color: "#f59e0b", icon: "surprised" },
-      love:      { color: "#ec4899", icon: "heart" }
+      happy:     { color: "var(--bt-hex-c9a96e)", icon: "smile" },
+      sad:       { color: "var(--bt-hex-5a7499)", icon: "frown" },
+      angry:     { color: "var(--bt-hex-ef4444)", icon: "angry" },
+      thinking:  { color: "var(--bt-hex-3b82f6)", icon: "bulb" },
+      surprised: { color: "var(--bt-hex-f59e0b)", icon: "surprised" },
+      love:      { color: "var(--bt-hex-ec4899)", icon: "heart" }
     };
     function has(key) { return Object.prototype.hasOwnProperty.call(EMOTIONS, key); }
     function get(key) { return EMOTIONS[key] || null; }
@@ -127,12 +127,12 @@
   // =========================================================================
   var ActionManager = (function () {
     var ACTIONS = {
-      wave:      { color: "#c9a96e", icon: "hand" },
-      celebrate: { color: "#f59e0b", icon: "star" },
-      run:       { color: "#14b8a6", icon: "run" },
-      write:     { color: "#3b82f6", icon: "write" },
-      sleep:     { color: "#5a7499", icon: "moon" },
-      salute:    { color: "#8a7a5c", icon: "shield" }
+      wave:      { color: "var(--bt-hex-c9a96e)", icon: "hand" },
+      celebrate: { color: "var(--bt-hex-f59e0b)", icon: "star" },
+      run:       { color: "var(--bt-hex-14b8a6)", icon: "run" },
+      write:     { color: "var(--bt-hex-3b82f6)", icon: "write" },
+      sleep:     { color: "var(--bt-hex-5a7499)", icon: "moon" },
+      salute:    { color: "var(--bt-hex-8a7a5c)", icon: "shield" }
     };
     function has(key) { return Object.prototype.hasOwnProperty.call(ACTIONS, key); }
     function get(key) { return ACTIONS[key] || null; }
@@ -145,13 +145,13 @@
   // بمفهوم "الأصل" نفسه، لكنها معزولة كفئة (category) واضحة زي الباقي
   // =========================================================================
   var UI_STATES = {
-    loading: { color: "#3b82f6", icon: "spinner" },
-    success: { color: "#22c55e", icon: "check" },
-    error:   { color: "#ef4444", icon: "x" },
-    offline: { color: "#5a7499", icon: "offline" },
-    empty:   { color: "#5a7499", icon: "box" },
-    construction: { color: "#f59e0b", icon: "tools" },
-    emptyChat: { color: "#f4b400", icon: "chat-empty" }
+    loading: { color: "var(--bt-hex-3b82f6)", icon: "spinner" },
+    success: { color: "var(--bt-hex-22c55e)", icon: "check" },
+    error:   { color: "var(--bt-hex-ef4444)", icon: "x" },
+    offline: { color: "var(--bt-hex-5a7499)", icon: "offline" },
+    empty:   { color: "var(--bt-hex-5a7499)", icon: "box" },
+    construction: { color: "var(--bt-hex-f59e0b)", icon: "tools" },
+    emptyChat: { color: "var(--bt-hex-f4b400)", icon: "chat-empty" }
   };
   var UiStates = {
     has: function (key) { return Object.prototype.hasOwnProperty.call(UI_STATES, key); },

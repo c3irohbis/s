@@ -21,19 +21,19 @@
      ثوابت
   ───────────────────────────────────────── */
   const GRADE_MAP = {
-    "A+": { pct:"95-100", desc:"ممتاز مرتفع جداً", color:"#22c55e", mid:97 },
-    "A":  { pct:"90-94",  desc:"ممتاز",             color:"#22c55e", mid:92 },
-    "B+": { pct:"85-89",  desc:"جيد جداً مرتفع",    color:"#3b82f6", mid:87 },
-    "B":  { pct:"80-84",  desc:"جيد جداً",          color:"#3b82f6", mid:82 },
-    "C+": { pct:"75-79",  desc:"جيد مرتفع",         color:"#14b8a6", mid:77 },
-    "C":  { pct:"70-74",  desc:"جيد",               color:"#14b8a6", mid:72 },
-    "C-": { pct:"65-69",  desc:"مقبول مرتفع",       color:"#f59e0b", mid:67 },
-    "D+": { pct:"60-64",  desc:"مقبول",             color:"#f97316", mid:62 },
-    "D":  { pct:"55-59",  desc:"نجاح بالحد الأدنى", color:"#f97316", mid:57 },
-    "D-": { pct:"50-54",  desc:"نجاح منخفض",        color:"#fb923c", mid:52 },
-    "F":  { pct:"0-49",   desc:"راسب",              color:"#ef4444", mid:25 },
-    "غ":  { pct:"—",      desc:"غياب",              color:"#8b5cf6", mid:0  },
-    "FX": { pct:"—",      desc:"غير مكتمل",         color:"#6b7280", mid:0  },
+    "A+": { pct:"95-100", desc:"ممتاز مرتفع جداً", color:"var(--bt-hex-22c55e)", mid:97 },
+    "A":  { pct:"90-94",  desc:"ممتاز",             color:"var(--bt-hex-22c55e)", mid:92 },
+    "B+": { pct:"85-89",  desc:"جيد جداً مرتفع",    color:"var(--bt-hex-3b82f6)", mid:87 },
+    "B":  { pct:"80-84",  desc:"جيد جداً",          color:"var(--bt-hex-3b82f6)", mid:82 },
+    "C+": { pct:"75-79",  desc:"جيد مرتفع",         color:"var(--bt-hex-14b8a6)", mid:77 },
+    "C":  { pct:"70-74",  desc:"جيد",               color:"var(--bt-hex-14b8a6)", mid:72 },
+    "C-": { pct:"65-69",  desc:"مقبول مرتفع",       color:"var(--bt-hex-f59e0b)", mid:67 },
+    "D+": { pct:"60-64",  desc:"مقبول",             color:"var(--bt-hex-f97316)", mid:62 },
+    "D":  { pct:"55-59",  desc:"نجاح بالحد الأدنى", color:"var(--bt-hex-f97316)", mid:57 },
+    "D-": { pct:"50-54",  desc:"نجاح منخفض",        color:"var(--bt-hex-fb923c)", mid:52 },
+    "F":  { pct:"0-49",   desc:"راسب",              color:"var(--bt-hex-ef4444)", mid:25 },
+    "غ":  { pct:"—",      desc:"غياب",              color:"var(--bt-hex-8b5cf6)", mid:0  },
+    "FX": { pct:"—",      desc:"غير مكتمل",         color:"var(--bt-hex-6b7280)", mid:0  },
   };
   const GRADES_LIST = Object.keys(GRADE_MAP);
   const FAIL_GRADES = new Set(["F","غ","FX"]);
@@ -133,12 +133,12 @@
   }
 
   function _perfLabel(avg) {
-    if (avg>=90) return { label:"ممتاز",    color:"#22c55e" };
-    if (avg>=80) return { label:"جيد جداً", color:"#3b82f6" };
-    if (avg>=70) return { label:"جيد",      color:"#14b8a6" };
-    if (avg>=60) return { label:"مقبول",    color:"#f97316" };
-    if (avg>=50) return { label:"نجاح",     color:"#fb923c" };
-    return               { label:"ضعيف",    color:"#ef4444" };
+    if (avg>=90) return { label:"ممتاز",    color:"var(--bt-hex-22c55e)" };
+    if (avg>=80) return { label:"جيد جداً", color:"var(--bt-hex-3b82f6)" };
+    if (avg>=70) return { label:"جيد",      color:"var(--bt-hex-14b8a6)" };
+    if (avg>=60) return { label:"مقبول",    color:"var(--bt-hex-f97316)" };
+    if (avg>=50) return { label:"نجاح",     color:"var(--bt-hex-fb923c)" };
+    return               { label:"ضعيف",    color:"var(--bt-hex-ef4444)" };
   }
 
   /* ─────────────────────────────────────────
@@ -202,7 +202,7 @@
     const circ=2*Math.PI*r;
     const dash=Math.min(pct,100)/100*circ;
     return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--bt-glass-bar)" stroke-width="5"/>
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="5"
         stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${circ/4}"
         stroke-linecap="round" style="transition:stroke-dasharray .6s ease"/>
@@ -237,7 +237,7 @@
       const y  = H-bh-1;
       return `<g>
         <rect x="${x}" y="${y}" width="${barW}" height="${bh}" rx="3" fill="${e.c}" opacity=".85"/>
-        <text x="${x+barW/2}" y="${H+10}" text-anchor="middle" fill="#5a7499"
+        <text x="${x+barW/2}" y="${H+10}" text-anchor="middle" style="fill:var(--bt-hex-5a7499)"
           font-size="8" font-family="inherit">${e.g}</text>
         ${e.v>0?`<text x="${x+barW/2}" y="${y-3}" text-anchor="middle" fill="${e.c}"
           font-size="7.5" font-weight="700" font-family="inherit">${e.v}</text>`:""}
@@ -279,7 +279,7 @@
     `).join("");
 
     const labels = coords.map(([x,,, r],i)=>`
-      <text x="${x}" y="${H+2}" text-anchor="middle" fill="#5a7499"
+      <text x="${x}" y="${H+2}" text-anchor="middle" style="fill:var(--bt-hex-5a7499)"
         font-size="6.5" font-family="inherit"
       >${r.term.replace("الترم ","ت").replace("سمر كورس","سمر")}</text>
     `).join("");
@@ -288,12 +288,12 @@
       style="width:100%;height:90px;overflow:visible">
       <defs>
         <linearGradient id="gr-area-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#3b82f6" stop-opacity=".25"/>
-          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+          <stop offset="0%" style="stop-color:var(--bt-hex-3b82f6)" stop-opacity=".25"/>
+          <stop offset="100%" style="stop-color:var(--bt-hex-3b82f6)" stop-opacity="0"/>
         </linearGradient>
       </defs>
       <polygon points="${area}" fill="url(#gr-area-grad)"/>
-      <polyline points="${polyline}" fill="none" stroke="#3b82f6" stroke-width="1.8"
+      <polyline points="${polyline}" fill="none" style="stroke:var(--bt-hex-3b82f6)" stroke-width="1.8"
         stroke-linejoin="round" stroke-linecap="round"/>
       ${dots}${labels}
     </svg>`;
@@ -494,7 +494,7 @@
     const order=[];
     YEARS.forEach(y=>TERMS.forEach(t=>order.push(_key(y,t))));
     const sorted=[...validRecs].sort((a,b)=>order.indexOf(_key(a.year,a.term))-order.indexOf(_key(b.year,b.term)));
-    let trend="لا توجد بيانات كافية", trendColor="#5a7499", trendIcon="fa-minus";
+    let trend="لا توجد بيانات كافية", trendColor="var(--bt-hex-5a7499)", trendIcon="fa-minus";
     if(sorted.length>=2){
       const pts=sorted.map(r=>_calcRecord(r).avgMid);
       const first=pts.slice(0,Math.ceil(pts.length/2));
@@ -502,9 +502,9 @@
       const avgFirst=first.reduce((a,v)=>a+v,0)/first.length;
       const avgLast =last.reduce((a,v)=>a+v,0)/last.length;
       const diff=avgLast-avgFirst;
-      if(diff>3)      { trend="الأداء يتحسن ↑";    trendColor="#22c55e"; trendIcon="fa-arrow-trend-up"; }
-      else if(diff<-3){ trend="الأداء يتراجع ↓";   trendColor="#ef4444"; trendIcon="fa-arrow-trend-down"; }
-      else            { trend="الأداء ثابت ←";      trendColor="#f59e0b"; trendIcon="fa-minus"; }
+      if(diff>3)      { trend="الأداء يتحسن ↑";    trendColor="var(--bt-hex-22c55e)"; trendIcon="fa-arrow-trend-up"; }
+      else if(diff<-3){ trend="الأداء يتراجع ↓";   trendColor="var(--bt-hex-ef4444)"; trendIcon="fa-arrow-trend-down"; }
+      else            { trend="الأداء ثابت ←";      trendColor="var(--bt-hex-f59e0b)"; trendIcon="fa-minus"; }
     }
 
     return {
@@ -586,19 +586,19 @@
               <div class="gr-stat-label">إجمالي المواد</div>
             </div>
             <div class="gr-stat-card gr-stat-pass">
-              <div class="gr-stat-num" style="color:#22c55e">${s.passed}</div>
+              <div class="gr-stat-num" style="color:var(--bt-hex-22c55e)">${s.passed}</div>
               <div class="gr-stat-label">ناجحة</div>
             </div>
             <div class="gr-stat-card gr-stat-fail">
-              <div class="gr-stat-num" style="color:#ef4444">${s.failed}</div>
+              <div class="gr-stat-num" style="color:var(--bt-hex-ef4444)">${s.failed}</div>
               <div class="gr-stat-label">راسبة</div>
             </div>
             <div class="gr-stat-card">
-              <div class="gr-stat-num" style="color:#8b5cf6">${s.absent}</div>
+              <div class="gr-stat-num" style="color:var(--bt-hex-8b5cf6)">${s.absent}</div>
               <div class="gr-stat-label">غياب</div>
             </div>
             <div class="gr-stat-card">
-              <div class="gr-stat-num" style="color:#6b7280">${s.fx}</div>
+              <div class="gr-stat-num" style="color:var(--bt-hex-6b7280)">${s.fx}</div>
               <div class="gr-stat-label">غير مكتمل</div>
             </div>
           </div>
@@ -620,7 +620,7 @@
                 <div class="gr-best-title">أفضل ترم</div>
                 <div class="gr-best-val">${_escHtml(s.bestTerm.term)}</div>
                 <div class="gr-best-sub">${_escHtml(s.bestTerm.year)}</div>
-                <div class="gr-best-rate" style="color:#22c55e">${s.bestTermRate}% نجاح</div>
+                <div class="gr-best-rate" style="color:var(--bt-hex-22c55e)">${s.bestTermRate}% نجاح</div>
               </div>
             </div>`:""}
             ${s.bestYear?`<div class="gr-best-card">
@@ -628,7 +628,7 @@
               <div class="gr-best-info">
                 <div class="gr-best-title">أفضل سنة</div>
                 <div class="gr-best-val">${_escHtml(s.bestYear)}</div>
-                <div class="gr-best-rate" style="color:#22c55e">${s.bestYearRate}% نجاح</div>
+                <div class="gr-best-rate" style="color:var(--bt-hex-22c55e)">${s.bestYearRate}% نجاح</div>
               </div>
             </div>`:""}
           </div>
@@ -697,7 +697,7 @@
         <td style="text-align:center;font-weight:800">${count}</td>
         <td style="text-align:center">${pct}%</td>
       </tr>`;
-    }).join("") || `<tr><td colspan="4" style="text-align:center;color:#5a7499">لا توجد بيانات</td></tr>`;
+    }).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--bt-hex-5a7499)">لا توجد بيانات</td></tr>`;
 
     return `<div class="gr-report-wrap" id="gr-report-printable">
 
@@ -839,8 +839,8 @@
           <span class="gr-perf-badge" style="color:${yp.color};border-color:${yp.color}20;background:${yp.color}12">${yp.label}</span>
         </div>
         <div class="gr-ysc-bars">
-          ${_bar("ناجح",ys.passed,ys.total,"#22c55e")}
-          ${_bar("راسب",ys.failed,ys.total,"#ef4444")}
+          ${_bar("ناجح",ys.passed,ys.total,"var(--bt-hex-22c55e)")}
+          ${_bar("راسب",ys.failed,ys.total,"var(--bt-hex-ef4444)")}
         </div>
         <div class="gr-ysc-rate">نسبة النجاح <strong style="color:${yp.color}">${ys.passRate}%</strong></div>
       </div>`;
@@ -874,7 +874,7 @@
           <!-- بطاقات المؤشرات الرئيسية -->
           <div class="gr-kpi-grid">
             <div class="gr-kpi-card">
-              ${_ring(stats.passRate, "#22c55e")}
+              ${_ring(stats.passRate, "var(--bt-hex-22c55e)")}
               <div class="gr-kpi-label">نسبة النجاح</div>
             </div>
             <div class="gr-kpi-card">
@@ -886,15 +886,15 @@
               <div class="gr-kpi-label">إجمالي المواد</div>
             </div>
             <div class="gr-kpi-card gr-kpi-count">
-              <div class="gr-kpi-num" style="color:#22c55e">${stats.passed}</div>
+              <div class="gr-kpi-num" style="color:var(--bt-hex-22c55e)">${stats.passed}</div>
               <div class="gr-kpi-label">مواد ناجحة</div>
             </div>
             <div class="gr-kpi-card gr-kpi-count">
-              <div class="gr-kpi-num" style="color:#ef4444">${stats.failed}</div>
+              <div class="gr-kpi-num" style="color:var(--bt-hex-ef4444)">${stats.failed}</div>
               <div class="gr-kpi-label">مواد راسبة</div>
             </div>
             <div class="gr-kpi-card gr-kpi-count">
-              <div class="gr-kpi-num" style="color:#8b5cf6">${stats.dist["غ"]+(stats.dist["FX"]||0)}</div>
+              <div class="gr-kpi-num" style="color:var(--bt-hex-8b5cf6)">${stats.dist["غ"]+(stats.dist["FX"]||0)}</div>
               <div class="gr-kpi-label">غياب/FX</div>
             </div>
           </div>
@@ -1342,12 +1342,12 @@
           body > *:not(#grades-app-root){ display:none!important; }
           #grades-app-root .grades-overlay,
           #grades-app-root .grades-sheet-header{ display:none!important; }
-          #grades-app-root{ position:static!important;background:#fff!important; }
+          #grades-app-root{ position:static!important;background:var(--bt-hex-ffffff)!important; }
           #grades-app-root .grades-sheet{ max-height:none!important;border-radius:0!important;border:none!important;box-shadow:none!important; }
           #grades-app-root .grades-sheet-body{ overflow:visible!important;padding:0!important; }
-          .gr-report-wrap{ color:#000!important; }
-          .gr-report-table th,.gr-report-table td{ border-color:#ccc!important; }
-          .gr-report-section{ border-color:#ddd!important; }
+          .gr-report-wrap{ color:var(--bt-hex-000000)!important; }
+          .gr-report-table th,.gr-report-table td{ border-color:var(--bt-hex-cccccc)!important; }
+          .gr-report-section{ border-color:var(--bt-hex-dddddd)!important; }
         }`;
         document.head.appendChild(s); return s;
       })();

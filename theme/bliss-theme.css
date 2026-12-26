@@ -1289,3 +1289,47 @@ html.theme-light{
   .dms-conv-item:hover,.dm-item:hover,.bch-call-row:hover{ background:var(--bt-hover-fill,var(--bt-glass-btn)) !important; }
   #siteDesignModal .sd-b:hover,#siteDesignModal .sd-mode:hover,#siteDesignModal .sd-x:hover,#siteDesignModal .sd-swatch:hover{ background:var(--bt-hover-fill,var(--bt-glass-btn)) !important; border-color:var(--bt-border-card-hover,var(--sdp-border)) !important; }
 }
+
+/* ──────────────────────────────────────────────
+   32) ألوان البيانات (الدرجات / الشارات / الماسكوت / الأفاتار)
+   نفس القيم بالحرف، بس ملك البوابة بدل ما تكون مكتوبة في ملفات الميزات.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-hex-000000:#000000;
+  --bt-hex-060d1a:#060d1a;
+  --bt-hex-0d0618:#0d0618;
+  --bt-hex-0f2044:#0f2044;
+  --bt-hex-1a0a0a:#1a0a0a;
+  --bt-hex-1a0a2e:#1a0a2e;
+  --bt-hex-1a0e00:#1a0e00;
+  --bt-hex-1d4ed8:#1d4ed8;
+  --bt-hex-1e3a8a:#1e3a8a;
+  --bt-hex-2d1810:#2d1810;
+  --bt-hex-3d1a1a:#3d1a1a;
+  --bt-hex-831843:#831843;
+  --bt-hex-8a7a5c:#8a7a5c;
+  --bt-hex-8b5e24:#8b5e24;
+  --bt-hex-9ca3af:#9ca3af;
+  --bt-hex-b8883d:#b8883d;
+  --bt-hex-be185d:#be185d;
+  --bt-hex-bfdbfe:#bfdbfe;
+  --bt-hex-c2185b:#c2185b;
+  --bt-hex-c9a557:#c9a557;
+  --bt-hex-cccccc:#cccccc;
+  --bt-hex-d4a055:#d4a055;
+  --bt-hex-dddddd:#dddddd;
+  --bt-hex-e8c97a:#e8c97a;
+  --bt-hex-e91e8c:#e91e8c;
+  --bt-hex-ec4899:#ec4899;
+  --bt-hex-f0c987:#f0c987;
+  --bt-hex-f4b400:#f4b400;
+  --bt-hex-fb7185:#fb7185;
+  --bt-hex-ffffff:#ffffff;
+}
+
+:root{
+  --bt-av-pink-140:rgba(236,72,153,0.14);
+  --bt-av-pink-200:rgba(236,72,153,0.2);
+  --bt-av-gold-150:rgba(255,200,100,0.15);
+  --bt-av-blue-180:rgba(59,130,246,0.18);
+}

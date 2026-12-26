@@ -69,30 +69,30 @@ async function loadAuditLogs(containerId = 'auditLogsList') {
     if (snap.empty) { el.innerHTML = '<div class="empty-state">لا توجد سجلات بعد</div>'; return; }
     el.innerHTML = '';
     const _auditLabels = {
-      ban_user:         { label: '🚫 حظر حساب',          color: '#fca5a5' },
-      unban_user:       { label: '✅ رفع حظر حساب',       color: '#86efac' },
-      chat_ban:         { label: '🔇 حظر شات',             color: '#fcd34d' },
-      chat_unban:       { label: '🔊 رفع حظر شات',        color: '#5eead4' },
-      promote_admin:    { label: '⬆️ ترقية أدمن',          color: '#fb923c' },
-      demote_admin:     { label: '⬇️ تنزيل أدمن',          color: '#93c5fd' },
-      delete_message:   { label: '💬 حذف رسالة',           color: '#fca5a5' },
-      delete_news:      { label: '📰 حذف خبر',             color: '#fca5a5' },
-      delete_lecture:   { label: '📚 حذف محاضرة',          color: '#fca5a5' },
-      delete_exam:      { label: '📅 حذف امتحان',          color: '#fca5a5' },
-      delete_section:   { label: '🏫 حذف سكشن',            color: '#fca5a5' },
-      create_room:      { label: '🏠 إنشاء غرفة',          color: '#86efac' },
-      delete_room:      { label: '🗑️ حذف غرفة',            color: '#fca5a5' },
-      owner_self_unban: { label: '👑 فك حظر الأونر',       color: '#c9a96e' },
-      admin_view_open:  { label: '👁 فتح حساب للمشاهدة',    color: '#f97316' },
-      admin_view_close: { label: '🚪 إغلاق وضع المشاهدة',   color: '#9ca3af' },
+      ban_user:         { label: '🚫 حظر حساب',          color: 'var(--bt-hex-fca5a5)' },
+      unban_user:       { label: '✅ رفع حظر حساب',       color: 'var(--bt-hex-86efac)' },
+      chat_ban:         { label: '🔇 حظر شات',             color: 'var(--bt-hex-fcd34d)' },
+      chat_unban:       { label: '🔊 رفع حظر شات',        color: 'var(--bt-hex-5eead4)' },
+      promote_admin:    { label: '⬆️ ترقية أدمن',          color: 'var(--bt-hex-fb923c)' },
+      demote_admin:     { label: '⬇️ تنزيل أدمن',          color: 'var(--bt-hex-93c5fd)' },
+      delete_message:   { label: '💬 حذف رسالة',           color: 'var(--bt-hex-fca5a5)' },
+      delete_news:      { label: '📰 حذف خبر',             color: 'var(--bt-hex-fca5a5)' },
+      delete_lecture:   { label: '📚 حذف محاضرة',          color: 'var(--bt-hex-fca5a5)' },
+      delete_exam:      { label: '📅 حذف امتحان',          color: 'var(--bt-hex-fca5a5)' },
+      delete_section:   { label: '🏫 حذف سكشن',            color: 'var(--bt-hex-fca5a5)' },
+      create_room:      { label: '🏠 إنشاء غرفة',          color: 'var(--bt-hex-86efac)' },
+      delete_room:      { label: '🗑️ حذف غرفة',            color: 'var(--bt-hex-fca5a5)' },
+      owner_self_unban: { label: '👑 فك حظر الأونر',       color: 'var(--bt-hex-c9a96e)' },
+      admin_view_open:  { label: '👁 فتح حساب للمشاهدة',    color: 'var(--bt-hex-f97316)' },
+      admin_view_close: { label: '🚪 إغلاق وضع المشاهدة',   color: 'var(--bt-hex-9ca3af)' },
     };
     snap.forEach(d => {
       const log = d.data();
       const ts  = log.timestamp?.toDate?.() || new Date();
       const timeStr = ts.toLocaleString('ar-EG', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
-      const info = _auditLabels[log.action] || { label: log.action, color: '#9ca3af' };
+      const info = _auditLabels[log.action] || { label: log.action, color: 'var(--bt-hex-9ca3af)' };
       const row = document.createElement('div');
-      row.style.cssText = 'padding:10px 12px;margin:4px 0;border-radius:10px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);font-size:12px;display:flex;flex-direction:column;gap:4px;';
+      row.style.cssText = 'padding:10px 12px;margin:4px 0;border-radius:10px;border:1px solid var(--bt-x-255-255-255-60);background:var(--bt-w-20);font-size:12px;display:flex;flex-direction:column;gap:4px;';
       row.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <span style="font-weight:700;color:${info.color}">${info.label}</span>
