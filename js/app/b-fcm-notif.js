@@ -457,8 +457,27 @@ function _fcmReplay(uid, item) {
   if (!item || !item.id) return;
   if (_fcmShownIds.has(item.id)) return;
   _fcmShownIds.add(item.id);
-  _fcmShow(uid, item.id, item.title, item.body, item.data || {});
+  // الفتح المتكرر يعرض الإشعارات كقائمة (مع شارة العدد) من نسخة الجهاز،
+  // من غير بانر متتالي ومن غير أي قراءة من Firestore.
+  if (typeof window._npAddNotif === "function") {
+    window._npAddNotif(item.title, item.body, item.data || {}, null, item.id);
+  } else {
+    _fcmShow(uid, item.id, item.title, item.body, item.data || {});
+  }
 }
+
+/* فتح قائمة الإشعارات = اتشاف: يتشال من نسخة الجهاز ويتعلّم مقروء على السيرفر
+   (كتابة لكل إشعار، مفيش أي قراءة). */
+window._npMarkPendingSeen = function () {
+  const uid = window.currentUser && window.currentUser.uid;
+  if (!uid) return;
+  const list = _fcmPendingFor(uid).slice();
+  if (!list.length) return;
+  _fcmSavePending(uid, []);
+  for (const it of list) {
+    try { updateDoc(doc(db, "fcmNotifications", it.id), { read: true }).catch(() => {}); } catch (e) {}
+  }
+};
 
 window._startNotifListener = _startNotifListener;
 /* FCM END */

@@ -1,8 +1,25 @@
 (function() {
   /* ── Storage ── */
-  let _notifs = [];          // { id, title, body, data, time, read, icon }
+  let _notifs = [];          // { id, title, body, data, time, read, icon, fcmId? }
   let _filterQ = "";
   let _npOpen  = false;
+
+  /* ── نسخة الجهاز: القائمة والتاريخ والعدّاد كلهم محليين (صفر قراءة) ── */
+  const _npKey = () => "npNotifs:" + (window.currentUser?.uid || "");
+  function _npLoad() {
+    try {
+      const raw = window.localStorage ? window.localStorage.getItem(_npKey()) : null;
+      if (!raw) return;
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) _notifs = arr.filter(x => x && x.id);
+    } catch (e) { _notifs = []; }
+  }
+  function _npSave() {
+    try {
+      if (!window.localStorage) return;
+      window.localStorage.setItem(_npKey(), JSON.stringify(_notifs.slice(0, 100)));
+    } catch (e) {}
+  }
 
   /* ── Icon map by notif type ── */
   function _iconForData(data) {
@@ -30,9 +47,10 @@
   }
 
   /* ── Add a notification (called by patched showInAppNotif) ── */
-  window._npAddNotif = function(title, body, data, onClickCb) {
+  window._npAddNotif = function(title, body, data, onClickCb, id) {
+    if (id && _notifs.some(x => x.id === id)) return _notifs.find(x => x.id === id);
     const n = {
-      id: Date.now() + "_" + Math.random().toString(36).slice(2),
+      id: id || (Date.now() + "_" + Math.random().toString(36).slice(2)),
       title: title || "إشعار",
       body:  body  || "",
       data:  data  || {},
@@ -43,6 +61,7 @@
     };
     _notifs.unshift(n);
     if (_notifs.length > 100) _notifs.length = 100;
+    _npSave();
     _renderNotifs();
     _updateProfileBadge();
   };
@@ -132,6 +151,14 @@
 
   /* ── Open / Close ── */
   window.openNotifPanel = function() {
+    // فتح القائمة = شافها: العدّاد يرجع صفر ويتحفظ على الجهاز
+    if (_notifs.some(n => !n.read)) {
+      _notifs.forEach(n => { n.read = true; });
+      _npSave();
+      _renderNotifs();
+      _updateProfileBadge();
+      try { window._npMarkPendingSeen?.(); } catch (e) {}
+    }
     const bd = document.getElementById("notifPanelBackdrop");
     if (!bd) return;
     bd.classList.add("np-open");
@@ -207,12 +234,13 @@
     if(n?._lec&&!await _lecAction(n,'read'))return;
     if(n?._exm&&!await _exmAction(n,'read'))return;
     if(n?._sec&&!await _secAction(n,'read'))return;
-    if (n) { n.read = true; _renderNotifs(); _updateProfileBadge(); }
+    if (n) { n.read = true; _npSave(); _renderNotifs(); _updateProfileBadge(); }
   };
 
   window._npDeleteItem = async function(id) {
     const n=_notifs.find(x=>x.id===id);if(n?._news&&!await _newsAction(n,'dismiss'))return;if(n?._lec&&!await _lecAction(n,'dismiss'))return;if(n?._exm&&!await _exmAction(n,'dismiss'))return;if(n?._sec&&!await _secAction(n,'dismiss'))return;
     _notifs = _notifs.filter(x => x.id !== id);
+    _npSave();
     _renderNotifs();
     _updateProfileBadge();
   };
@@ -220,6 +248,7 @@
   window.npClearAll = async function() {
     const items=_notifs.slice();for(const n of items.filter(x=>x._news))if(!await _newsAction(n,'dismiss'))return;for(const n of items.filter(x=>x._lec))if(!await _lecAction(n,'dismiss'))return;for(const n of items.filter(x=>x._exm))if(!await _exmAction(n,'dismiss'))return;for(const n of items.filter(x=>x._sec))if(!await _secAction(n,'dismiss'))return;
     _notifs = [];
+    _npSave();
     _renderNotifs();
     _updateProfileBadge();
   };
@@ -234,6 +263,7 @@
       };
       window.showInAppNotif._npPatched = true;
     }
+    _npLoad();
     // Also patch toggleNotifPanel (old bell) to open new panel
     window.toggleNotifPanel = function() {
       window.openNotifPanel();
