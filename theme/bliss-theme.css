@@ -1116,7 +1116,7 @@ html.theme-light{
    ────────────────────────────────────────────── */
 .notif-bell-btn{
   width:40px; height:40px; border-radius:14px;
-  display:flex; align-items:center; justify-content:center;
+  display:flex !important; align-items:center; justify-content:center;
   background:var(--bt-glass-btn) !important;
   border:1px solid var(--bt-glass-btn-border) !important;
   -webkit-backdrop-filter:blur(var(--bt-blur-24)) !important;
