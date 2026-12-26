@@ -1127,3 +1127,16 @@ html.theme-light{
 }
 .notif-bell-btn:hover{ transform:translateY(-1px); }
 .notif-bell-btn:active{ transform:scale(.94); }
+
+/* ──────────────────────────────────────────────
+   26) ألوان الأكسنت المستخدمة في إصلاحات الوضع الفاتح
+   كانت hex مكتوبة جوه css/theme-light-fix.css — بقت توكنات هنا
+   بنفس القيم بالحرف، عشان ما يفضلش لون خارج البوابة.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-hex-22d3ee:#22d3ee;
+  --bt-hex-3b82f6:#3b82f6;
+  --bt-hex-8b5cf6:#8b5cf6;
+  --bt-hex-a78bfa:#a78bfa;
+  --bt-hex-fca5a5:#fca5a5;
+}
