@@ -65,3 +65,32 @@ test('فيه زرار إغلاق X في كورنر الكارت', () => {
   assert.match(js, /aria-label="إغلاق"/);
   assert.match(css, /\.sshelp-x\s*\{/);
 });
+
+function jpegSize(buf) {
+  let i = 2;
+  while (i < buf.length) {
+    if (buf[i] !== 0xFF) { i++; continue; }
+    const m = buf[i + 1];
+    if (m >= 0xC0 && m <= 0xC3) return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+    if (m === 0xD8 || m === 0xD9 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
+test('مقاسات الصور المكتوبة في الكود مطابقة للملفات، وكل صورة تتحمّل مع فتح الكارت', () => {
+  assert.doesNotMatch(js, /loading="lazy"/);
+  for (const n of [1, 2, 3]) {
+    const size = jpegSize(fs.readFileSync(path.join(root, `signup-help/img/step-${n}.jpg`)));
+    assert.ok(size, `مقاس صورة الخطوة ${n} اتقرأ`);
+    const m = js.match(new RegExp(`img/step-${n}\\.jpg', w: (\\d+), h: (\\d+)`));
+    assert.ok(m, `الخطوة ${n} ليها مقاس في الكود`);
+    assert.equal(Number(m[1]), size.w, `عرض صورة الخطوة ${n}`);
+    assert.equal(Number(m[2]), size.h, `ارتفاع صورة الخطوة ${n}`);
+  }
+});
+
+test('الصور التلاتة بتتسع في الكارت من غير سكرول (ارتفاع محدود)', () => {
+  assert.match(css, /\.sshelp-img\s*\{[^}]*height: 108px/);
+  assert.match(css, /\.sshelp-img\s*\{[^}]*object-fit: contain/);
+});

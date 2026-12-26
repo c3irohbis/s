@@ -33,17 +33,17 @@
   var STEPS = [
     {
       text: 'اضغط على أيقونة القائمة (الثلاث شرطات) فوق في جيميل.',
-      img: 'img/step-1.jpg', w: 294, h: 200,
+      img: 'img/step-1.jpg', w: 394, h: 118,
       alt: 'أيقونة القائمة (الثلاث شرطات) فوق في جيميل'
     },
     {
       text: 'اختار «الرسائل غير المرغوب فيها» من القائمة.',
-      img: 'img/step-2.jpg', w: 303, h: 240,
+      img: 'img/step-2.jpg', w: 423, h: 140,
       alt: 'اختيار «الرسائل غير المرغوب فيها» من قائمة جيميل'
     },
     {
       text: 'افتح الرسالة واضغط زر «إكمال إنشاء الحساب».',
-      img: 'img/step-3.jpg', w: 348, h: 150,
+      img: 'img/step-3.jpg', w: 423, h: 143,
       alt: 'زر «إكمال إنشاء الحساب» جوه رسالة التأكيد'
     }
   ];
@@ -74,7 +74,7 @@
         '<div class="sshelp-body">' +
           '<p class="sshelp-txt">' + s.text + '</p>' +
           '<img class="sshelp-img" src="' + asset(s.img) + '" width="' + s.w + '" height="' + s.h +
-            '" alt="' + s.alt + '" loading="lazy" decoding="async">' +
+            '" alt="' + s.alt + '" decoding="async">' +
         '</div>' +
       '</li>';
     }).join('');
@@ -89,7 +89,6 @@
         '<h2 class="sshelp-title" id="sshelpTitle">مش لاقي رسالة التأكيد؟</h2>' +
         '<p class="sshelp-sub">الرسالة ساعات بتنزل في «الرسائل غير المرغوب فيها». اتبع الخطوات دي وهتلاقيها.</p>' +
         '<ol class="sshelp-steps">' + steps + '</ol>' +
-        '<p class="sshelp-note">بعد ما تلاقيها، اضغط الرابط وارجع هنا وهندخلك الموقع تلقائيًا.</p>' +
         '<button type="button" class="sshelp-close" data-sshelp-close>تمام، هدور عليها</button>' +
       '</div>';
 
