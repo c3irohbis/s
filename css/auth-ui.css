@@ -760,9 +760,9 @@ html.theme-light .lp-hint::before {
 .fb .door path{fill:var(--gold);stroke:var(--gold);stroke-width:4}
 .fb--in .figure{fill:currentColor}
 html:not(.theme-light) .fb .figure{fill:var(--text)}
-.fb--in .door path{fill:currentColor;stroke:currentColor}
-.fb--in .door circle{fill:var(--gold)}
-.fb--in .doorway{opacity:.45}
+.fb--in .door path{fill:rgba(0,0,0,.10);stroke:currentColor;stroke-width:5.5}
+.fb--in .door circle{fill:currentColor}
+.fb--in .doorway{fill:rgba(0,0,0,.22);stroke:currentColor;stroke-width:10;opacity:.5}
 .fb .bang{opacity:0}
 .fb .arm1,.fb .wrist1,.fb .arm2,.fb .wrist2,.fb .leg1,.fb .calf1,.fb .leg2,.fb .calf2{transition:transform calc(var(--walking-duration) * 1ms) ease-in-out}
 .fb .arm1{transform:var(--transform-arm1);transform-origin:52% 45%}
@@ -773,13 +773,10 @@ html:not(.theme-light) .fb .figure{fill:var(--text)}
 .fb .calf1{transform:var(--transform-calf1);transform-origin:55.5% 71.5%}
 .fb .leg2{transform:var(--transform-leg2);transform-origin:43% 63%}
 .fb .calf2{transform:var(--transform-calf2);transform-origin:41.5% 73%}
-/* الشكل الصغير جوه زر الدخول (راجل بيمشي على باب) يظهر وقت اللمس أو التركيز أو الدخول بس،
-   عشان الزر في راحته يبان نصه بس وميبقاش فيه مستطيل غامق جنب الكلام */
+/* الباب الصغير جوه زر الدخول بيفضل ظاهر، بس مرسوم كإطار + ضلفة + أكرة عشان يتقري كباب
+   مش مستطيل غامق. الراجل اللي بيمشي جوه ما بيظهرش غير وقت اللمس أو التركيز أو الدخول. */
 .fb .figure { opacity: 0; transition: opacity 160ms ease, transform calc(var(--figure-duration) * 1ms) cubic-bezier(.2,.1,.8,.9) }
-.fb .doorway { opacity: 0; transition: opacity 160ms ease }
-.fb .door { opacity: 0; transition: opacity 160ms ease, transform 200ms ease }
-.fb:hover .figure, .fb:hover .door, .fb:focus-visible .figure, .fb:focus-visible .door, .fb.clicked .figure, .fb.clicked .door { opacity: 1 }
-.fb:hover .doorway, .fb:focus-visible .doorway, .fb.clicked .doorway { opacity: .45 }
+.fb:hover .figure, .fb:focus-visible .figure, .fb.clicked .figure { opacity: 1 }
 .fb.door-open .door{transform:rotateY(35deg)}
 .fb.door-slammed .door{transform:none;transition:transform 100ms ease-in 250ms}
 .fb.falling{animation:fb-shake 200ms linear}
