@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/eaaf1bdf8492c53dc6932be6247e86c544d3ceefcfbe87737ebddf8ad1dd5ac8/"/>
+<head><base href="/s/release/1af1cd24eed90af609b8aa9f12caebf92b81aaca3fb38349bc80cc1f7f414895/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=880569ce7633",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=d6c13a4f0bda",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=e41c61d8844d"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=0fee12424e80"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -51,14 +51,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
 <link href="grades/grades.css" rel="stylesheet"/>
 <link href="lost-found/css/lost-found.css?v=thread-pages-2" rel="stylesheet"/>
-
-
 <link href="css/account-archive.css" rel="stylesheet"/>
-
-
-
-
-
 <link href="css/style.css?v=3" rel="stylesheet"/>
 <link href="css/auth-ui.css" rel="stylesheet"/>
 <link href="signup-help/signup-help.css" rel="stylesheet"/>
@@ -95,6 +88,8 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <link href="css/forum-cards-colors.css" rel="stylesheet"/>
 <link href="css/theme-light-fix.css?v=3" rel="stylesheet"/>
 <link href="ai/ai-assistant.css?v=5" rel="stylesheet"/>
+<!-- بوابة الثيم: كل قيم التصميم والزجاج في ملف واحد، وبيحمّل آخر ملف -->
+<link href="theme/bliss-theme.css?v=1" rel="stylesheet"/>
 <script src="js/authority-config.js"></script>
 <script src="js/news-config.js"></script>
 <script defer="" src="js/news-client.js"></script>
@@ -125,15 +120,12 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<meta content="cab65af396add980445eedf31048b343b9c28082797f30d879cde3a789aae05b" name="bis-release"/></head>
+<meta content="cab65af396add980445eedf31048b343b9c28082797f30d879cde3a789aae05b" name="bis-release"/><meta content="cc429c57fae9e274e18273701925e5f9714fc39c39cfbf628e160730aababa8b" name="bis-release"/><meta content="ff70f169c0296110228e8dd4177d06b0d8c9316bf8a704161b9f2c00f3bd5a6a" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
-
-
 <script src="js/mascot.js"></script>
 <script src="js/mascot-assets-registration.js"></script>
-
 <!-- ══════════════════════════════════════════
      LOGIN PAGE — واجهة الدخول وإنشاء الحساب (الجديدة)
      المنطق: js/auth-ui.js | الأنماط: css/auth-ui.css | الربط مع Firebase: js/auth-bridge.js
@@ -641,7 +633,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 </div>
 </div>
 </div>
-
 <!-- BOTTOM NAV — شريط واحد للرئيسية والدردشات (بيتحكم فيه showPage: يظهر في page-home و page-dms بس) -->
 <div class="bottom-nav" id="mainBottomNav" style="display:none;">
 <div class="nav-item active" data-nav="tab-home"><i class="fa-solid fa-house" style="color:#3b82f6"></i><span>الرئيسية</span></div>
@@ -2426,16 +2417,9 @@ function ownerToggleSection(headerEl) {
 <div aria-label="راحت فين؟" id="lost-found-app-root" role="dialog"></div>
 <script defer="" src="lost-found/js/lost-found.js?v=feed-pages-3"></script>
 <div aria-label="الخدمة العسكرية" id="military-app-root" role="dialog"></div>
-
 <div aria-label="تعليمات" id="instructions-app-root" role="dialog"></div>
-
 <script defer="" src="js/account-archive.js"></script>
-
-
-
 <script defer="" src="js/study-schedule-reminder.js?v=shared-2"></script>
-
-
 <!-- ══════════════════════════════════════════
      MAINTENANCE MODE — Overlay
 ══════════════════════════════════════════ -->
@@ -2464,5 +2448,5 @@ function ownerToggleSection(headerEl) {
 <script src="js/why-here-forum.js"></script>
 <script src="js/forum-badges.js?v=count-order-6" type="module"></script>
 <script defer="" src="signup-help/signup-help.js"></script>
-<script defer="" src="/s/lazy-sections.js?v=985fcc885cfe"></script></body>
+<script defer="" src="/s/lazy-sections.js?v=985fcc885cfe"></script><script defer="" src="/s/lazy-sections.js?v=985fcc885cfe"></script><script defer="" src="/s/lazy-sections.js?v=985fcc885cfe"></script></body>
 </html>

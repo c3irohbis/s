@@ -1,0 +1,182 @@
+/* ══════════════════════════════════════════════════════════════════
+   theme/bliss-theme.css — بوابة الثيم (Bliss Theme Gateway)
+   ──────────────────────────────────────────────────────────────────
+   ملف واحد مسؤول عن تصميم الموقع كله: الألوان، الشفافية، الضبابية
+   (glassmorphism)، الزوايا، الظلال، الخط، والخلفيات.
+   أي جزء في الموقع بياخد قيمه من هنا. مفيش قيمة تصميم تتكتب برّه الملف ده،
+   وأي قيمة قديمة موجودة في ملف تاني بتتنقل هنا بدل ما تفضل مكانها.
+
+   بيحمّل آخر ملف ستايل في index.html، فقواعده بتغلب كل اللي قبله.
+
+   المرحلة 1 (الملف ده): كل المتغيرات + الشريط العلوي + الشريط السفلي
+                        + كرتي الرئيسية + خلفية الصفحة.
+   المرحلة 2: الدردشات، المكالمات، الحالات، الأعضاء.
+   المرحلة 3: البروفايل (الكارت العلوي والسفلي والعدادات)، لوحة الأونر،
+              لوحة الأدمن، كروت المنتدى ونوافذها، خلفية الإعدادات وما بداخلها.
+
+   الوضع الغامق هو الافتراضي في :root، والفاتح بيتغيّر تحت html.theme-light.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────
+   1) القيم — الوضع الغامق
+   ────────────────────────────────────────────── */
+:root{
+  /* الهوية */
+  --bt-gold:#c9a96e;
+  --bt-gold-l:#dfc090;
+  --bt-gold-soft:rgba(201,169,110,.16);
+  --bt-danger:#ef4444;
+  --bt-success:#22c55e;
+  --bt-warn:#f59e0b;
+
+  /* الخط */
+  --bt-font:'Cairo', system-ui, sans-serif;
+  --bt-fs-title:15px;
+  --bt-fs-sub:13px;
+  --bt-fs-bar:14px;
+  --bt-fs-bar-sub:11px;
+
+  /* الزوايا */
+  --bt-r-card:20px;
+  --bt-r-pill:999px;
+  --bt-r-chip:14px;
+  --bt-r-icon:12px;
+
+  /* الزجاج (glassmorphism) */
+  --bt-blur:30px;
+  --bt-blur-soft:24px;
+  --bt-sat:200%;
+  --bt-glass-bar:rgba(255,255,255,.07);
+  --bt-glass-card:rgba(28,28,30,.82);
+  --bt-border-bar:rgba(255,255,255,.12);
+  --bt-border-card:rgba(255,255,255,.10);
+  --bt-border-card-hover:rgba(201,169,110,.45);
+  --bt-shadow-bar:0 8px 32px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.10);
+  --bt-shadow-card:0 10px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
+
+  /* النص */
+  --bt-text:var(--text);
+  --bt-muted:var(--muted);
+
+  /* خلفية الصفحة */
+  --bt-page-photo:url("../images/backgrounds/bg-dark.webp");
+  --bt-page-scrim:rgba(10,10,12,.60);
+  --bt-topfade:rgba(10,10,12,.92);
+  --bt-topfade-h:170px;
+}
+
+/* ──────────────────────────────────────────────
+   2) القيم — الوضع الفاتح
+   ────────────────────────────────────────────── */
+html.theme-light{
+  --bt-glass-bar:rgba(255,250,240,.86);
+  --bt-glass-card:rgba(255,250,240,.80);
+  --bt-border-bar:rgba(0,0,0,.08);
+  --bt-border-card:rgba(0,0,0,.08);
+  --bt-border-card-hover:rgba(201,169,110,.55);
+  --bt-shadow-bar:0 8px 32px rgba(60,45,10,.10), inset 0 1px 0 rgba(255,255,255,.65);
+  --bt-shadow-card:0 10px 30px rgba(60,45,10,.12), inset 0 1px 0 rgba(255,255,255,.55);
+  --bt-page-photo:url("../images/backgrounds/bg-light.webp");
+  --bt-page-scrim:rgba(245,236,212,.55);
+  --bt-topfade:rgba(245,236,212,0);
+  --bt-topfade-h:170px;
+}
+
+/* ──────────────────────────────────────────────
+   3) خلفية الصفحة
+   طبقة تعتيم علوي ناعمة في الغامق بتقفل الشرايط اللي كانت بتبان
+   في الفراغات الضيقة بين الهيدر والكروت (الشرائح الرأسية للصورة).
+   في الفاتح الطبقة دي شفافة تمامًا فالشكل ما بيتغيّرش.
+   ────────────────────────────────────────────── */
+body{
+  font-family:var(--bt-font) !important;
+  background-image:
+    linear-gradient(to bottom, var(--bt-topfade) 0, transparent var(--bt-topfade-h)),
+    linear-gradient(var(--bt-page-scrim), var(--bt-page-scrim)),
+    var(--bt-page-photo) !important;
+  background-size:100% var(--bt-topfade-h), cover, cover !important;
+  background-position:center top, center center, center center !important;
+  background-repeat:no-repeat !important;
+  background-attachment:scroll, fixed, fixed !important;
+}
+
+/* ──────────────────────────────────────────────
+   4) الشريط العلوي
+   ────────────────────────────────────────────── */
+.topbar{
+  background:var(--bt-glass-bar) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  border-bottom:1px solid var(--bt-border-bar) !important;
+  box-shadow:var(--bt-shadow-bar) !important;
+  transition:background .3s ease, box-shadow .3s ease, border-color .3s ease !important;
+}
+.topbar-name{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-bar) !important;
+  color:var(--bt-text) !important;
+}
+.topbar-hello{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-bar-sub) !important;
+  color:var(--bt-muted) !important;
+}
+
+/* ──────────────────────────────────────────────
+   5) الشريط السفلي
+   ────────────────────────────────────────────── */
+.bottom-nav{
+  background:var(--bt-glass-bar) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  border:1px solid var(--bt-border-bar) !important;
+  border-radius:var(--bt-r-pill) !important;
+  box-shadow:var(--bt-shadow-bar) !important;
+  transition:background .3s ease, box-shadow .3s ease, border-color .3s ease !important;
+}
+.nav-item{
+  color:var(--bt-muted) !important;
+  font-family:var(--bt-font) !important;
+  transition:background .2s ease, color .2s ease !important;
+}
+.nav-item.active{
+  color:var(--bt-gold) !important;
+  background:var(--bt-gold-soft) !important;
+}
+
+/* ──────────────────────────────────────────────
+   6) كرتي الرئيسية
+   ────────────────────────────────────────────── */
+.card{
+  background:var(--bt-glass-card) !important;
+  border:1.5px solid var(--bt-border-card) !important;
+  border-radius:var(--bt-r-card) !important;
+  box-shadow:var(--bt-shadow-card) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
+}
+.card:hover{
+  border-color:var(--bt-border-card-hover) !important;
+}
+.card-icon{
+  color:var(--bt-gold) !important;
+}
+.card-title{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-title) !important;
+  color:var(--bt-text) !important;
+}
+.card-sub{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-sub) !important;
+  color:var(--bt-muted) !important;
+}
+
+/* ──────────────────────────────────────────────
+   7) احتياطي: أجهزة من غير backdrop-filter
+   ────────────────────────────────────────────── */
+@supports not (backdrop-filter: blur(1px)){
+  .topbar, .bottom-nav{ background:var(--bt-glass-bar) !important; }
+  .card{ background:var(--bt-glass-card) !important; }
+}
