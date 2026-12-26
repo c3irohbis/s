@@ -1,0 +1,143 @@
+/* ══════════════════════════════════════════
+   مساعدة «لم يصلني رابط التحقق»
+   ملف مستقل: مظهر زر المساعدة + كارت الخطوات.
+   يستخدم متغيّرات الموقع فقط (--t-*, --glass-a, --gold) وبنفس زجاج
+   ورقة «مستنداتي»، فبيطلع شكله طبيعي في الوضعين الغامق والفاتح.
+══════════════════════════════════════════ */
+
+/* ── السطر اللي تحت الرسالة الخضرا ── */
+.sshelp-trigger {
+  display: block; width: 100%; margin: 10px 0 2px; padding: 6px 4px;
+  background: none; border: 0; cursor: pointer;
+  font-family: inherit; font-size: 12.5px; font-weight: 800; line-height: 1.5;
+  color: var(--gold, #c9a96e); text-align: center;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+.sshelp-trigger[hidden] { display: none !important; }
+.sshelp-trigger:hover { color: var(--text, #e8edf5); }
+.sshelp-trigger:focus-visible { outline: 2px solid var(--gold, #c9a96e); outline-offset: 2px; border-radius: 8px; }
+.sshelp-trigger .sshelp-warn { font-size: 12px; text-decoration: none; display: inline-block; margin-inline-start: 4px; }
+
+/* ── الورقة ── */
+.sshelp {
+  position: fixed; inset: 0; z-index: 2147483100;
+  display: flex; align-items: flex-end; justify-content: center;
+  font-family: inherit; direction: rtl;
+}
+.sshelp[hidden] { display: none !important; }
+
+.sshelp-bd {
+  position: absolute; inset: 0;
+  background: rgba(0, 0, 0, .55);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  opacity: 0; transition: opacity .24s ease;
+}
+.sshelp.open .sshelp-bd { opacity: 1; }
+
+.sshelp-panel {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 480px; max-height: 90dvh;
+  display: flex; flex-direction: column;
+  padding: 6px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: rgba(var(--t-bg-rgb, 20,20,22), var(--glass-a, .72));
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1.5px solid var(--t-border, #242426); border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -14px 44px rgba(0, 0, 0, .42);
+  color: var(--text, #e8edf5);
+  transform: translateY(102%);
+  transition: transform .28s cubic-bezier(.2, .8, .2, 1);
+  will-change: transform;
+}
+.sshelp.open .sshelp-panel { transform: none; }
+.sshelp-panel:focus { outline: none; }
+
+.sshelp-grip {
+  width: 38px; height: 4px; border-radius: 4px; flex: none;
+  margin: 4px auto 12px;
+  background: rgba(var(--t-border-rgb, 58,58,60), 1);
+  background: var(--t-hover-border, #2c2c2e);
+}
+
+.sshelp-title {
+  margin: 0 0 6px; font-size: 16.5px; font-weight: 900; text-align: center;
+  color: var(--gold, #c9a96e);
+}
+.sshelp-sub {
+  margin: 0 0 14px; font-size: 12.5px; line-height: 1.7; font-weight: 600;
+  text-align: center; color: var(--muted, #5a7499);
+}
+
+.sshelp-steps {
+  list-style: none; margin: 0; padding: 0 2px 0 0;
+  display: flex; flex-direction: column; gap: 16px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+.sshelp-steps::-webkit-scrollbar { width: 3px; }
+.sshelp-steps::-webkit-scrollbar-thumb { background: var(--t-border, #242426); border-radius: 3px; }
+
+.sshelp-step { display: flex; gap: 10px; align-items: flex-start; }
+
+.sshelp-n {
+  flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 999px;
+  display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 900; line-height: 1;
+  color: var(--gold, #c9a96e);
+  background: rgba(201, 169, 110, .14);
+  border: 1px solid rgba(201, 169, 110, .42);
+}
+
+.sshelp-body { min-width: 0; flex: 1; }
+.sshelp-txt {
+  margin: 0 0 9px; font-size: 13px; line-height: 1.75; font-weight: 700;
+  color: var(--text, #e8edf5);
+}
+.sshelp-img {
+  display: block; width: 100%; height: auto;
+  border-radius: 14px; border: 1px solid var(--t-border, #242426);
+  background: #000; box-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+}
+
+.sshelp-note {
+  margin: 14px 2px 0; font-size: 11.5px; line-height: 1.7; font-weight: 600;
+  color: var(--muted, #5a7499); text-align: center;
+}
+
+.sshelp-close {
+  margin-top: 14px; padding: 12px 16px; flex: none;
+  border-radius: 14px; border: 1px solid rgba(201, 169, 110, .45);
+  background: rgba(201, 169, 110, .14); color: var(--gold, #c9a96e);
+  font-family: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer;
+  transition: background .18s, border-color .18s;
+}
+.sshelp-close:hover { background: rgba(201, 169, 110, .22); border-color: rgba(201, 169, 110, .7); }
+.sshelp-close:focus-visible { outline: 2px solid var(--gold, #c9a96e); outline-offset: 2px; }
+
+/* على الشاشات الكبيرة: كارت في النص بدل ورقة ملزوقة تحت */
+@media (min-width: 641px) {
+  .sshelp { align-items: center; padding: 20px; }
+  .sshelp-panel {
+    border-bottom: 1.5px solid var(--t-border, #242426);
+    border-radius: 26px; max-height: 84vh; padding-top: 14px;
+    transform: translateY(16px) scale(.97); opacity: 0;
+    transition: transform .24s ease, opacity .24s ease;
+  }
+  .sshelp.open .sshelp-panel { transform: none; opacity: 1; }
+  .sshelp-grip { display: none; }
+}
+
+/* الوضع الفاتح: نفس الزجاج بلون الورقة الفاتح، وذهب أغمق للنص */
+html.theme-light .sshelp-panel { border-color: rgba(0, 0, 0, .08); box-shadow: 0 -14px 44px rgba(0, 0, 0, .18); }
+html.theme-light .sshelp-title { color: #8a6a25; }
+html.theme-light .sshelp-n { color: #8a6a25; background: rgba(138, 106, 37, .10); border-color: rgba(138, 106, 37, .42); }
+html.theme-light .sshelp-trigger { color: #8a6a25; }
+html.theme-light .sshelp-trigger:hover { color: var(--text, #1a1405); }
+html.theme-light .sshelp-grip { background: rgba(0, 0, 0, .16); }
+html.theme-light .sshelp-img { border-color: rgba(0, 0, 0, .1); }
+html.theme-light .sshelp-close { background: rgba(168, 132, 64, .12); border-color: rgba(168, 132, 64, .45); color: #8a6a25; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sshelp-bd, .sshelp-panel { transition: none !important; }
+}
