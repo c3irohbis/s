@@ -8,22 +8,23 @@ const entry = fs.readFileSync(path.join(root, 'release', channel.generation, 'in
 const js = fs.readFileSync(path.join(root, 'signup-help/signup-help.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'signup-help/signup-help.css'), 'utf8');
 
-test('السطر يظهر مع رسالة إرسال الرابط', () => {
-  assert.equal(shouldShow({ hidden: false, ok: true,
-    text: 'أرسلنا رابط التأكيد إلى بريدك. افتحه واضغط عليه، وارجع هنا وهندخلك الموقع تلقائيًا. شوف السبام لو ماظهرش.',
-    verifyLabel: 'تم الإرسال ✓ (60)' }), true);
-  assert.equal(shouldShow({ hidden: false, ok: true,
-    text: 'تم إرسال رابط جديد. افتحه ثم ارجع هنا. شوف الوارد أو السبام.',
-    verifyLabel: 'إعادة الإرسال' }), true);
+test('السطر يظهر وقت إرسال الرابط بس (data-stage=sent)', () => {
+  assert.equal(shouldShow({ boxVisible: true, stage: 'sent' }), true);
 });
 
-test('السطر يختفي مع الخطأ، ومع «تم التحقق»، وقبل أي إرسال', () => {
-  assert.equal(shouldShow({ hidden: true, ok: true, text: 'أرسلنا رابط التأكيد إلى بريدك.' }), false);
-  assert.equal(shouldShow({ hidden: false, ok: false, text: 'تعذّر إرسال رابط التحقق، حاول مرة أخرى.' }), false);
-  assert.equal(shouldShow({ hidden: false, ok: true, text: 'تم التحقق من بريدك. اضغط إنشاء الحساب.',
-    verifyLabel: 'تم التحقق ✓' }), false);
-  assert.equal(shouldShow({ hidden: false, ok: true, text: 'هذا البريد الإلكتروني مسجّل بالفعل.' }), false);
+test('السطر يختفي قبل الإرسال، وبعد «تم التحقق»، ولو الصندوق مخفي', () => {
+  assert.equal(shouldShow({ boxVisible: true, stage: 'idle' }), false);
+  assert.equal(shouldShow({ boxVisible: true, stage: 'verified' }), false);
+  assert.equal(shouldShow({ boxVisible: true, stage: 'sending' }), false);
+  assert.equal(shouldShow({ boxVisible: true, stage: '' }), false);
+  assert.equal(shouldShow({ boxVisible: false, stage: 'sent' }), false);
   assert.equal(shouldShow(null), false);
+});
+
+test('الرسالة الخضرا القديمة اتشالت، ومكانها بقى اللينك', () => {
+  const ui = fs.readFileSync(path.join(root, 'js/auth-ui.js'), 'utf8');
+  assert.ok(!ui.includes('أرسلنا رابط التأكيد'), 'الرسالة الخضرا اتشالت من auth-ui');
+  assert.match(ui, /mb\.setAttribute\("data-stage", st\)/, 'auth-ui بيعلن مرحلة التسجيل على mailBox');
 });
 
 test('index.html بيفتح الملفين من مجلدهم، ومفيش كود جديد جوه index.html', () => {

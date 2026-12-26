@@ -719,6 +719,8 @@ function _femaleSVG(size) {
         vBtn.disabled = VF.cd > 0;
         vBtn.textContent = VF.cd > 0 ? "تم الإرسال ✓ (" + VF.cd + ")" : "إعادة الإرسال";
       } else { vBtn.textContent = "إرسال رابط التحقق"; vBtn.disabled = false; }
+      /* مرحلة التسجيل بالبريد متاحة لملف المساعدة (signup-help) من غير ما نطبع رسالة خضرا */
+      var mb = $("mailBox"); if (mb) mb.setAttribute("data-stage", st);
     }
     function vStopTimers() { clearInterval(VF.cdT); VF.cdT = null; clearInterval(VF.poll); VF.poll = null; }
     function vReset(silent) {
@@ -788,7 +790,8 @@ function _femaleSVG(size) {
         VF.busy = false;
         if (r.status === "sent") {
           VF.email = em; VF.handle = nh2; VF.state = "sent"; vRender(); if (VF.handle) vStartPoll();
-          if (VF.state === "sent") { vCooldown(); setAlert("mailAlert", "أرسلنا رابط التأكيد إلى بريدك. افتحه واضغط عليه، وارجع هنا وهندخلك الموقع تلقائيًا. شوف السبام لو ماظهرش.", "ok"); }
+          /* مفيش رسالة خضرا هنا: مكانها بقى لينك «لم يصلني رابط التحقق» (signup-help) */
+          if (VF.state === "sent") vCooldown();
           else setAlert("mailAlert", "تم التحقق من بريدك. اضغط إنشاء الحساب.", "ok");
           vRender(); return;
         }

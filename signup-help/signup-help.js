@@ -2,9 +2,10 @@
    مساعدة «لم يصلني رابط التحقق»
    ملف مستقل، مربوط من index.html بسطر واحد.
 
-   شغله: بعد ما التطبيق يقول «أرسلنا رابط التأكيد»، بيظهر تحت الرسالة
-   الخضرا سطر بشكل لينك. الضغط عليه بيفتح كارت خطوات (١، ٢، ٣) بيشرح
-   إزاي المستخدم يلاقي الرسالة في «الرسائل غير المرغوب فيها» في جيميل.
+   شغله: بعد ما يتبعت رابط التأكيد (مرحلة data-stage="sent" على #mailBox)
+   بيظهر مكان الرسالة الخضرا القديمة سطر بشكل لينك. الضغط عليه بيفتح كارت
+   خطوات (١، ٢، ٣) بيشرح إزاي المستخدم يلاقي الرسالة في «الرسائل غير
+   المرغوب فيها» في جيميل. الرسالة الخضرا اتشالت عشان توفير المساحة.
    الكارت بيتقفل بالضغط على أي مكان برّه أو بزرار الإغلاق أو Esc.
 
    صفر قراءات، صفر طلبات، ومفيش أي مكتبات.
@@ -12,13 +13,11 @@
 (function () {
   'use strict';
 
-  /* هل السطر يستحق يظهر؟ الرسالة الخضرا بس، ووقت إرسال الرابط
-     (مش وقت «تم التحقق» ولا أي رسالة خطأ). */
+  /* هل السطر يستحق يظهر؟ وقت إرسال الرابط بس (data-stage="sent" على
+     #mailBox)، مش وقت «تم التحقق» ولا قبل أي إرسال. */
   function shouldShow(st) {
-    if (!st || st.hidden) return false;
-    if (!st.ok) return false;
-    if (st.verifyLabel && /تم التحقق/.test(st.verifyLabel)) return false;
-    return /رابط/.test(st.text || '');
+    if (!st || !st.boxVisible) return false;
+    return st.stage === 'sent';
   }
 
   var api = { shouldShow: shouldShow };
@@ -133,15 +132,11 @@
 
   function sync() {
     if (!trigger) return;
-    var alert = document.getElementById('mailAlert');
     var box = document.getElementById('mailBox');
-    var verify = document.getElementById('mailVerify');
-    var show = !!alert && shouldShow({
-      hidden: alert.hidden,
-      ok: alert.classList.contains('ok'),
-      text: alert.textContent || '',
-      verifyLabel: verify ? (verify.textContent || '') : ''
-    }) && !!box && !box.hidden;
+    var show = !!box && shouldShow({
+      boxVisible: !box.hidden,
+      stage: (box.getAttribute && box.getAttribute('data-stage')) || ''
+    });
     if (show === !trigger.hidden) return;
     trigger.hidden = !show;
     if (!show) close();
@@ -159,10 +154,7 @@
     sync();
     if (typeof MutationObserver === 'function') {
       var mo = new MutationObserver(sync);
-      mo.observe(alert, { attributes: true, childList: true, characterData: true, subtree: true });
-      mo.observe(box, { attributes: true, attributeFilter: ['hidden'] });
-      var verify = document.getElementById('mailVerify');
-      if (verify) mo.observe(verify, { childList: true, characterData: true, subtree: true });
+      mo.observe(box, { attributes: true, attributeFilter: ['hidden', 'data-stage'] });
     }
   }
 
