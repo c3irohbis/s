@@ -39,9 +39,9 @@
    دائرة بلون الحالة + أيقونة SVG مضمّنة، ثابتة على كل الأجهزة
    --------------------------------------------------------------------- */
 .mascot__inner--placeholder {
-  background-color: color-mix(in srgb, var(--mascot-color, #c9a96e) 16%, transparent);
-  border: 2px solid var(--mascot-color, #c9a96e);
-  color: var(--mascot-color, #c9a96e);
+  background-color: color-mix(in srgb, var(--mascot-color, var(--bt-hex-c9a96e)) 16%, transparent);
+  border: 2px solid var(--mascot-color, var(--bt-hex-c9a96e));
+  color: var(--mascot-color, var(--bt-hex-c9a96e));
 }
 
 /* نفس القاعدة بالحرف الواحد لكل من الأيقونة المؤقتة والصورة النهائية

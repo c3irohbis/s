@@ -1,0 +1,675 @@
+/* ══════════════════════════════════════════════════════════════════
+   theme/bliss-theme.css — بوابة الثيم (Bliss Theme Gateway)
+   ──────────────────────────────────────────────────────────────────
+   ملف واحد مسؤول عن تصميم الموقع كله: الألوان، الشفافية، الضبابية
+   (glassmorphism)، الزوايا، الظلال، الخط، والخلفيات.
+   أي جزء في الموقع بياخد قيمه من هنا. مفيش قيمة تصميم تتكتب برّه الملف ده،
+   وأي قيمة قديمة موجودة في ملف تاني بتتنقل هنا بدل ما تفضل مكانها.
+
+   بيحمّل آخر ملف ستايل في index.html، فقواعده بتغلب كل اللي قبله.
+
+   المرحلة 1 (الملف ده): كل المتغيرات + الشريط العلوي + الشريط السفلي
+                        + كرتي الرئيسية + خلفية الصفحة.
+   المرحلة 2: الدردشات، المكالمات، الحالات، الأعضاء.
+   المرحلة 3: البروفايل (الكارت العلوي والسفلي والعدادات)، لوحة الأونر،
+              لوحة الأدمن، كروت المنتدى ونوافذها، خلفية الإعدادات وما بداخلها.
+
+   الوضع الغامق هو الافتراضي في :root، والفاتح بيتغيّر تحت html.theme-light.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────
+   1) القيم — الوضع الغامق
+   ────────────────────────────────────────────── */
+:root{
+  /* الهوية */
+  --bt-gold:#c9a96e;
+  --bt-gold-l:#dfc090;
+  --bt-gold-soft:rgba(201,169,110,.16);
+  --bt-danger:#ef4444;
+  --bt-success:#22c55e;
+  --bt-warn:#f59e0b;
+
+  /* الخط */
+  --bt-font:'Cairo', system-ui, sans-serif;
+  --bt-fs-title:15px;
+  --bt-fs-sub:13px;
+  --bt-fs-bar:14px;
+  --bt-fs-bar-sub:11px;
+
+  /* الزوايا */
+  --bt-r-card:20px;
+  --bt-r-pill:999px;
+  --bt-r-chip:14px;
+  --bt-r-icon:12px;
+
+  /* الزجاج (glassmorphism) */
+  --bt-blur:30px;
+  --bt-blur-soft:24px;
+  --bt-sat:200%;
+  --bt-glass-bar:rgba(255,255,255,.07);
+  --bt-glass-card:rgba(28,28,30,.82);
+  --bt-border-bar:rgba(255,255,255,.12);
+  --bt-border-card:rgba(255,255,255,.10);
+  --bt-border-card-hover:rgba(201,169,110,.45);
+  --bt-shadow-bar:0 8px 32px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.10);
+  --bt-shadow-card:0 10px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
+
+  /* النص */
+  --bt-text:var(--text);
+  --bt-muted:var(--muted);
+
+  /* خلفية الصفحة */
+  --bt-page-photo:url("../images/backgrounds/bg-dark.webp");
+  --bt-page-scrim:rgba(10,10,12,.60);
+  --bt-topfade:rgba(10,10,12,.92);
+  --bt-topfade-h:170px;
+}
+
+/* ──────────────────────────────────────────────
+   2) القيم — الوضع الفاتح
+   ────────────────────────────────────────────── */
+html.theme-light{
+  --bt-glass-bar:rgba(255,250,240,.86);
+  --bt-glass-card:rgba(255,250,240,.80);
+  --bt-border-bar:rgba(0,0,0,.08);
+  --bt-border-card:rgba(0,0,0,.08);
+  --bt-border-card-hover:rgba(201,169,110,.55);
+  --bt-shadow-bar:0 8px 32px rgba(60,45,10,.10), inset 0 1px 0 rgba(255,255,255,.65);
+  --bt-shadow-card:0 10px 30px rgba(60,45,10,.12), inset 0 1px 0 rgba(255,255,255,.55);
+  --bt-page-photo:url("../images/backgrounds/bg-light.webp");
+  --bt-page-scrim:rgba(245,236,212,.55);
+  --bt-topfade:rgba(245,236,212,0);
+  --bt-topfade-h:170px;
+}
+
+/* ──────────────────────────────────────────────
+   3) خلفية الصفحة
+   طبقة تعتيم علوي ناعمة في الغامق بتقفل الشرايط اللي كانت بتبان
+   في الفراغات الضيقة بين الهيدر والكروت (الشرائح الرأسية للصورة).
+   في الفاتح الطبقة دي شفافة تمامًا فالشكل ما بيتغيّرش.
+   ────────────────────────────────────────────── */
+body{
+  font-family:var(--bt-font) !important;
+  background-image:
+    linear-gradient(to bottom, var(--bt-topfade) 0, transparent var(--bt-topfade-h)),
+    linear-gradient(var(--bt-page-scrim), var(--bt-page-scrim)),
+    var(--bt-page-photo) !important;
+  background-size:100% var(--bt-topfade-h), cover, cover !important;
+  background-position:center top, center center, center center !important;
+  background-repeat:no-repeat !important;
+  background-attachment:scroll, fixed, fixed !important;
+}
+
+/* ──────────────────────────────────────────────
+   4) الشريط العلوي
+   ────────────────────────────────────────────── */
+.topbar{
+  background:var(--bt-glass-bar) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  border-bottom:1px solid var(--bt-border-bar) !important;
+  box-shadow:var(--bt-shadow-bar) !important;
+  transition:background .3s ease, box-shadow .3s ease, border-color .3s ease !important;
+}
+.topbar-name{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-bar) !important;
+  color:var(--bt-text) !important;
+}
+.topbar-hello{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-bar-sub) !important;
+  color:var(--bt-muted) !important;
+}
+
+/* ──────────────────────────────────────────────
+   5) الشريط السفلي
+   ────────────────────────────────────────────── */
+.bottom-nav{
+  background:var(--bt-glass-bar) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  border:1px solid var(--bt-border-bar) !important;
+  border-radius:var(--bt-r-pill) !important;
+  box-shadow:var(--bt-shadow-bar) !important;
+  transition:background .3s ease, box-shadow .3s ease, border-color .3s ease !important;
+}
+.nav-item{
+  color:var(--bt-muted) !important;
+  font-family:var(--bt-font) !important;
+  transition:background .2s ease, color .2s ease !important;
+}
+.nav-item.active{
+  color:var(--bt-gold) !important;
+  background:var(--bt-gold-soft) !important;
+}
+
+/* ──────────────────────────────────────────────
+   6) كرتي الرئيسية
+   ────────────────────────────────────────────── */
+.card{
+  background:var(--bt-glass-card) !important;
+  border:1.5px solid var(--bt-border-card) !important;
+  border-radius:var(--bt-r-card) !important;
+  box-shadow:var(--bt-shadow-card) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
+}
+.card:hover{
+  border-color:var(--bt-border-card-hover) !important;
+}
+.card-icon{
+  color:var(--bt-gold) !important;
+}
+.card-title{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-title) !important;
+  color:var(--bt-text) !important;
+}
+.card-sub{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-sub) !important;
+  color:var(--bt-muted) !important;
+}
+
+/* ──────────────────────────────────────────────
+   7) احتياطي: أجهزة من غير backdrop-filter
+   ────────────────────────────────────────────── */
+@supports not (backdrop-filter: blur(1px)){
+  .topbar, .bottom-nav{ background:var(--bt-glass-bar) !important; }
+  .card{ background:var(--bt-glass-card) !important; }
+}
+
+/* ──────────────────────────────────────────────
+   8) المرحلة 2: الدردشات، المكالمات، الحالات، الأعضاء
+   كل قيمة تصميم كانت مكتوبة جوه ملفات الأربع أجزاء اتنقلت هنا بنفس قيمتها،
+   والملفات نفسها بقت من غير أي لون أو خط أو ضبابية مكتوبة جواها.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-b10:10px;
+  --bt-b12:12px;
+  --bt-b14:14px;
+  --bt-b16:16px;
+  --bt-b6:6px;
+  --bt-b8:8px;
+  --bt-bg-solid-40:rgba(20,20,22,0.04);
+  --bt-black:#000;
+  --bt-blue:#3b82f6;
+  --bt-blue-2:#4a90e2;
+  --bt-blush:#caa79a;
+  --bt-blush-deep:#a9756a;
+  --bt-bronze-120:rgba(176,138,62,.12);
+  --bt-bronze-40:rgba(176,138,62,.04);
+  --bt-card-solid-180:rgba(28,28,30,0.18);
+  --bt-danger-100:rgba(239,68,68,.1);
+  --bt-danger-140:rgba(239,68,68,.14);
+  --bt-danger-200:rgba(239,68,68,.2);
+  --bt-danger-220:rgba(239,68,68,.22);
+  --bt-danger-350:rgba(239,68,68,.35);
+  --bt-danger-650:rgba(239,68,68,.65);
+  --bt-danger-deep-100:rgba(180,20,20,.1);
+  --bt-danger-deep-250:rgba(180,20,20,.25);
+  --bt-danger-soft:#fca5a5;
+  --bt-font:'Cairo', system-ui, sans-serif;
+  --bt-gold-100:rgba(201,169,110,.1);
+  --bt-gold-120:rgba(201,169,110,.12);
+  --bt-gold-130:rgba(201,169,110,.13);
+  --bt-gold-150:rgba(201,169,110,.15);
+  --bt-gold-160:rgba(201,169,110,.16);
+  --bt-gold-180:rgba(201,169,110,.18);
+  --bt-gold-2-140:rgba(224,178,60,.14);
+  --bt-gold-2-180:rgba(224,178,60,.18);
+  --bt-gold-2-300:rgba(224,178,60,.3);
+  --bt-gold-2-700:rgba(224,178,60,.7);
+  --bt-gold-2-80:rgba(224,178,60,0.08);
+  --bt-gold-200:rgba(201,169,110,.2);
+  --bt-gold-220:rgba(201,169,110,.22);
+  --bt-gold-30:rgba(201,169,110,.03);
+  --bt-gold-300:rgba(201,169,110,.3);
+  --bt-gold-350:rgba(201,169,110,.35);
+  --bt-gold-40:rgba(201,169,110,.04);
+  --bt-gold-400:rgba(201,169,110,.4);
+  --bt-gold-450:rgba(201,169,110,.45);
+  --bt-gold-50:rgba(201,169,110,.05);
+  --bt-gold-500:rgba(201,169,110,.5);
+  --bt-gold-550:rgba(201,169,110,.55);
+  --bt-gold-700:rgba(201,169,110,.7);
+  --bt-gold-80:rgba(201,169,110,.08);
+  --bt-gold-800:rgba(201,169,110,.8);
+  --bt-graphite:#1a1a1a;
+  --bt-graphite-deep:#0d1117;
+  --bt-grey:#5a5a5e;
+  --bt-indigo:#818cf8;
+  --bt-indigo-2:#6577f6;
+  --bt-ink-deep:#060d1a;
+  --bt-k-100:rgba(0,0,0,.1);
+  --bt-k-120:rgba(0,0,0,.12);
+  --bt-k-220:rgba(0,0,0,0.22);
+  --bt-k-250:rgba(0,0,0,.25);
+  --bt-k-280:rgba(0,0,0,.28);
+  --bt-k-30:rgba(0,0,0,.03);
+  --bt-k-300:rgba(0,0,0,.3);
+  --bt-k-350:rgba(0,0,0,.35);
+  --bt-k-40:rgba(0,0,0,.04);
+  --bt-k-400:rgba(0,0,0,.4);
+  --bt-k-450:rgba(0,0,0,.45);
+  --bt-k-50:rgba(0,0,0,.05);
+  --bt-k-500:rgba(0,0,0,.5);
+  --bt-k-60:rgba(0,0,0,.06);
+  --bt-k-650:rgba(0,0,0,.65);
+  --bt-k-80:rgba(0,0,0,.08);
+  --bt-navy-600:rgba(13,31,60,.6);
+  --bt-navy-650:rgba(13,31,60,.65);
+  --bt-navy-850:rgba(13,31,60,.85);
+  --bt-navy-deep:#0d1f3c;
+  --bt-online:#3ecf6e;
+  --bt-red:#ff5a5f;
+  --bt-sky:#29b6f6;
+  --bt-sky-soft:#9fc3f0;
+  --bt-steel-2-600:rgba(120,155,200,.6);
+  --bt-steel-3-720:rgba(160,195,235,.72);
+  --bt-steel-780:rgba(130,165,205,.78);
+  --bt-violet:#8b5cf6;
+  --bt-violet-a-350:rgba(167,139,250,0.35);
+  --bt-violet-l:#a78bfa;
+  --bt-w-100:rgba(255,255,255,0.1);
+  --bt-w-110:rgba(255,255,255,.11);
+  --bt-w-120:rgba(255,255,255,0.12);
+  --bt-w-140:rgba(255,255,255,0.14);
+  --bt-w-150:rgba(255,255,255,.15);
+  --bt-w-160:rgba(255,255,255,0.16);
+  --bt-w-200:rgba(255,255,255,.2);
+  --bt-w-240:rgba(255,255,255,0.24);
+  --bt-w-35:rgba(255,255,255,0.035);
+  --bt-w-40:rgba(255,255,255,.04);
+  --bt-w-45:rgba(255,255,255,.045);
+  --bt-w-450:rgba(255,255,255,0.45);
+  --bt-w-50:rgba(255,255,255,.05);
+  --bt-w-500:rgba(255,255,255,.5);
+  --bt-w-60:rgba(255,255,255,0.06);
+  --bt-w-600:rgba(255,255,255,.6);
+  --bt-w-650:rgba(255,255,255,0.65);
+  --bt-w-70:rgba(255,255,255,.07);
+  --bt-w-700:rgba(255,255,255,0.7);
+  --bt-w-750:rgba(255,255,255,0.75);
+  --bt-w-80:rgba(255,255,255,0.08);
+  --bt-w-800:rgba(255,255,255,.8);
+  --bt-w-850:rgba(255,255,255,0.85);
+  --bt-w-900:rgba(255,255,255,0.9);
+  --bt-white:#fff;
+}
+
+/* ──────────────────────────────────────────────
+   9) المرحلة 2 — تكملة: أوفررايد الوضع الفاتح للدردشات
+   القواعد دي كانت في css/theme-light-fix.css واتنقلت هنا بقيمها.
+   ────────────────────────────────────────────── */
+html.theme-light .chat-back-btn{color:var(--text)}
+html.theme-light #page-ai-chat .bubble.me{color:var(--text)}
+html.theme-light .chat-bg-tab.active{color:var(--text)}
+html.theme-light .chat-bg-remove-btn{color:var(--text)}
+html.theme-light .act-btn.chatban{color:var(--text)}
+html.theme-light .act-btn.chatunban{color:var(--text)}
+html.theme-light .chatban-locked-note{color:var(--text)}
+html.theme-light .bubble.me .fwd-label{color:var(--text)}
+html.theme-light .dm-preview.has-draft::before{color:var(--text)}
+html.theme-light .dm-item.active .dm-name{color:var(--text)}
+html.theme-light .dm-item.active .dm-time{color:var(--text)}
+html.theme-light .chat-banned-bar{color:var(--text)}
+html.theme-light .bubble.system-msg{color:var(--text)}
+html.theme-light .bubble-time-in.on-image .bubble-status,
+html.theme-light .bubble-time-in.on-image .bubble-status.seen{color:var(--text)}
+html.theme-light .dms-conv-avatar-public,
+html.theme-light .dms-conv-avatar-letter,
+html.theme-light .ai-avatar{color:var(--text)}
+html.theme-light .newchat-shell .call-circle{color:var(--text)}
+html.theme-light .newchat-shell .bubble-meta{color:var(--muted)}
+html.theme-light .dms-ex-badge.dms-ex-fav{color:var(--text)}
+html.theme-light .dmex-pill i{color:var(--text)}
+html.theme-light .dmex-pill.active{color:var(--text)}
+html.theme-light .dmex-pill.active i{color:var(--text)}
+html.theme-light .dmex-unmute{color:var(--text)}
+html.theme-light .dm-extras-unread-divider{color:var(--text)}
+html.theme-light .dm-name{color:var(--text)}
+html.theme-light .bubble.other .bubble-text{color:var(--text)}
+html.theme-light .dms-conv-last{color:var(--muted)}
+html.theme-light .dms-conv-time{color:var(--muted)}
+html.theme-light .dms-tab{color:var(--muted)}
+html.theme-light .dms-tab.active{color:var(--text)}
+
+/* توكنز إضافية ظهرت في أسطر الدردشات جوه css/style.css */
+:root{
+  --bt-hex-5eead4:#5eead4;
+  --bt-hex-fcd34d:#fcd34d;
+  --bt-x-20-184-166-150:rgba(20,184,166,.15);
+  --bt-x-20-184-166-300:rgba(20,184,166,.3);
+  --bt-x-245-158-11-150:rgba(245,158,11,.15);
+  --bt-x-245-158-11-300:rgba(245,158,11,.3);
+  --bt-x-6-13-26-450:rgba(6,13,26,.45);
+  --bt-x-62-207-110-700:rgba(62,207,110,0.7);
+}
+
+/* ──────────────────────────────────────────────
+   10) المرحلة 3 — قيم البروفايل واللوحات وكروت المنتدى والإعدادات
+   اتنقلت من ملفات المناطق دي بنفس قيمها بالحرف.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-danger-120:rgba(239,68,68,.12);
+  --bt-danger-60:rgba(239,68,68,.06);
+  --bt-gold-60:rgba(201,169,110,.06);
+  --bt-gold-70:rgba(201,169,110,.07);
+  --bt-hex-00f:#00f;
+  --bt-hex-0891b2:#0891b2;
+  --bt-hex-0c1528:#0c1528;
+  --bt-hex-0f0:#0f0;
+  --bt-hex-0ff:#0ff;
+  --bt-hex-1b1440:#1b1440;
+  --bt-hex-1f7fe0:#1f7fe0;
+  --bt-hex-1fa85b:#1fa85b;
+  --bt-hex-22c55e:#22c55e;
+  --bt-hex-2a2560:#2a2560;
+  --bt-hex-2e1065:#2e1065;
+  --bt-hex-4338ca:#4338ca;
+  --bt-hex-5aa9ff:#5aa9ff;
+  --bt-hex-5ec8ff:#5ec8ff;
+  --bt-hex-64748b:#64748b;
+  --bt-hex-65a30d:#65a30d;
+  --bt-hex-67e8f9:#67e8f9;
+  --bt-hex-6ee89a:#6ee89a;
+  --bt-hex-7c3aed:#7c3aed;
+  --bt-hex-7ec8f2:#7ec8f2;
+  --bt-hex-8a4fe0:#8a4fe0;
+  --bt-hex-a21caf:#a21caf;
+  --bt-hex-a5b4fc:#a5b4fc;
+  --bt-hex-bef264:#bef264;
+  --bt-hex-bfe3fb:#bfe3fb;
+  --bt-hex-c084fc:#c084fc;
+  --bt-hex-c298ff:#c298ff;
+  --bt-hex-c9a6ff:#c9a6ff;
+  --bt-hex-c9a96e:#c9a96e;
+  --bt-hex-d8d8e0:#d8d8e0;
+  --bt-hex-d8e4f2:#d8e4f2;
+  --bt-hex-db2777:#db2777;
+  --bt-hex-dfc090:#dfc090;
+  --bt-hex-e0293f:#e0293f;
+  --bt-hex-e2e8f0:#e2e8f0;
+  --bt-hex-e4572e:#e4572e;
+  --bt-hex-e8edf5:#e8edf5;
+  --bt-hex-ef4444:#ef4444;
+  --bt-hex-f00:#f00;
+  --bt-hex-f0abfc:#f0abfc;
+  --bt-hex-f0b90b:#f0b90b;
+  --bt-hex-f0f:#f0f;
+  --bt-hex-f5811f:#f5811f;
+  --bt-hex-f9a8d4:#f9a8d4;
+  --bt-hex-fefefe:#fefefe;
+  --bt-hex-ff0:#ff0;
+  --bt-hex-ff7b7b:#ff7b7b;
+  --bt-hex-ff9b85:#ff9b85;
+  --bt-hex-ffb454:#ffb454;
+  --bt-hex-ffd75e:#ffd75e;
+  --bt-hex-ffe173:#ffe173;
+  --bt-hex-fff6d8:#fff6d8;
+  --bt-k-140:rgba(0,0,0,.14);
+  --bt-w-0:rgba(255,255,255,0);
+  --bt-w-180:rgba(255,255,255,.18);
+  --bt-w-220:rgba(255,255,255,.22);
+  --bt-w-250:rgba(255,255,255,.25);
+  --bt-w-30:rgba(255,255,255,.03);
+  --bt-w-350:rgba(255,255,255,.35);
+  --bt-w-550:rgba(255,255,255,0.55);
+  --bt-w-90:rgba(255,255,255,.09);
+  --bt-x-101-163-13-160:rgba(101,163,13,.16);
+  --bt-x-124-58-237-160:rgba(124,58,237,.16);
+  --bt-x-124-58-237-180:rgba(124,58,237,.18);
+  --bt-x-124-58-237-350:rgba(124,58,237,.35);
+  --bt-x-138-79-224-160:rgba(138,79,224,.16);
+  --bt-x-140-175-215-800:rgba(140,175,215,.80);
+  --bt-x-148-163-184-160:rgba(148,163,184,.16);
+  --bt-x-150-150-165-350:rgba(150,150,165,.35);
+  --bt-x-168-85-247-120:rgba(168,85,247,.12);
+  --bt-x-168-85-247-200:rgba(168,85,247,.20);
+  --bt-x-168-85-247-350:rgba(168,85,247,.35);
+  --bt-x-168-85-247-60:rgba(168,85,247,.06);
+  --bt-x-192-38-211-160:rgba(192,38,211,.16);
+  --bt-x-20-184-166-120:rgba(20,184,166,.12);
+  --bt-x-20-184-166-200:rgba(20,184,166,.20);
+  --bt-x-20-184-166-350:rgba(20,184,166,.35);
+  --bt-x-20-184-166-60:rgba(20,184,166,.06);
+  --bt-x-219-39-119-160:rgba(219,39,119,.16);
+  --bt-x-224-41-63-160:rgba(224,41,63,.16);
+  --bt-x-228-87-46-160:rgba(228,87,46,.16);
+  --bt-x-232-237-245-550:rgba(232,237,245,.55);
+  --bt-x-240-185-11-160:rgba(240,185,11,.16);
+  --bt-x-245-129-31-160:rgba(245,129,31,.16);
+  --bt-x-249-115-22-100:rgba(249,115,22,.10);
+  --bt-x-249-115-22-120:rgba(249,115,22,.12);
+  --bt-x-249-115-22-140:rgba(249,115,22,.14);
+  --bt-x-249-115-22-150:rgba(249,115,22,.15);
+  --bt-x-249-115-22-180:rgba(249,115,22,.18);
+  --bt-x-249-115-22-200:rgba(249,115,22,.20);
+  --bt-x-249-115-22-220:rgba(249,115,22,.22);
+  --bt-x-249-115-22-250:rgba(249,115,22,.25);
+  --bt-x-249-115-22-280:rgba(249,115,22,.28);
+  --bt-x-249-115-22-300:rgba(249,115,22,.3);
+  --bt-x-249-115-22-350:rgba(249,115,22,.35);
+  --bt-x-249-115-22-400:rgba(249,115,22,.4);
+  --bt-x-249-115-22-500:rgba(249,115,22,.5);
+  --bt-x-249-115-22-550:rgba(249,115,22,.55);
+  --bt-x-249-115-22-60:rgba(249,115,22,.06);
+  --bt-x-249-115-22-80:rgba(249,115,22,.08);
+  --bt-x-255-200-90-400:rgba(255,200,90,.4);
+  --bt-x-255-215-94-750:rgba(255,215,94,.75);
+  --bt-x-31-127-224-160:rgba(31,127,224,.16);
+  --bt-x-31-168-91-160:rgba(31,168,91,.16);
+  --bt-x-59-130-246-100:rgba(59,130,246,.1);
+  --bt-x-59-130-246-120:rgba(59,130,246,.12);
+  --bt-x-59-130-246-160:rgba(59,130,246,.16);
+  --bt-x-59-130-246-200:rgba(59,130,246,.20);
+  --bt-x-59-130-246-250:rgba(59,130,246,.25);
+  --bt-x-59-130-246-350:rgba(59,130,246,.35);
+  --bt-x-59-130-246-60:rgba(59,130,246,.06);
+  --bt-x-79-70-229-160:rgba(79,70,229,.16);
+  --bt-x-8-145-178-160:rgba(8,145,178,.16);
+  --bt-x-8-145-178-350:rgba(8,145,178,.35);
+  --bt-x-90-169-255-160:rgba(90,169,255,0.16);
+  --bt-x-96-165-250-150:rgba(96,165,250,.15);
+  --bt-x-96-165-250-350:rgba(96,165,250,.35);
+}
+
+/* ──────────────────────────────────────────────
+   11) المرحلة 3 — نوافذ الماسكوت في الوضع الفاتح
+   النص كان لونه دهبي فاتح على كريمي فمش مقروء (زي كارت «تفعيل الإشعارات»).
+   هنا النص والزراير بياخدوا ألوان مقروءة من البوابة، والشكل نفسه ما بيتغيّرش.
+   ────────────────────────────────────────────── */
+html.theme-light .modal-backdrop.show .modal .mascot-dialog-slot ~ h3{
+  color:#7a5b1e !important;
+}
+html.theme-light .modal-backdrop.show .modal .mascot-dialog-slot ~ p{
+  color:#4a3d22 !important;
+  opacity:1 !important;
+}
+html.theme-light .modal-backdrop.show .modal .modal-actions .btn{
+  color:#3a2f14 !important;
+  border:1px solid rgba(122,91,30,.28) !important;
+}
+html.theme-light .modal-backdrop.show .modal .modal-actions .btn-danger{
+  background:rgba(180,20,20,.10) !important;
+  border-color:rgba(180,20,20,.30) !important;
+  color:#7a1f1f !important;
+}
+
+/* ──────────────────────────────────────────────
+   12) كنس باقي ملفات الستايل
+   كل قيمة لون كانت مكتوبة في أي ملف css تاني اتنقلت هنا بنفس قيمتها.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-danger-0:rgba(239,68,68,0);
+  --bt-danger-150:rgba(239, 68, 68, 0.15);
+  --bt-danger-180:rgba(239,68,68,.18);
+  --bt-danger-250:rgba(239,68,68,.25);
+  --bt-danger-300:rgba(239,68,68,.3);
+  --bt-danger-320:rgba(239,68,68,.32);
+  --bt-danger-400:rgba(239,68,68,.4);
+  --bt-danger-550:rgba(239,68,68,.55);
+  --bt-danger-700:rgba(239,68,68,.7);
+  --bt-danger-80:rgba(239,68,68,.08);
+  --bt-danger-800:rgba(239,68,68,.8);
+  --bt-danger-850:rgba(239,68,68,.85);
+  --bt-gold-250:rgba(201,169,110,.25);
+  --bt-gold-280:rgba(201,169,110,.28);
+  --bt-gold-320:rgba(201,169,110,.32);
+  --bt-gold-600:rgba(201,169,110,.6);
+  --bt-gold-650:rgba(201,169,110,.65);
+  --bt-gold-720:rgba(201,169,110,.72);
+  --bt-gold-90:rgba(201,169,110,.09);
+  --bt-hex-04140d:#04140d;
+  --bt-hex-059669:#059669;
+  --bt-hex-06101e:#06101e;
+  --bt-hex-081428:#081428;
+  --bt-hex-0e1e38:#0e1e38;
+  --bt-hex-141416:#141416;
+  --bt-hex-15803d:#15803d;
+  --bt-hex-16a34a:#16a34a;
+  --bt-hex-18181a:#18181a;
+  --bt-hex-1a1408:#1a1408;
+  --bt-hex-1b2433:#1b2433;
+  --bt-hex-1c1c1e:#1c1c1e;
+  --bt-hex-1c2530:#1c2530;
+  --bt-hex-1c3050:#1c3050;
+  --bt-hex-242426:#242426;
+  --bt-hex-2563eb:#2563eb;
+  --bt-hex-34d399:#34d399;
+  --bt-hex-38bdf8:#38bdf8;
+  --bt-hex-3f0a14:#3F0A14;
+  --bt-hex-4a0b16:#4A0B16;
+  --bt-hex-4ade80:#4ade80;
+  --bt-hex-4b6283:#4b6283;
+  --bt-hex-4f3507:#4f3507;
+  --bt-hex-5a7499:#5a7499;
+  --bt-hex-5c0f20:#5C0F20;
+  --bt-hex-5f7898:#5f7898;
+  --bt-hex-60a5fa:#60a5fa;
+  --bt-hex-6b7280:#6b7280;
+  --bt-hex-6e1224:#6E1224;
+  --bt-hex-7a5a1c:#7a5a1c;
+  --bt-hex-7a5c1f:#7a5c1f;
+  --bt-hex-7f93b3:#7f93b3;
+  --bt-hex-8396b4:#8396b4;
+  --bt-hex-84182f:#84182F;
+  --bt-hex-86efac:#86efac;
+  --bt-hex-8a6835:#8a6835;
+  --bt-hex-8a6a18:#8A6A18;
+  --bt-hex-8a6a28:#8a6a28;
+  --bt-hex-8a6a30:#8a6a30;
+  --bt-hex-8fa3c4:#8fa3c4;
+  --bt-hex-93c5fd:#93c5fd;
+  --bt-hex-9a7840:#9a7840;
+  --bt-hex-9fb0c8:#9fb0c8;
+  --bt-hex-a88440:#a88440;
+  --bt-hex-b45309:#b45309;
+  --bt-hex-b91c1c:#b91c1c;
+  --bt-hex-c2530a:#c2530a;
+  --bt-hex-c9a227:#C9A227;
+  --bt-hex-cdd7e6:#cdd7e6;
+  --bt-hex-d4af37:#d4af37;
+  --bt-hex-d9dce3:#d9dce3;
+  --bt-hex-ecd9a8:#ecd9a8;
+  --bt-hex-eef2f9:#eef2f9;
+  --bt-hex-f4f1ea:#f4f1ea;
+  --bt-hex-f59e0b:#f59e0b;
+  --bt-hex-f6dcab:#f6dcab;
+  --bt-hex-f87171:#f87171;
+  --bt-hex-f97316:#f97316;
+  --bt-hex-fb923c:#fb923c;
+  --bt-hex-fbbf24:#fbbf24;
+  --bt-hex-fecaca:#fecaca;
+  --bt-k-180:rgba(0,0,0,.18);
+  --bt-k-20:rgba(0,0,0,.02);
+  --bt-k-25:rgba(0,0,0,.025);
+  --bt-k-550:rgba(0,0,0,.55);
+  --bt-k-600:rgba(0,0,0,.6);
+  --bt-k-620:rgba(0,0,0,.62);
+  --bt-k-70:rgba(0,0,0,.07);
+  --bt-navy-400:rgba(13,31,60,.4);
+  --bt-w-130:rgba(255,255,255,.13);
+  --bt-w-20:rgba(255,255,255,.02);
+  --bt-w-65:rgba(255,255,255,.065);
+  --bt-w-920:rgba(255,255,255,.92);
+  --bt-w-950:rgba(255,255,255,.95);
+  --bt-x-131-24-67-180:rgba(131,24,67,.18);
+  --bt-x-147-197-253-200:rgba(147,197,253,.2);
+  --bt-x-15-23-42-450:rgba(15,23,42,.45);
+  --bt-x-168-132-64-600:rgba(168,132,64,.6);
+  --bt-x-190-24-93-280:rgba(190,24,93,.28);
+  --bt-x-20-20-30-920:rgba(20,20,30,.92);
+  --bt-x-217-119-6-140:rgba(217,119,6,.14);
+  --bt-x-217-119-6-400:rgba(217,119,6,.4);
+  --bt-x-22-163-74-100:rgba(22,163,74,.1);
+  --bt-x-22-163-74-140:rgba(22,163,74,.14);
+  --bt-x-22-163-74-300:rgba(22,163,74,.3);
+  --bt-x-22-163-74-400:rgba(22,163,74,.4);
+  --bt-x-22-163-74-80:rgba(22,163,74,.08);
+  --bt-x-220-38-38-100:rgba(220,38,38,.1);
+  --bt-x-220-38-38-140:rgba(220,38,38,.14);
+  --bt-x-220-38-38-300:rgba(220,38,38,.3);
+  --bt-x-220-38-38-400:rgba(220,38,38,.4);
+  --bt-x-220-38-38-70:rgba(220,38,38,.07);
+  --bt-x-232-237-245-400:rgba(232,237,245,.4);
+  --bt-x-232-237-245-450:rgba(232,237,245,.45);
+  --bt-x-232-237-245-600:rgba(232,237,245,.6);
+  --bt-x-232-237-245-700:rgba(232,237,245,.7);
+  --bt-x-236-72-153-300:rgba(236,72,153,.3);
+  --bt-x-236-72-153-350:rgba(236,72,153,.35);
+  --bt-x-236-72-153-400:rgba(236,72,153,.4);
+  --bt-x-236-72-153-700:rgba(236,72,153,.7);
+  --bt-x-245-158-11-180:rgba(245,158,11,.18);
+  --bt-x-245-158-11-400:rgba(245,158,11,.4);
+  --bt-x-249-168-212-200:rgba(249,168,212,.2);
+  --bt-x-251-191-36-120:rgba(251,191,36,.12);
+  --bt-x-251-191-36-300:rgba(251,191,36,.3);
+  --bt-x-255-150-60-220:rgba(255,150,60,.22);
+  --bt-x-255-170-80-100:rgba(255,170,80,.10);
+  --bt-x-255-176-84-380:rgba(255,176,84,.38);
+  --bt-x-255-190-100-240:rgba(255,190,100,.24);
+  --bt-x-255-198-118-280:rgba(255,198,118,.28);
+  --bt-x-255-201-120-600:rgba(255,201,120,.6);
+  --bt-x-255-208-130-600:rgba(255,208,130,.6);
+  --bt-x-30-58-138-200:rgba(30,58,138,.2);
+  --bt-x-34-197-94-100:rgba(34,197,94,.1);
+  --bt-x-34-197-94-120:rgba(34,197,94,.12);
+  --bt-x-34-197-94-180:rgba(34,197,94,.18);
+  --bt-x-34-197-94-250:rgba(34,197,94,.25);
+  --bt-x-34-197-94-300:rgba(34,197,94,.3);
+  --bt-x-34-197-94-320:rgba(34,197,94,.32);
+  --bt-x-34-197-94-400:rgba(34,197,94,.4);
+  --bt-x-34-197-94-80:rgba(34,197,94,.08);
+  --bt-x-37-99-235-100:rgba(37,99,235,.1);
+  --bt-x-37-99-235-150:rgba(37,99,235,.15);
+  --bt-x-37-99-235-200:rgba(37,99,235,.2);
+  --bt-x-37-99-235-250:rgba(37,99,235,.25);
+  --bt-x-37-99-235-300:rgba(37,99,235,.3);
+  --bt-x-5-150-105-100:rgba(5,150,105,.1);
+  --bt-x-5-150-105-150:rgba(5,150,105,.15);
+  --bt-x-5-150-105-200:rgba(5,150,105,.2);
+  --bt-x-5-150-105-250:rgba(5,150,105,.25);
+  --bt-x-5-150-105-300:rgba(5,150,105,.3);
+  --bt-x-5-150-105-350:rgba(5,150,105,.35);
+  --bt-x-5-150-105-500:rgba(5,150,105,.5);
+  --bt-x-52-211-153-180:rgba(52,211,153,.18);
+  --bt-x-52-211-153-350:rgba(52,211,153,.35);
+  --bt-x-52-211-153-60:rgba(52,211,153,.06);
+  --bt-x-56-189-248-250:rgba(56,189,248,.25);
+  --bt-x-56-189-248-80:rgba(56,189,248,.08);
+  --bt-x-59-130-246-300:rgba(59,130,246,.3);
+  --bt-x-59-130-246-400:rgba(59,130,246,.4);
+  --bt-x-59-130-246-700:rgba(59,130,246,.7);
+  --bt-x-6-13-26-180:rgba(6,13,26,.18);
+  --bt-x-6-13-26-700:rgba(6,13,26,.7);
+  --bt-x-96-165-250-110:rgba(96,165,250,.11);
+  --bt-x-96-165-250-220:rgba(96,165,250,.22);
+  --bt-x-96-165-250-250:rgba(96,165,250,.25);
+  --bt-x-96-165-250-400:rgba(96,165,250,.4);
+  --bt-x-96-165-250-50:rgba(96,165,250,.05);
+  --bt-x-96-165-250-80:rgba(96,165,250,.08);
+}

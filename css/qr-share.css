@@ -11,15 +11,15 @@
    وظل غاطس/بارز (embossed) يدّي إحساس إن الأيقونة طالعة فوق، زي باقي
    أيقونات المنتدى بالظبط */
 .forum-card-icon--qrshare {
-  background: linear-gradient(160deg, #ffffff, #d9dce3);
-  box-shadow: 0 3px 8px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -3px 4px rgba(0,0,0,.12);
+  background: linear-gradient(160deg, var(--bt-white), var(--bt-hex-d9dce3));
+  box-shadow: 0 3px 8px var(--bt-k-400), inset 0 1px 0 var(--bt-w-900), inset 0 -3px 4px var(--bt-k-120);
 }
 .forum-card-icon--qrshare svg { display: block; }
 
 /* الخلفية + الـ bottom sheet — نفس نمط .rpt-backdrop / .rpt-card بالظبط */
 .qrshare-backdrop {
   position: fixed; inset: 0; z-index: 9500;
-  background: rgba(0,0,0,.55);
+  background: var(--bt-k-550);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   display: flex; align-items: flex-end; justify-content: center;
   opacity: 0; pointer-events: none;
@@ -33,11 +33,11 @@
   background: rgba(var(--g-bg2-rgb), var(--glass-a));
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255,255,255,.13);
+  border: 1px solid var(--bt-w-130);
   border-radius: 28px 28px 0 0;
   padding: 20px 20px 32px;
   display: flex; flex-direction: column; gap: 14px;
-  box-shadow: 0 -12px 48px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.07) inset;
+  box-shadow: 0 -12px 48px var(--bt-k-600), 0 1px 0 var(--bt-w-70) inset;
   transform: translateY(100%);
   transition: transform .3s cubic-bezier(.34,1.2,.64,1);
   position: relative; overflow: hidden;
@@ -48,7 +48,7 @@
   content: '';
   position: absolute; top: 0; left: 30%; right: 30%; height: 4px;
   border-radius: 0 0 4px 4px;
-  background: rgba(255,255,255,.18);
+  background: var(--bt-w-180);
 }
 
 /* الهيدر — نفس نمط .rpt-header بألوان محايدة/ذهبية بدل الأحمر */
@@ -58,7 +58,7 @@
 }
 .qrshare-header-icon {
   width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
-  background: rgba(201,169,110,.12); border: 1px solid rgba(201,169,110,.25);
+  background: var(--bt-gold-120); border: 1px solid var(--bt-gold-250);
   color: var(--goldL); font-size: 16px;
   display: flex; align-items: center; justify-content: center;
 }
@@ -67,16 +67,16 @@
 .qrshare-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .qrshare-close-btn {
   width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
-  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+  background: var(--bt-w-70); border: 1px solid var(--bt-w-100);
   color: var(--muted); font-size: 14px;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; transition: all .15s;
 }
-.qrshare-close-btn:hover { background: rgba(255,255,255,.14); color: var(--text); }
+.qrshare-close-btn:hover { background: var(--bt-w-140); color: var(--text); }
 
 /* صندوق الـQR — لازم خلفية بيضاء عشان يفضل قابل للمسح، ده الاستثناء الوحيد */
 .qrshare-canvas-wrap {
-  background: #fff;
+  background: var(--bt-white);
   border-radius: 14px;
   padding: 14px;
   display: inline-block;
