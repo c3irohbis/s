@@ -17,7 +17,7 @@
      initFCM(user.uid, { app, db, getCurrentChatId: () => _currentChatId });
 ══════════════════════════════════════════ */
 
-import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/e9aacb14eefcb48b7e5ac162e9823583f09b6ffd370cb57b43afebd9e3e22d02/js/firestore-safe.js?v=prefs-1";
+import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/bbadcd3d6f00b20386c0310fdd0e676198ec2fdac6eaa410e4d8581e5b38d0c9/js/firestore-safe.js?v=prefs-1";
 
 const FCM_VAPID       = "BJ5GxVU8iTTXGDTCYXAq6og5luBQhgids-35u-R53gpO4LgEjo1NPHWl0rTpcDvJegD7ZIOMLxWA2teAlglt-Ng";
 const ANDROID_PACKAGE = "com.bariq.app";
@@ -128,7 +128,7 @@ export async function initFCM(uid, { app, db, getCurrentChatId } = {}) {
     //    لإعدادات أندرويد كان ناقصها من الأساس ──
     if (_fcmPermAsked !== "redirected") {
       const agreed = await window._appConfirm(
-        "تفعيل الإشعارات 🔔",
+        "تفعيل الإشعارات",
         "عشان توصلك الرسائل والتنبيهات الجديدة أول بأول، لازم تفعّل إذن الإشعارات. دوس \"تأكيد\" عشان تفعّله."
       );
       if (!agreed) return;

@@ -1097,3 +1097,13 @@ html.theme-light{
   border:1px solid var(--bt-glass-btn-border) !important;
 }
 .np-item-icon:empty, .ian-icon:empty{ display:none !important; }
+/* البانر المحلي اللي بيطلع للطالب (سكشن/خبر/محاضرة/امتحان): كان inline style كريمي
+   خارج البوابة — بقى كلاس هنا بنفس توكن زجاج الإشعارات */
+.ian-local-banner{
+  padding:16px; text-align:right; display:block; color:var(--text);
+  background:var(--bt-glass-btn) !important;
+  border:1px solid var(--bt-glass-btn-border) !important;
+  border-radius:16px; pointer-events:auto; width:100%;
+  -webkit-backdrop-filter:blur(var(--bt-blur-24));
+  backdrop-filter:blur(var(--bt-blur-24));
+}
