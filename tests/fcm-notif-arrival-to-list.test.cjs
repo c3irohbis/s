@@ -24,13 +24,15 @@ function fnBody(name) {
   throw new Error('unbalanced ' + name);
 }
 
-test('وصول إشعار جديد بيضيفه للقائمة والشارة قبل أي بانر', () => {
+test('وصول إشعار جديد بيدخل القائمة والشارة ويظهر بانره', () => {
   const b = fnBody('_fcmShow');
   const add = b.indexOf('_npAddNotif');
   const banner = b.indexOf('showInAppNotif(');
   assert.notEqual(add, -1, '_fcmShow لازم تنادي _npAddNotif');
-  assert.ok(banner === -1 || add < banner, 'نداء القائمة لازم يسبق البانر');
-  assert.ok(/return;/.test(b.slice(add, banner === -1 ? undefined : banner)), 'بعد الإضافة للقائمة مفيش بانر');
+  assert.notEqual(banner, -1, 'والبانر بيفضل يظهر مع القائمة');
+  assert.ok(add < banner, 'الإضافة للقائمة قبل البانر');
+  assert.ok(!/return;/.test(b.slice(add, banner)), 'مافيش خروج قبل البانر');
+  assert.ok(/_npMarkRead/.test(b.slice(banner)), 'ضغط البانر بيعلم السطر مقروء في القائمة');
 });
 
 test('الإشعار الواصل من الـlistener بيعدي على _fcmShow', () => {

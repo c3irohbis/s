@@ -445,16 +445,18 @@ function _fcmActed(uid, id) {
   try { updateDoc(doc(db, "fcmNotifications", id), { read: true }).catch(() => {}); } catch (e) {}
 }
 function _fcmShow(uid, id, title, body, data) {
-  // الإشعار الجديد (بما فيهم غير المقروء اللي بيوصل وقت الدخول) يدخل قائمة
+  // الإشعار الجديد (بما فيهم غير المقروء اللي بيوصل وقت الدخول) بيدخل قائمة
   // الإشعارات والشارة فورًا من نفس النسخة اللي في اليد — صفر قراءات زيادة.
   // لازم النداء المباشر هنا: showInAppNotif في الملف ده محلي، فالـ patch اللي
   // notif-panel.js بيحطه على window.showInAppNotif مش بيوصله، وكان الإشعار
   // يظهر بانر بس ومايدخلش القائمة ولا الشارة غير في الفتح اللي بعده.
+  // والبانر بيفضل يظهر مع القائمة: نفس الإشعار، سطر واحد في القائمة، وعدّاد
+  // واحد. ضغط البانر = المستخدم شاف → بيتعلم مقروء في القائمة كمان.
   if (typeof window._npAddNotif === "function") {
-    try { window._npAddNotif(title, body, data || {}, null, id); return; } catch (e) {}
+    try { window._npAddNotif(title, body, data || {}, null, id); } catch (e) {}
   }
-  // fallback: لو القائمة مش متاحة لأي سبب، البانر القديم
   showInAppNotif(title, body, data, (dat) => {
+    try { window._npMarkRead?.(id); } catch (e) {}
     if (dat && dat.chatType === "private" && dat.senderUid) try { openDMChat(dat.senderUid); } catch(e2) {}
     else if (dat && dat.type === "news")     try { openForumSection("tab-news","tab-news-content"); } catch(e2) {}
     else if (dat && dat.type === "lectures") try { openForumSection("tab-lectures","tab-lectures-content"); } catch(e2) {}
