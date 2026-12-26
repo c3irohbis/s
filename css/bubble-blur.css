@@ -23,7 +23,7 @@
   flex: 1;
   height: 5px;
   border-radius: 3px;
-  background: linear-gradient(90deg, rgba(201,169,110,.18), var(--gold));
+  background: linear-gradient(90deg, var(--bt-gold-180), var(--gold));
   outline: none;
   cursor: pointer;
 }
@@ -33,8 +33,8 @@
   height: 20px;
   border-radius: 50%;
   background: var(--gold);
-  border: 3px solid var(--card, #0d1117);
-  box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  border: 3px solid var(--card, var(--bt-graphite-deep));
+  box-shadow: 0 1px 4px var(--bt-k-350);
   cursor: pointer;
 }
 .bblur-input::-moz-range-thumb {
@@ -42,7 +42,7 @@
   height: 20px;
   border-radius: 50%;
   background: var(--gold);
-  border: 3px solid var(--card, #0d1117);
-  box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  border: 3px solid var(--card, var(--bt-graphite-deep));
+  box-shadow: 0 1px 4px var(--bt-k-350);
   cursor: pointer;
 }

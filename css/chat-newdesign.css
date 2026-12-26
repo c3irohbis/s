@@ -14,8 +14,8 @@
 
 .newchat-shell{
   --bg: var(--t-bg);
-  --bg-pattern-color: rgba(255,255,255,0.035);
-  --accent-blue: #29b6f6;
+  --bg-pattern-color: var(--bt-w-35);
+  --accent-blue: var(--bt-sky);
   --text-white: var(--text);
   --text-dim: var(--muted);
   --pill-bg: rgba(var(--t-deep-rgb),0.35);
@@ -25,7 +25,7 @@
   display: flex;
   justify-content: center;
   align-items: stretch;
-  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-family:var(--bt-font);
 }
 
 .newchat-shell, .newchat-shell *{ box-sizing:border-box; margin:0; padding:0; }
@@ -39,7 +39,7 @@
   position: relative;
   display:flex;
   flex-direction:column;
-  box-shadow: 0 0 40px rgba(0,0,0,0.4);
+  box-shadow: 0 0 40px var(--bt-k-400);
   background-image:
     radial-gradient(circle at 15% 12%, var(--bg-pattern-color) 1px, transparent 1px),
     radial-gradient(circle at 70% 25%, var(--bg-pattern-color) 1.5px, transparent 1.5px),
@@ -65,16 +65,16 @@
 
 .newchat-shell .glass{
   height: var(--pill-h);
-  background: rgba(255,255,255,0.14);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  border: 1px solid rgba(255,255,255,0.16);
+  background: var(--bt-w-140);
+  backdrop-filter: blur(var(--bt-b14)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bt-b14)) saturate(180%);
+  border: 1px solid var(--bt-w-160);
 }
 
 .newchat-shell .back-arrow{
   width: var(--pill-h);
   border-radius: 50%;
-  color:#fff;
+  color:var(--bt-white);
   display:flex;
   align-items:center;
   justify-content:center;
@@ -96,7 +96,7 @@
   width:38px;
   height:38px;
   border-radius:50%;
-  background: linear-gradient(135deg,#caa79a,#a9756a);
+  background: linear-gradient(135deg,var(--bt-blush),var(--bt-blush-deep));
   flex-shrink:0;
   background-size:cover;
   background-position:center;
@@ -111,7 +111,7 @@
 }
 
 .newchat-shell .header-name{
-  color:#fff;
+  color:var(--bt-white);
   font-size:14.5px;
   font-weight:700;
 }
@@ -130,23 +130,23 @@
   border-radius:50%;
   align-items:center; justify-content:center;
   flex-shrink:0;
-  color:rgba(255,255,255,0.85);
-  background:rgba(255,255,255,0.14);
-  backdrop-filter: blur(8px) saturate(160%);
-  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  color:var(--bt-w-850);
+  background:var(--bt-w-140);
+  backdrop-filter: blur(var(--bt-b8)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--bt-b8)) saturate(160%);
   cursor:pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform .15s, background .2s;
 }
 .newchat-shell .activity-eye.show{ display:inline-flex; }
-.newchat-shell .activity-eye:active{ transform:scale(.88); background:rgba(255,255,255,0.24); }
+.newchat-shell .activity-eye:active{ transform:scale(.88); background:var(--bt-w-240); }
 .newchat-shell .activity-eye svg{ width:13px; height:13px; }
 .newchat-shell .activity-eye.loading{ animation: ncEyePulse 0.9s ease-in-out infinite; pointer-events:none; }
 @keyframes ncEyePulse{ 0%,100%{ opacity:.45; } 50%{ opacity:1; } }
 html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
 
 .newchat-shell .header-status{
-  color: rgba(255,255,255,0.65);
+  color: var(--bt-w-650);
   font-size:10px;
   font-weight:400;
   white-space:nowrap;
@@ -158,7 +158,7 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   height: var(--pill-h);
   border-radius: 999px;
   padding: 0 16px;
-  color:#fff;
+  color:var(--bt-white);
   display:flex;
   align-items:center;
   justify-content:center;
@@ -195,10 +195,10 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   align-items:center;
   gap:4px;
   font-size:11px;
-  color: rgba(255,255,255,0.65);
+  color: var(--bt-w-650);
   margin-top:1px;
 }
-.newchat-shell .ticks{ color: rgba(255,255,255,0.9); }
+.newchat-shell .ticks{ color: var(--bt-w-900); }
 
 .newchat-shell .bubble.reply{
   position:relative;
@@ -226,9 +226,9 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   gap:8px;
   min-width:0;
   background: rgba(var(--t-bg2-rgb),0.55);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  border: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(var(--bt-b14)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--bt-b14)) saturate(160%);
+  border: 1px solid var(--bt-w-80);
 }
 
 /* ── Reply bar (compose) — تصميم جديد: يظهر فوق شريط الإدخال بالكامل،
@@ -243,14 +243,14 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   border-top: none;
   border-bottom: none;
   background: rgba(var(--t-bg2-rgb),0.65);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  border: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(var(--bt-b14)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--bt-b14)) saturate(160%);
+  border: 1px solid var(--bt-w-80);
 }
 .newchat-shell #replyBar.show{ display:flex; }
 
 .newchat-shell .mic-icon{
-  color: rgba(255,255,255,0.7);
+  color: var(--bt-w-700);
   display:flex;
   align-items:center;
   flex-shrink:0;
@@ -262,25 +262,25 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   background:transparent;
   border:none;
   outline:none;
-  color: #fff;
+  color: var(--bt-white);
   font-size:14.5px;
-  font-family: inherit;
+  font-family:var(--bt-font);
   text-align:right;
   padding:0;
 }
 .newchat-shell .placeholder-text::placeholder{
-  color: rgba(255,255,255,0.45);
+  color: var(--bt-w-450);
 }
 
 .newchat-shell .clip-icon{
-  color: rgba(255,255,255,0.6);
+  color: var(--bt-w-600);
   display:flex;
   align-items:center;
   flex-shrink:0;
 }
 
 .newchat-shell .emoji-icon{
-  color: rgba(255,255,255,0.75);
+  color: var(--bt-w-750);
   display:none;
   align-items:center;
   flex-shrink:0;
@@ -302,7 +302,7 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   display:flex;
   align-items:center;
   justify-content:center;
-  color:#fff;
+  color:var(--bt-white);
   flex-shrink:0;
   border:none;
   cursor:pointer;
@@ -332,21 +332,21 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
 }
 .newchat-shell .nc-rec-dot{
   width:9px; height:9px; border-radius:50%;
-  background:#ff5a5f; flex-shrink:0;
+  background:var(--bt-red); flex-shrink:0;
   animation: nc-rec-blink 1.1s infinite;
 }
 @keyframes nc-rec-blink{ 0%,100%{opacity:1;} 50%{opacity:.25;} }
 .newchat-shell .nc-rec-timer{
-  color:#fff; font-size:13.5px; font-weight:700; min-width:34px;
+  color:var(--bt-white); font-size:13.5px; font-weight:700; min-width:34px;
 }
 .newchat-shell .nc-rec-btn{
   width:38px; height:38px; border-radius:50%;
   display:flex; align-items:center; justify-content:center;
-  border:1px solid rgba(255,255,255,0.14);
+  border:1px solid var(--bt-w-140);
   background: rgba(var(--t-bg2-rgb),0.55);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  color:#fff; flex-shrink:0; cursor:pointer;
+  backdrop-filter: blur(var(--bt-b14)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--bt-b14)) saturate(160%);
+  color:var(--bt-white); flex-shrink:0; cursor:pointer;
 }
 .newchat-shell .nc-rec-send{
   background: var(--accent-blue);
@@ -367,10 +367,10 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   padding:6px;
   border-radius:14px;
   background: rgba(var(--t-bg2-rgb),0.85);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border:1px solid rgba(255,255,255,0.12);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  backdrop-filter: blur(var(--bt-b16)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--bt-b16)) saturate(160%);
+  border:1px solid var(--bt-w-120);
+  box-shadow: 0 10px 30px var(--bt-k-350);
   z-index: 30;
 }
 .newchat-shell .nc-menu.open{ display:flex; }
@@ -380,7 +380,7 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   gap:10px;
   padding:10px 12px;
   border-radius:9px;
-  color:#fff;
+  color:var(--bt-white);
   font-size:13.5px;
   font-weight:600;
   cursor:pointer;
@@ -388,7 +388,7 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   border:none;
   text-align:right;
 }
-.newchat-shell .nc-menu-item:active{ background: rgba(255,255,255,0.08); }
+.newchat-shell .nc-menu-item:active{ background: var(--bt-w-80); }
 .newchat-shell .nc-menu-item svg{ width:16px; height:16px; flex-shrink:0; }
 
 /* ── قائمة أوامر الرسالة (ضغط مطوّل على مسج) — الهيدر العادي يختفي
@@ -410,10 +410,10 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   height: 50px;
   border-radius: 999px;
   padding: 0 6px 0 14px;
-  background: rgba(255,255,255,0.14);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  border: 1px solid rgba(255,255,255,0.16);
+  background: var(--bt-w-140);
+  backdrop-filter: blur(var(--bt-b14)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bt-b14)) saturate(180%);
+  border: 1px solid var(--bt-w-160);
 }
 .ctx-header-pill.show{ display: flex; }
 .ctx-header-pill .ctx-action-row{
@@ -441,8 +441,8 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
   width: 36px; height: 36px;
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: rgba(255,255,255,0.1);
-  border: none; color: #fff;
+  background: var(--bt-w-100);
+  border: none; color: var(--bt-white);
   flex-shrink: 0; cursor: pointer;
 }
 
@@ -460,8 +460,8 @@ html.theme-light .newchat-shell .activity-eye{ color: var(--text); }
    بدون خلفية صورة: زجاج بلون حدود الموقع ونص بلون النص المختار.
    مع خلفية صورة (.has-bg): زجاج أبيض ونص أبيض فوق الصورة، زي التصميم الأصلي. */
 html.theme-light .newchat-shell .phone { --nc-glass-bg: rgba(var(--t-border-rgb),.45); --nc-glass-bd: rgba(var(--t-border-rgb),.9); }
-html.theme-light .newchat-shell .phone.has-bg { --nc-glass-bg: rgba(255,255,255,0.14); --nc-glass-bd: rgba(255,255,255,0.16); }
-html.theme-light .newchat-shell .phone.has-bg :is(.nc-header, .input-bar, .bubble.other, .bubble.system-msg) { --text: #fff; --muted: rgba(255,255,255,.7); }
+html.theme-light .newchat-shell .phone.has-bg { --nc-glass-bg: var(--bt-w-140); --nc-glass-bd: var(--bt-w-160); }
+html.theme-light .newchat-shell .phone.has-bg :is(.nc-header, .input-bar, .bubble.other, .bubble.system-msg) { --text: var(--bt-white); --muted: var(--bt-w-700); }
 html.theme-light .newchat-shell .glass,
 html.theme-light .newchat-shell .bar-main { background: var(--nc-glass-bg); border-color: var(--nc-glass-bd); }
 html.theme-light .newchat-shell .back-arrow,

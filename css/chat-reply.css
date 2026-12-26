@@ -13,7 +13,7 @@
 
 /* Reply preview inside bubble */
 .reply-preview {
-  background: rgba(255,255,255,0.07);
+  background: var(--bt-w-70);
   border-right: 3px solid var(--gold);
   border-radius: 8px 8px 0 0;
   padding: 6px 10px;
@@ -24,23 +24,23 @@
   max-width: 100%;
 }
 .bubble.me .reply-preview {
-  border-right-color: rgba(255,255,255,.5);
-  background: rgba(0,0,0,.12);
+  border-right-color: var(--bt-w-500);
+  background: var(--bt-k-120);
 }
-.reply-preview:hover { background: rgba(255,255,255,.12); }
+.reply-preview:hover { background: var(--bt-w-120); }
 .reply-preview-name {
   font-size: 11px; font-weight: 800; color: var(--gold);
   margin-bottom: 2px;
 }
-.bubble.me .reply-preview-name { color: var(--user-bubble-text, rgba(255,255,255,.8)); }
+.bubble.me .reply-preview-name { color: var(--user-bubble-text, var(--bt-w-800)); }
 .reply-preview-text {
-  font-size: 12px; color: rgba(255,255,255,.65);
+  font-size: 12px; color: var(--bt-w-650);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   /* inline-block عشان max-width والإخفاء يشتغلوا — كـ span عادي (inline) كانوا بيتجاهلوا والمحتوى بيفيض برة الفقاعة */
   display: inline-block; vertical-align: bottom;
   max-width: min(240px, 100%);
 }
-.bubble.me .reply-preview-text { color: var(--user-bubble-text, rgba(255,255,255,.5)); }
+.bubble.me .reply-preview-text { color: var(--user-bubble-text, var(--bt-w-500)); }
 .reply-preview-img {
   width: 36px; height: 36px; border-radius: 4px; object-fit: cover;
   float: left; margin-left: 6px;
@@ -51,10 +51,10 @@
   display: none;
   align-items: center; gap: 10px;
   padding: 8px 16px;
-  background: rgba(255,255,255,0.04);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  border-top: 1px solid rgba(255,255,255,.08);
-  border-bottom: 1px solid rgba(255,255,255,.06);
+  background: var(--bt-w-40);
+  backdrop-filter: blur(var(--bt-b8)); -webkit-backdrop-filter: blur(var(--bt-b8));
+  border-top: 1px solid var(--bt-w-80);
+  border-bottom: 1px solid var(--bt-w-60);
   animation: replyBarIn .2s cubic-bezier(.34,1.4,.64,1);
   flex-shrink: 0;
 }
@@ -65,7 +65,7 @@
 }
 .reply-bar-line {
   width: 3px; height: 36px; border-radius: 3px;
-  background: linear-gradient(180deg, var(--gold), rgba(201,169,110,.4));
+  background: linear-gradient(180deg, var(--gold), var(--bt-gold-400));
   flex-shrink: 0;
 }
 .reply-bar-content { flex: 1; min-width: 0; }
@@ -75,17 +75,17 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .reply-bar-close {
-  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+  background: var(--bt-w-70); border: 1px solid var(--bt-w-100);
   border-radius: 50%; width: 26px; height: 26px;
   display: flex; align-items: center; justify-content: center;
   font-size: 13px; color: var(--muted); cursor: pointer;
   flex-shrink: 0; transition: all .15s;
 }
-.reply-bar-close:hover { background: rgba(255,255,255,.14); color: var(--text); }
+.reply-bar-close:hover { background: var(--bt-w-140); color: var(--text); }
 
 /* Highlight flash when jumping to replied message */
 @keyframes replyHighlight {
-  0%  { background: rgba(201,169,110,.22); }
+  0%  { background: var(--bt-gold-220); }
   100%{ background: transparent; }
 }
 .msg-row.reply-flash .bubble { animation: replyHighlight 1.4s ease forwards; }
@@ -96,12 +96,12 @@
   position: absolute; top: 50%;
   transform: translateY(-50%) scale(0);
   width: 32px; height: 32px; border-radius: 50%;
-  background: rgba(224,178,60,.14);
-  border: 1px solid rgba(224,178,60,.3);
+  background: var(--bt-gold-2-140);
+  border: 1px solid var(--bt-gold-2-300);
   display: flex; align-items: center; justify-content: center;
   pointer-events: none; opacity: 0; z-index: 5;
   will-change: opacity, transform;
-  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+  box-shadow: 0 2px 10px var(--bt-k-250);
 }
 /* WhatsApp: drag right → icon appears on LEFT of bubble */
 .msg-row .swipe-reply-icon { left: calc(100% + 8px); right: auto; }
@@ -110,7 +110,7 @@
 /* ── Permanent Reply Button ── */
 .msg-reply-btn{
   width:26px; height:26px; border-radius:50%; flex-shrink:0;
-  background: rgba(255,255,255,0.06);
+  background: var(--bt-w-60);
   border:none;
   display:flex; align-items:center; justify-content:center;
   color: var(--muted); opacity:0.75; cursor:pointer;
@@ -121,9 +121,9 @@
 .msg-reply-btn svg { pointer-events: none; }
 /* ── الأصل: كان في قسم تنقيحات عامة، سطر 6468 تقريبًا ── */
 /* ── Reply bar text ── */
-.reply-bar-text { color: rgba(160,195,235,.72); }
+.reply-bar-text { color: var(--bt-steel-3-720); }
 
 /* ── الأصل: كانت جوه كتلة html.theme-light الكبيرة، سطر 6638-6653 تقريبًا ── */
-html.theme-light .bubble.me .reply-preview-name { color: var(--user-bubble-text, rgba(13,31,60,.85)); }
-html.theme-light .bubble.me .reply-preview-text { color: var(--user-bubble-text, rgba(13,31,60,.6)); }
+html.theme-light .bubble.me .reply-preview-name { color: var(--user-bubble-text, var(--bt-navy-850)); }
+html.theme-light .bubble.me .reply-preview-text { color: var(--user-bubble-text, var(--bt-navy-600)); }
 html.theme-light .reply-bar-text { color: var(--muted); }
