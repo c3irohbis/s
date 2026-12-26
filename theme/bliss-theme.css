@@ -1200,3 +1200,39 @@ html.theme-light{
   backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
 }
 #page-dms .dms-fab-item.active{ background:var(--bt-gold-2-140) !important; }
+
+/* ──────────────────────────────────────────────
+   29) نافذة "تصميم الموقع" في لوحة المالك على البوابة
+   كانت النافذة بتدهن نفسها بـ --t-* (لون مصمت: كريمي في الفاتح، أسود في
+   الغامق) فكانت كاسرة على باقي الموقع الزجاجي. دلوقتي كل كروم النافذة
+   (الهيدر/الفوتر/الأزرار/خانات الهيكس/التابات/المنتقي) بياخد قيمه من هنا:
+   زجاج غامق شفاف في الغامق، زجاج فاتح شفاف في الفاتح، وحد رفيع فاتح.
+   معاينة التصميم نفسها (sd-preview وsd-card وsd-set...) سايبينها على
+   --t-* لأنها المفروض تعرض الألوان المختارة فعلًا.
+   ────────────────────────────────────────────── */
+:root{
+  --sdp-panel:rgba(20,20,22,.62);
+  --sdp-head:rgba(20,20,22,.72);
+  --sdp-tile:rgba(255,255,255,.06);
+  --sdp-border:rgba(255,255,255,.16);
+  --sdp-text:#f2f4f7;
+  --sdp-muted:rgba(242,244,247,.65);
+  --sdp-blur:24px;
+}
+html.theme-light{
+  --sdp-panel:rgba(255,255,255,.58);
+  --sdp-head:rgba(255,255,255,.70);
+  --sdp-tile:rgba(255,255,255,.55);
+  --sdp-border:rgba(20,20,22,.14);
+  --sdp-text:#1a1a1c;
+  --sdp-muted:rgba(26,26,28,.62);
+}
+
+/* نتيجة الحفظ تبان: كارت الموقع بياخد لون "الكروت" اللي بيتحفظ من نافذة
+   تصميم الموقع، لكن الشفافية والضبابية تفضل ملك البوابة، فأي لون يتحفظ
+   يطلع زجاج ومش ممكن يطلع مصمت. لو المتصفح مابيدعمش color-mix القيمة
+   القديمة هي اللي بتشتغل. */
+@supports (color:color-mix(in srgb, red 50%, transparent)){
+  :root{ --bt-glass-card:color-mix(in srgb, var(--t-card,#1c1c1e) 82%, transparent); }
+  html.theme-light{ --bt-glass-card:color-mix(in srgb, var(--t-card,#fffaf0) 80%, transparent); }
+}
