@@ -1280,6 +1280,10 @@ html.theme-light{
     --bt-hover-fill:color-mix(in srgb, var(--t-hover,#212123) 18%, var(--bt-gold-soft));
     --bt-border-card-hover:color-mix(in srgb, var(--t-hover-border,#c4a96a) 35%, var(--bt-gold));
   }
+  html.theme-light{
+    --bt-hover-fill:color-mix(in srgb, var(--t-hover,#e6d7aa) 18%, var(--bt-gold-soft));
+    --bt-border-card-hover:color-mix(in srgb, var(--t-hover-border,#c4a96a) 35%, var(--bt-gold));
+  }
 }
 @media (hover:hover){
   .dms-conv-item:hover,.dm-item:hover,.bch-call-row:hover{ background:var(--bt-hover-fill,var(--bt-glass-btn)) !important; }
