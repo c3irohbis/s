@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/acaa5f3297aaeb95222a8d13d050c236c17d9d62314df1c71ad15d92c6c682ad/"/>
+<head><base href="/s/release/80021f8d65811df4eecc8019f1a6c9b65f90471c63772d7aef8da5d72d85c90f/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=b4dd493b5d7b",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=25ba50f26037",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=6dadaf8e08cc"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=8ba8cb014e18"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -120,7 +120,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<meta content="53cee454ec4fa293639986cc3c0155f194cd27b905a465fe0a230f2a376771f3" name="bis-release"/></head>
+<meta content="d649ef33b7f6f6ee42a244883d15131d160b78c836f087d137e7086d59691384" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -1962,44 +1962,44 @@ function ownerToggleSection(headerEl) {
 </div>
 <div class="smod-sec-label"><i class="fa-solid fa-comments"></i> الرسائل</div>
 <div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-59-130-246-150)">💬</div>
+<div class="smod-icon" style="background:var(--bt-x-59-130-246-150)"></div>
 <div class="smod-info"><div class="smod-label">الرسائل الخاصة (DM)</div><div class="smod-desc">إشعار عند وصول رسالة خاصة جديدة</div></div>
 <label class="smod-toggle"><input id="sPref_dm" onchange="saveNotifPref('dm',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-20-184-166-150)">↩️</div>
+<div class="smod-icon" style="background:var(--bt-x-20-184-166-150)"></div>
 <div class="smod-info"><div class="smod-label">الردود (Reply)</div><div class="smod-desc">إشعار عند الرد على رسالتك</div></div>
 <label class="smod-toggle"><input id="sPref_reply" onchange="saveNotifPref('reply',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-249-115-22-150)">📣</div>
+<div class="smod-icon" style="background:var(--bt-x-249-115-22-150)"></div>
 <div class="smod-info"><div class="smod-label">المنشن (Mention)</div><div class="smod-desc">إشعار عند ذكر اسمك في الشات</div></div>
 <label class="smod-toggle"><input id="sPref_mention" onchange="saveNotifPref('mention',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-sec-label"><i class="fa-solid fa-shield-halved"></i> النظام والإدارة</div>
 <div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-239-68-68-150)">🔔</div>
+<div class="smod-icon" style="background:var(--bt-x-239-68-68-150)"></div>
 <div class="smod-info"><div class="smod-label">إشعارات الإدارة</div><div class="smod-desc">رسائل وقرارات الإدارة</div></div>
 <label class="smod-toggle"><input id="sPref_admin" onchange="saveNotifPref('admin',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-201-169-110-150)">📰</div>
+<div class="smod-icon" style="background:var(--bt-x-201-169-110-150)"></div>
 <div class="smod-info"><div class="smod-label">الأخبار والإعلانات</div><div class="smod-desc">آخر الأخبار والإعلانات الرسمية</div></div>
 <label class="smod-toggle"><input id="sPref_news" onchange="saveNotifPref('news',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-sec-label"><i class="fa-solid fa-graduation-cap"></i> الأكاديمي</div>
 <div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-34-197-94-150)">📚</div>
+<div class="smod-icon" style="background:var(--bt-x-34-197-94-150)"></div>
 <div class="smod-info"><div class="smod-label">المحاضرات</div><div class="smod-desc">تذكيرات وتحديثات المحاضرات</div></div>
 <label class="smod-toggle"><input id="sPref_lectures" onchange="saveNotifPref('lectures',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-245-158-11-150)">📅</div>
+<div class="smod-icon" style="background:var(--bt-x-245-158-11-150)"></div>
 <div class="smod-info"><div class="smod-label">الامتحانات</div><div class="smod-desc">مواعيد الامتحانات والتغييرات</div></div>
 <label class="smod-toggle"><input id="sPref_exams" onchange="saveNotifPref('exams',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-139-92-246-150)">🏫</div>
+<div class="smod-icon" style="background:var(--bt-x-139-92-246-150)"></div>
 <div class="smod-info"><div class="smod-label">إشعارات الأقسام</div><div class="smod-desc">تحديثات الأقسام الدراسية</div></div>
 <label class="smod-toggle"><input id="sPref_sections" onchange="saveNotifPref('sections',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
@@ -2232,44 +2232,44 @@ function ownerToggleSection(headerEl) {
 </div>
 <div class="nsm-section-label">الرسائل</div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-59-130-246-150)">💬</div>
+<div class="nsm-icon" style="background:var(--bt-x-59-130-246-150)"></div>
 <div class="nsm-info"><div class="nsm-label">الرسائل الخاصة (DM)</div><div class="nsm-desc">إشعار عند وصول رسالة خاصة جديدة</div></div>
 <label class="nsm-toggle"><input id="nsPref_dm" onchange="saveNotifPref('dm',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-20-184-166-150)">↩️</div>
+<div class="nsm-icon" style="background:var(--bt-x-20-184-166-150)"></div>
 <div class="nsm-info"><div class="nsm-label">الردود (Reply)</div><div class="nsm-desc">إشعار عند الرد على رسالتك</div></div>
 <label class="nsm-toggle"><input id="nsPref_reply" onchange="saveNotifPref('reply',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-249-115-22-150)">📣</div>
+<div class="nsm-icon" style="background:var(--bt-x-249-115-22-150)"></div>
 <div class="nsm-info"><div class="nsm-label">المنشن (Mention)</div><div class="nsm-desc">إشعار عند ذكر اسمك في الشات</div></div>
 <label class="nsm-toggle"><input id="nsPref_mention" onchange="saveNotifPref('mention',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-section-label">النظام والإدارة</div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-239-68-68-150)">🔔</div>
+<div class="nsm-icon" style="background:var(--bt-x-239-68-68-150)"></div>
 <div class="nsm-info"><div class="nsm-label">إشعارات الإدارة</div><div class="nsm-desc">رسائل وقرارات الإدارة</div></div>
 <label class="nsm-toggle"><input id="nsPref_admin" onchange="saveNotifPref('admin',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-201-169-110-150)">📰</div>
+<div class="nsm-icon" style="background:var(--bt-x-201-169-110-150)"></div>
 <div class="nsm-info"><div class="nsm-label">الأخبار والإعلانات</div><div class="nsm-desc">آخر الأخبار والإعلانات الرسمية</div></div>
 <label class="nsm-toggle"><input id="nsPref_news" onchange="saveNotifPref('news',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-section-label">الأكاديمي</div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-34-197-94-150)">📚</div>
+<div class="nsm-icon" style="background:var(--bt-x-34-197-94-150)"></div>
 <div class="nsm-info"><div class="nsm-label">المحاضرات</div><div class="nsm-desc">تذكيرات وتحديثات المحاضرات</div></div>
 <label class="nsm-toggle"><input id="nsPref_lectures" onchange="saveNotifPref('lectures',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-245-158-11-150)">📅</div>
+<div class="nsm-icon" style="background:var(--bt-x-245-158-11-150)"></div>
 <div class="nsm-info"><div class="nsm-label">الامتحانات</div><div class="nsm-desc">مواعيد الامتحانات والتغييرات</div></div>
 <label class="nsm-toggle"><input id="nsPref_exams" onchange="saveNotifPref('exams',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-139-92-246-150)">🏫</div>
+<div class="nsm-icon" style="background:var(--bt-x-139-92-246-150)"></div>
 <div class="nsm-info"><div class="nsm-label">إشعارات الأقسام</div><div class="nsm-desc">تحديثات الأقسام الدراسية</div></div>
 <label class="nsm-toggle"><input id="nsPref_sections" onchange="saveNotifPref('sections',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>

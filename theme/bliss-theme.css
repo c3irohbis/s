@@ -1069,3 +1069,31 @@ html.theme-light{
 :root{
   --bt-orange-l:#fb923c;
 }
+
+/* ──────────────────────────────────────────────
+   24) سطح الإشعارات = نفس زجاج زر الخروج بالحرف
+   المالك بصّ على زر «تسجيل الخروج» وقال: عايز الإشعارات زي كده —
+   زجاج أبيض شفاف جدًا، ومن غير إيموجي خالص.
+   عشان الاتنين يفضلوا متطابقين لو أي واحد اتغيّر، الاتنين بيقروا نفس
+   التوكن: --bt-glass-btn و--bt-glass-btn-border (أبيض في الغامق، أسود
+   شفاف في الفاتح، زي زر الخروج بالظبط) + نفس blur-24.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-glass-btn:var(--bt-w-60);
+  --bt-glass-btn-border:var(--bt-w-180);
+}
+html.theme-light{
+  --bt-glass-btn:var(--bt-k-60);
+  --bt-glass-btn-border:var(--bt-k-150);
+}
+#logoutBtnProfile,
+#notifPanelSheet, .np-sheet-inner, .qn-card, .toast{
+  background:var(--bt-glass-btn) !important;
+  -webkit-backdrop-filter:blur(var(--bt-blur-24)) !important;
+  backdrop-filter:blur(var(--bt-blur-24)) !important;
+}
+#logoutBtnProfile,
+#notifPanelSheet, .np-sheet-inner, .qn-card{
+  border:1px solid var(--bt-glass-btn-border) !important;
+}
+.np-item-icon:empty{ display:none !important; }

@@ -41,17 +41,8 @@
 
   /* ── Icon map by notif type ── */
   function _iconForData(data) {
-    if (!data) return "🔔";
-    const t = data.type || data.chatType || "";
-    if (t === "private" || t === "dm")      return "💬";
-    if (t === "reply")                       return "↩️";
-    if (t === "mention")                     return "📣";
-    if (t === "admin")                       return "🔔";
-    if (t === "news")                        return "📰";
-    if (t === "lectures" || t === "lecture") return "📚";
-    if (t === "exams"    || t === "exam")    return "📅";
-    if (t === "sections" || t === "section") return "🏫";
-    return "🔔";
+    /* الإشعارات بدون إيموجي — المالك طلب إزالتها نهائيًا */
+    return "";
   }
 
   /* ── Relative time ── */
@@ -87,7 +78,7 @@
 
   window.addEventListener('news-inbox',e=>{
     _notifs=_notifs.filter(n=>!n._news);
-    if(e.detail?.uid===window.currentUser?.uid)for(const n of e.detail.items||[])_notifs.push({id:'sqlnews_'+n.id,title:n.title,body:n.body+(n.removed?' (خبر محذوف)':''),data:{type:'news',sourceId:n.item_id},time:Date.parse(n.created_at),read:!!n.read_at,icon:'📰',_news:n.id});
+    if(e.detail?.uid===window.currentUser?.uid)for(const n of e.detail.items||[])_notifs.push({id:'sqlnews_'+n.id,title:n.title,body:n.body+(n.removed?' (خبر محذوف)':''),data:{type:'news',sourceId:n.item_id},time:Date.parse(n.created_at),read:!!n.read_at,_news:n.id});
     _notifs.sort((a,b)=>b.time-a.time);_renderNotifs();_updateProfileBadge();
   });
   async function _newsAction(n,action){
@@ -96,7 +87,7 @@
   }
   window.addEventListener('lectures-inbox',e=>{
     _notifs=_notifs.filter(n=>!n._lec);
-    if(e.detail?.uid===window.currentUser?.uid)for(const n of e.detail.items||[])_notifs.push({id:'sqllec_'+n.id,title:n.title,body:n.body+(n.removed?' (محاضرة محذوفة)':''),data:{type:'lectures',sourceId:n.item_id},time:Date.parse(n.created_at),read:!!n.read_at,icon:'📚',_lec:n.id});
+    if(e.detail?.uid===window.currentUser?.uid)for(const n of e.detail.items||[])_notifs.push({id:'sqllec_'+n.id,title:n.title,body:n.body+(n.removed?' (محاضرة محذوفة)':''),data:{type:'lectures',sourceId:n.item_id},time:Date.parse(n.created_at),read:!!n.read_at,_lec:n.id});
     _notifs.sort((a,b)=>b.time-a.time);_renderNotifs();_updateProfileBadge();
   });
   async function _lecAction(n,action){
@@ -105,7 +96,7 @@
   }
   window.addEventListener('exams-inbox',e=>{
     _notifs=_notifs.filter(n=>!n._exm);
-    if(e.detail?.uid===window.currentUser?.uid)for(const n of e.detail.items||[])_notifs.push({id:'sqlexm_'+n.id,title:n.title,body:n.body+(n.removed?' (امتحان محذوف)':''),data:{type:'exams',sourceId:n.item_id},time:Date.parse(n.created_at),read:!!n.read_at,icon:'📅',_exm:n.id});
+    if(e.detail?.uid===window.currentUser?.uid)for(const n of e.detail.items||[])_notifs.push({id:'sqlexm_'+n.id,title:n.title,body:n.body+(n.removed?' (امتحان محذوف)':''),data:{type:'exams',sourceId:n.item_id},time:Date.parse(n.created_at),read:!!n.read_at,_exm:n.id});
     _notifs.sort((a,b)=>b.time-a.time);_renderNotifs();_updateProfileBadge();
   });
   async function _exmAction(n,action){
@@ -114,7 +105,7 @@
   }
   window.addEventListener('sections-inbox',e=>{
     _notifs=_notifs.filter(n=>!n._sec);
-    if(e.detail?.uid===window.currentUser?.uid)for(const n of e.detail.items||[])_notifs.push({id:'sqlsec_'+n.id,title:n.title,body:n.body+(n.removed?' (سكشن محذوف)':''),data:{type:'sections',sourceId:n.item_id},time:Date.parse(n.created_at),read:!!n.read_at,icon:'🏫',_sec:n.id});
+    if(e.detail?.uid===window.currentUser?.uid)for(const n of e.detail.items||[])_notifs.push({id:'sqlsec_'+n.id,title:n.title,body:n.body+(n.removed?' (سكشن محذوف)':''),data:{type:'sections',sourceId:n.item_id},time:Date.parse(n.created_at),read:!!n.read_at,_sec:n.id});
     _notifs.sort((a,b)=>b.time-a.time);_renderNotifs();_updateProfileBadge();
   });
   async function _secAction(n,action){

@@ -133,7 +133,7 @@ export async function initFCM(uid, { app, db, getCurrentChatId } = {}) {
     //    لإعدادات أندرويد كان ناقصها من الأساس ──
     if (_fcmPermAsked !== "redirected") {
       const agreed = await window._appConfirm(
-        "تفعيل الإشعارات 🔔",
+        "تفعيل الإشعارات",
         "عشان توصلك الرسائل والتنبيهات الجديدة أول بأول، لازم تفعّل إذن الإشعارات. دوس \"تأكيد\" عشان تفعّله."
       );
       if (!agreed) return;
