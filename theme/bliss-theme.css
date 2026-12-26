@@ -891,3 +891,36 @@ html.theme-light #profInfoCard .pic-value.empty{
   --bt-shell-text:#f4f4f7;
   --bt-shell-warn:#ffd6d6;
 }
+
+/* ──────────────────────────────────────────────
+   17) كروت البروفايل التلاتة (تعيين صورة / تعديل بيانات / إعدادات)
+   المالك طلب: سطح البوابة الزجاجي نفسه (نفس لون الشفافية والضبابية)،
+   الأيقونات كريمي، ولمسة خفيفة جدًا تبرز الكروت التلاتة من غير ما تخرج عن البوابة.
+   اللمسة = شعرة حدود ذهبية + ظل البوابة، مفيش أي لون جديد برّه عيلة الذهبي.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-cream:#f4e8cc;
+}
+.prof-quick-btn{
+  background:var(--bt-glass-card);
+  border:1px solid var(--bt-gold-140);
+  border-radius:var(--bt-r-card);
+  box-shadow:var(--bt-shadow-card);
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft));
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft));
+  transition:transform .15s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.prof-quick-btn i{
+  color:var(--bt-cream);
+}
+.prof-quick-btn:active{
+  background:var(--bt-gold-soft);
+  border-color:var(--bt-gold-l);
+}
+html.theme-light .prof-quick-btn{
+  border-color:var(--bt-gold-140);
+  box-shadow:var(--bt-shadow-card);
+}
+html.theme-light .prof-quick-btn i{
+  color:var(--text);
+}
