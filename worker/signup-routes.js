@@ -107,12 +107,14 @@ export function buildMessage(to, link, fromAddr) {
     '--' + bnd + '--', ''].join('\r\n');
 }
 
-/* ── قناة الإرسال: Brevo أولًا (٣٠٠ رسالة/يوم في الخطة المجانية)، وجيميل احتياطي تلقائي ──
+/* ── قناة الإرسال: Brevo أولًا (سقفه ٣٠٠ رسالة/يوم في الخطة المجانية)، وجيميل احتياطي تلقائي ──
+   بنبعت من Brevo لحد ٢٩٨ رسالة في اليوم، وأي رسالة بعد كده تخرج من جيميل في نفس الطلب فورًا.
+   السبب: Brevo بعد سقفه بيدخل الرسالة طابور ويعيد إرسالها تاني يوم، ورابط التحقق صلاحيته ٣٠ دقيقة بس.
    لا شيء من هذا في الكود: BREVO_API_KEY و BREVO_SENDER (و BREVO_DAILY_CAP اختياري) في الـ Worker فقط.
    العدّاد لكل قناة ولكل يوم UTC في KV، فمع أول رسالة بعد منتصف الليل يرجع Brevo لوحده بلا أي تدخل. */
 const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
-const BREVO_DAILY_CAP_DEFAULT = 300;
-const BREVO_RESERVE = 10;      // آخر ١٠ رسائل في اليوم تبقى غير مستخدمة (هامش أمان على سقف Brevo)
+const BREVO_DAILY_CAP_DEFAULT = 300;   // سقف Brevo المجاني الفعلي
+const BREVO_SEND_LIMIT = 298;          // بنوقف Brevo عند ٢٩٨ رسالة، فما نوصلش لسقفه أصلًا (هامش ٢ رسالة)
 const BREVO_BACKOFF_S = 600;   // بعد أي فشل: نتجاهل Brevo ١٠ دقائق ثم نحاول تلقائيًا من جديد
 const DAY_TTL_S = 172800;
 
@@ -131,7 +133,8 @@ export async function mailState(env, now = Date.now()) {
   const [b, g, backoff] = await Promise.all([
     kvRead(env, mailKey('brevo', day)), kvRead(env, mailKey('gmail', day)), kvRead(env, 'mail:brevo:backoff')]);
   const rawCap = Number(env.BREVO_DAILY_CAP || BREVO_DAILY_CAP_DEFAULT);
-  const cap = Math.max(0, (Number.isFinite(rawCap) && rawCap > 0 ? rawCap : BREVO_DAILY_CAP_DEFAULT) - BREVO_RESERVE);
+  const brevoCap = Number.isFinite(rawCap) && rawCap > 0 ? rawCap : BREVO_DAILY_CAP_DEFAULT;
+  const cap = Math.max(0, Math.min(brevoCap, BREVO_SEND_LIMIT));
   return { day, brevo: Number(b) || 0, gmail: Number(g) || 0, backoff: !!backoff, cap };
 }
 

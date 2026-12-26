@@ -6,7 +6,7 @@ const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const pem = privateKey.export({ type: 'pkcs8', format: 'pem' });
 const SA = JSON.stringify({ client_email: 'sa@x', private_key: pem });
 const DAY = Date.UTC(2026, 11, 25, 12, 0, 0); // 2026-12-25T12:00Z
-const CAP = 300 - 10;                          // السقف ناقص هامش الأمان
+const CAP = 298;                              // سقف الإرسال من Brevo (سقف Brevo ٣٠٠، بنقف قبله بـ٢)
 
 function kv(seed = {}) {
   const store = new Map(Object.entries(seed));
@@ -91,6 +91,34 @@ test('one below the cap still goes through Brevo', async () => {
   const r = await m.sendMail(env, f, 'a@b.com', 'https://s/#signup=x', DAY);
   assert.deepEqual(r, { channel: 'brevo', sentToday: CAP });
   assert.equal(log.gmail.length, 0);
+});
+
+test('٢٩٨ هي الحد: الرسالة ٢٩٨ تخرج من Brevo، واللي بعدها تروح جيميل فورًا بلا طابور', async () => {
+  const m = await mod(); m._clearTokenCache();
+  // عند ٢٩٧: الرسالة دي هي رقم ٢٩٨ وتخرج من Brevo
+  const env = mkEnv({ kv: kv({ 'mail:brevo:2026-12-25': '297' }) });
+  const first = mkFetch();
+  const r1 = await m.sendMail(env, first.f, 'a@b.com', 'https://s/#signup=x', DAY);
+  assert.deepEqual(r1, { channel: 'brevo', sentToday: 298 });
+  assert.equal(first.log.brevo.length, 1); assert.equal(first.log.gmail.length, 0);
+  assert.equal(env.FLAGS.store.get('mail:brevo:2026-12-25'), '298');
+  // والرسالة اللي بعدها (العدّاد بقى ٢٩٨) تروح جيميل في نفس الطلب، وBrevo مايتنادىش خالص
+  const second = mkFetch();
+  const r2 = await m.sendMail(env, second.f, 'c@d.com', 'https://s/#signup=y', DAY);
+  assert.deepEqual(r2, { channel: 'gmail', sentToday: 1 });
+  assert.equal(second.log.brevo.length, 0); assert.equal(second.log.gmail.length, 1);
+  assert.equal(env.FLAGS.store.get('mail:brevo:2026-12-25'), '298');
+  assert.equal(env.FLAGS.store.get('mail:gmail:2026-12-25'), '1');
+});
+
+test('BREVO_DAILY_CAP يقلّل السقف لو حبيت، ومايقدرش يعدّي ٢٩٨', async () => {
+  const m = await mod(); m._clearTokenCache();
+  const low = await m.mailState(mkEnv({ env: { BREVO_DAILY_CAP: '120' } }), DAY);
+  assert.equal(low.cap, 120);
+  const high = await m.mailState(mkEnv({ env: { BREVO_DAILY_CAP: '500' } }), DAY);
+  assert.equal(high.cap, 298);
+  const dflt = await m.mailState(mkEnv(), DAY);
+  assert.equal(dflt.cap, 298);
 });
 
 test('a new UTC day returns to Brevo on its own (yesterday full, today empty)', async () => {
