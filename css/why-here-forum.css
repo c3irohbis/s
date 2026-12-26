@@ -4,11 +4,11 @@
 
 /* أيقونة الكارت في شبكة المنتدى — طابع غامض وجذاب */
 .forum-card-icon--whyhere {
-  background: linear-gradient(160deg, #c9a6ff 0%, #7c3aed 55%, #2e1065 100%);
+  background: linear-gradient(160deg, var(--bt-hex-c9a6ff) 0%, var(--bt-hex-7c3aed) 55%, var(--bt-hex-2e1065) 100%);
   box-shadow:
-    0 2px 6px rgba(124,58,237,.35),
-    inset 0 1px 0 rgba(255,255,255,.35),
-    inset 0 -4px 6px rgba(0,0,0,.25);
+    0 2px 6px var(--bt-x-124-58-237-350),
+    inset 0 1px 0 var(--bt-w-350),
+    inset 0 -4px 6px var(--bt-k-250);
 }
 
 /* توهج بنفسجي خفيف حوالين الكارت نفسه لإحساس أعمق بالغموض */
@@ -20,12 +20,12 @@
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: radial-gradient(120% 120% at 20% 0%, rgba(124,58,237,.16), transparent 60%);
+  background: radial-gradient(120% 120% at 20% 0%, var(--bt-x-124-58-237-160), transparent 60%);
   pointer-events: none;
 }
 .forum-section-card:has(.forum-card-icon--whyhere):hover {
-  border-color: rgba(167,139,250,.35);
-  box-shadow: 0 10px 28px rgba(124,58,237,.18), inset 0 1px 0 rgba(255,255,255,.12);
+  border-color: var(--bt-violet-a-350);
+  box-shadow: 0 10px 28px var(--bt-x-124-58-237-180), inset 0 1px 0 var(--bt-w-120);
 }
 
 /* الصفحة تفتح Full Screen فوق كل حاجة في الموقع */
