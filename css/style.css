@@ -4472,3 +4472,13 @@ html:not(.theme-light) .upd-card {
 html:not(.theme-light) .um-search-inp {
   -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
 }
+
+/* ── تجربة الزجاج في الوضع الداكن: زرار تسجيل الخروج (وأي سطح زجاجي) أبيض شفاف 0.12
+     بدل الأسود، مع blur أعلى وحد أبيض رفيع — زي اللي عمر طلبه. الفاتح ما يتأثرش. ── */
+html:not(.theme-light) { --glass-a: .12 !important; }
+html:not(.theme-light) #logoutBtnProfile {
+  background: rgba(255,255,255,.12) !important;
+  -webkit-backdrop-filter: blur(20px) !important; backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  color: var(--text) !important;
+}
