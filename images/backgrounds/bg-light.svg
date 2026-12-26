@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="l0" cx="0" cy="0" r="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dcc583" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#dcc583" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lb0" cx="0" cy="0" r="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffaf0" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#fffaf0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="l1" cx="600" cy="0" r="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dcc583" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#dcc583" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lb1" cx="600" cy="0" r="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffaf0" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#fffaf0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="l2" cx="0" cy="600" r="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dcc583" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#dcc583" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lb2" cx="0" cy="600" r="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffaf0" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#fffaf0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="l3" cx="600" cy="600" r="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dcc583" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#dcc583" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lb3" cx="600" cy="600" r="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffaf0" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#fffaf0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" fill="#f5ecd4"/>
+  <rect width="600" height="600" fill="url(#l0)"/>
+  <rect width="600" height="600" fill="url(#l1)"/>
+  <rect width="600" height="600" fill="url(#l2)"/>
+  <rect width="600" height="600" fill="url(#l3)"/>
+  <rect width="600" height="600" fill="url(#lb0)"/>
+  <rect width="600" height="600" fill="url(#lb1)"/>
+  <rect width="600" height="600" fill="url(#lb2)"/>
+  <rect width="600" height="600" fill="url(#lb3)"/>
+</svg>

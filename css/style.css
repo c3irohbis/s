@@ -4482,3 +4482,15 @@ html:not(.theme-light) #logoutBtnProfile {
   border: 1px solid rgba(255,255,255,.18) !important;
   color: var(--text) !important;
 }
+
+/* ── خلفية الموقع: صورتين من عمر، cover بدون تكرار وثابتة ── */
+body {
+  background-image: url("../images/backgrounds/bg-light.webp");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+html:not(.theme-light) body {
+  background-image: url("../images/backgrounds/bg-dark.webp");
+}
