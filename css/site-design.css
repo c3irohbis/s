@@ -47,7 +47,7 @@
 #siteDesignModal .sd-lbl{font-size:12px;color:var(--sdp-muted);margin-bottom:6px}
 #siteDesignModal .sd-stripes{position:relative;height:96px;border-radius:12px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--bt-hex-c9a96e) 0 20px,var(--bt-blue) 20px 40px,var(--bt-hex-22c55e) 40px 60px,var(--bt-hex-ef4444) 60px 80px)}
 #siteDesignModal .sd-ov{position:absolute;top:8px;width:28%;height:80px;border-radius:10px;background:rgba(var(--g-bg-rgb), var(--glass-a))}
-#siteDesignModal .sd-lock{display:flex;align-items:center;gap:10px;background:var(--t-card);border:1px solid var(--t-border);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+#siteDesignModal .sd-lock{display:flex;align-items:center;gap:10px;background:var(--sdp-tile);border:1px solid var(--sdp-border);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 #siteDesignModal .sd-lock.locked{border-color:var(--bt-hex-ef4444)}
 #siteDesignModal .sd-lock-txt{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px}
 #siteDesignModal .sd-lock-txt span{font-size:12px;opacity:.75}
