@@ -4,6 +4,8 @@
 const LINK_BASE_DEFAULT = 'https://c3irohbis.github.io/s/';
 const SENDER_NAME = 'منتدى الجامعة';
 const SUBJECT = 'رابط تأكيد بريدك في منتدى الجامعة';
+/* صورة الهيدر: شعار الموقع نفسه على نفس الدومين، صغيرة وثابتة (بدون أي تتبع) */
+const BRAND_IMG = 'https://c3irohbis.github.io/s/images/email-header.png';
 const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 const enc = new TextEncoder();
 const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -85,6 +87,9 @@ export function buildContent(to, link) {
     'إذا لم تطلب إنشاء حساب، تجاهل هذه الرسالة. لن يُنشأ أي حساب ولن يُحفظ أي شيء، ويُحذف الطلب تلقائيًا.', '',
     'منتدى الجامعة'].join('\r\n');
   const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><body style="margin:0;padding:16px;background:#ffffff"><div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.9;color:#222;max-width:520px">'
+    + '<div style="background:#f7f1e1;border-radius:12px;padding:10px 8px;margin:0 0 16px">'
+    + '<img src="' + BRAND_IMG + '" alt="منتدى الجامعة" width="300" height="80" style="display:block;width:300px;max-width:100%;height:auto;border:0;margin:0 auto">'
+    + '</div>'
     + '<p>مرحبًا،</p>'
     + '<p>وصلنا طلب لإنشاء حساب في منتدى الجامعة بهذا البريد الإلكتروني (<span dir="ltr">' + escHtml(to) + '</span>).</p>'
     + '<p>لتأكيد بريدك وإكمال إنشاء الحساب، اضغط على الزر، ثم ارجع للمتصفح اللي بدأت منه التسجيل:</p>'

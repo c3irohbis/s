@@ -178,7 +178,10 @@ test('mail is multipart plain+html with transactional headers, visible matching 
   const parts = m.split(/--b_[A-Za-z0-9_-]+/).slice(1, 3).map(p => Buffer.from(p.split('base64\r\n\r\n')[1].replace(/\r\n/g, ''), 'base64').toString());
   assert.ok(parts[0].includes(link) && parts[0].includes('a+b@example.com'));
   assert.ok(parts[1].split(link).length - 1 >= 3);   // button href, visible text, href of visible link
-  assert.doesNotMatch(parts[1], /<img|track|pixel/i);
+  // صورة الهيدر الوحيدة: شعار الموقع على نفس الدومين، بنص بديل، من غير أي بكسل تتبع
+  assert.equal((parts[1].match(/<img/g) || []).length, 1, 'one brand image only');
+  assert.match(parts[1], /<img [^>]*src="https:\/\/c3irohbis\.github\.io\/s\/images\/email-header\.png"[^>]*alt="منتدى الجامعة"/);
+  assert.doesNotMatch(parts[1], /width="1"|height="1"|track|pixel/i);
 });
 
 test('diagnostics: outcome and a sanitized code are recorded, never the email or token', async () => {
