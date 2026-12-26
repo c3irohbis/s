@@ -1520,3 +1520,129 @@ textarea.inp{
   background:var(--bt-glass-sheet) !important;
   border-color:var(--bt-glass-line) !important;
 }
+
+/* ──────────────────────────────────────────────
+   35) زجاج بلا لون — الوضع الغامق (تصميم عمر النهائي)
+   ضبابية فقط فوق صورة عمر: صفر تعبئة، صفر حدود، صفر لمعان، صفر ظل،
+   والنص كله أبيض عشان يفضل مقروء من غير أي طبقة لون.
+   الوضع الفاتح زي ما هو بالحرف.
+   ────────────────────────────────────────────── */
+html:not(.theme-light){
+  /* الخلفية: صورة عمر، بدون سكريم ولا تلاشي */
+  --bt-page-photo:url("../images/backgrounds/bg-night.webp");
+  --bt-page-scrim:transparent;
+  --bt-topfade:transparent;
+
+  /* الزجاج: ضبابية واحدة مشتركة (26px + 100%) وتعبئة شفافة تمامًا */
+  --bt-glass-fill:transparent;
+  --bt-glass-filter:blur(26px) saturate(100%);
+  --bt-glass-sat:100%;
+  --bt-sat:100%;
+  --bt-blur:26px; --bt-blur-soft:26px; --bt-blur-card:26px; --bt-blur-sheet:26px;
+
+  --bt-glass-card:transparent;
+  --bt-glass-card2:transparent;
+  --bt-glass-sheet:transparent;
+  --bt-glass-bar:transparent;
+  --bt-glass-field:transparent;
+  --bt-glass-field-line:transparent;
+  --bt-glass-line:transparent;
+  --bt-glass-hi:transparent;
+  --bt-glass-scrim:transparent;
+  --bt-glass-btn:transparent;
+  --bt-glass-btn-border:transparent;
+  --bt-glass-clear:transparent;
+  --bt-glass-clear-border:transparent;
+  --bt-shadow-card:none;
+  --bt-shadow-sheet:none;
+  --bt-shadow-bar:none;
+
+  /* تعبئات الموقع القديمة — نفس الأسطح بس من غير لون */
+  --glass-a:0;
+
+  /* النص: كله أبيض على الزجاج */
+  --muted:rgba(255,255,255,.92);
+  --bt-muted:rgba(255,255,255,.92);
+  --av-sub:rgba(255,255,255,.9);
+  --av-ph:rgba(255,255,255,.72);
+}
+
+/* الخلفية: الصورة على الصفحة نفسها كمان، وإلا لون html المصمت بيغطيها */
+html:not(.theme-light),
+html:not(.theme-light) body{
+  background-color:transparent !important;
+}
+html:not(.theme-light) body{
+  background-position:center top, center center, center 8% !important;
+  background-attachment:scroll, scroll, scroll !important;
+}
+
+/* (أ) الأسطح الكبيرة: شفافة بالكامل + الضبابية المشتركة */
+html:not(.theme-light) :is(
+  .card,.item-card,.lib-item-card,.lib-subject-card,.news-card,.user-card,.stat-card,
+  .rpt-report-card,.panel-sec,.owner-collapse-item,.owner-collapse-inner,.md-subject-card,
+  .md-item-card,.qn-card,.upd-card,.dc-card,.apk-card,.lp-box,.av-card,.forum-card,.sht-card,
+  .att-card,.grades-card,.sheet,.ins-sheet,.md-sheet,.ss-sheet,.tf-sheet,.sht-sheet,.aa-sheet,
+  .mil-sheet,.grades-sheet,.grades-ref-sheet,.lf-sheet,.nsm-sheet,.lf-modal,.sht-confirm-box,
+  .req-popup,.pic-ctx-menu,.msg-ctx-menu,.chat-header,.um-header,.panel-topbar,.smod-header,
+  .toast,.modal,.att-popup,.att-schedule-modal,.rpt-card,.fwd-card,.fwd-preview-box,
+  .chat-bg-panel,.empty-state,.dms-search-bar,.dms-archive-box,.dms-conv-item,.att-owner-toprow,
+  .owner-hero,.header-pill,.back-arrow,.call-circle,.bar-main,.topbar,.bottom-nav,#settingsSheet,
+  .dms-fab-btn
+){
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+
+/* (ب) الحقول والأزرار الثانوية والشرائح الصغيرة: شفافة بدون ضبابية إضافية */
+html:not(.theme-light) :is(
+  .btn-dark,.btn.btn-dark,.inp,select.inp,textarea.inp,.chat-input,.chat-bg-tab,
+  .rpt-admin-tab,.rpt-reason-btn,.reaction-btn,.smod-close,.rpt-close-btn,.fwd-close-btn,
+  .pvm-close-btn,.att-modal-close,.notif-bell-btn,.att-switch-track,.um-search-wrap,
+  .search-box,.topbar-search,.dms-search-inp,.poll-inp,.poll-opt-inp
+){
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+
+/* (ج) الطبقات الخلفية للنوافذ: بدون لون، والضبابية هي اللي بتعزل النافذة */
+html:not(.theme-light) :is(#modalBackdrop,#fwdBackdrop,.att-popup-backdrop,.pvm-backdrop,.rpt-backdrop,#settingsModal){
+  background:transparent !important;
+  background-image:none !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}
+
+/* (د) حاويات الصفحات: شفافة عشان الصورة تبان من أول يوم */
+html:not(.theme-light) :is(.page,#page-chat,#page-login,.phone,.phone.has-bg){
+  background:transparent !important;
+  background-image:none !important;
+}
+
+/* (هـ) قوائم النقر اليمين — كانت تدرّج غامق */
+html:not(.theme-light) #userContextMenu.ucm{
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+
+/* (و) نص رفيع كان بيفضل غامق فوق الصورة */
+html:not(.theme-light) :is(
+  .att-popup-sub,.att-days-selected-count,#attSelectedCount,.label,
+  #apkPromptStatusText,#updNextNum,.att-owner-toprow-label
+){
+  color:rgba(255,255,255,.9) !important;
+}
+html:not(.theme-light) input::placeholder,
+html:not(.theme-light) textarea::placeholder{
+  color:rgba(255,255,255,.72) !important;
+}
