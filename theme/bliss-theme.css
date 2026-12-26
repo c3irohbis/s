@@ -1265,3 +1265,25 @@ html.theme-light{
     --bt-border-card:color-mix(in srgb, var(--t-border,#d4bd85) 18%, rgba(0,0,0,.10));
   }
 }
+
+/* ──────────────────────────────────────────────
+   31) hover وhover-border → البوابة
+   نفس قاعدة باقي المفاتيح: اللون المحفوظ بيحدد الصبغة، والبوابة بتحتفظ
+   بالشفافية وحد أدنى للإضاءة (خلط مع أبيض/أسود) فمستحيل يطلع hover مصمت
+   أو كريمي. hover الحدود بيغذي حدود الكروت عند المرور، وhover الأزرار
+   بيغذي خلفية الصفوف وأزرار النافذة.
+   ────────────────────────────────────────────── */
+@supports (color:color-mix(in srgb, red 50%, transparent)){
+  :root{
+    --bt-hover-fill:color-mix(in srgb, var(--t-hover,#212123) 18%, var(--bt-w-60));
+    --bt-border-card-hover:color-mix(in srgb, var(--t-hover-border,#c4a96a) 70%, rgba(255,255,255,.35));
+  }
+  html.theme-light{
+    --bt-hover-fill:color-mix(in srgb, var(--t-hover,#e6d7aa) 18%, rgba(0,0,0,.06));
+    --bt-border-card-hover:color-mix(in srgb, var(--t-hover-border,#c4a96a) 70%, rgba(0,0,0,.35));
+  }
+}
+@media (hover:hover){
+  .dms-conv-item:hover,.dm-item:hover,.bch-call-row:hover{ background:var(--bt-hover-fill,var(--bt-glass-btn)) !important; }
+  #siteDesignModal .sd-b:hover,#siteDesignModal .sd-mode:hover,#siteDesignModal .sd-x:hover,#siteDesignModal .sd-swatch:hover{ background:var(--bt-hover-fill,var(--bt-glass-btn)) !important; border-color:var(--bt-border-card-hover,var(--sdp-border)) !important; }
+}
