@@ -350,19 +350,33 @@
 }
 .lp-scene.on .lp-floor-glow { opacity: 1; }
 
-/* تلميح */
+/* تلميح: الكلمة بتنوّر بنور الأبجورة نفسها، والنور الخفيف حوالينها هو اللي بيتنفس
+   (مش الكلمة نفسها، عشان تفضل مقروءة في كل لحظة) */
 .lp-hint {
   position: absolute; bottom: -46px; left: 50%; transform: translateX(-50%);
-  color: rgba(201,169,110,.55);
+  color: #f6dcab;
   font-size: .7rem; white-space: nowrap; letter-spacing: .5px;
   pointer-events: none;
-  animation: lpPulse 2s ease-in-out infinite;
   font-family: 'Cairo', sans-serif;
+  text-shadow:
+    0 0 5px rgba(255,201,120,.6),
+    0 0 14px rgba(255,176,84,.38),
+    0 0 28px rgba(255,150,60,.22);
 }
-@keyframes lpPulse {
-  0%,100% { opacity: .28; }
-  50%      { opacity: .8; }
+.lp-hint::before {
+  content: ''; position: absolute; z-index: -1;
+  left: 50%; top: 50%; transform: translate(-50%,-50%);
+  width: 200%; height: 330%; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255,198,118,.28), rgba(255,170,80,.10) 46%, transparent 72%);
+  filter: blur(2px);
+  animation: lpGlow 3.4s ease-in-out infinite;
+  pointer-events: none;
 }
+@keyframes lpGlow {
+  0%,100% { opacity: .6; }
+  50%     { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .lp-hint::before { animation: none; opacity: .85; } }
 
 /* ══ صندوق تسجيل الدخول ══ */
 .lp-box {
@@ -701,7 +715,13 @@ html.theme-light .av-modal { background: rgba(15,23,42,.45); }
 html.theme-light .gender-seg-track { background: rgba(0,0,0,.04); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
 html.theme-light .gender-seg-opt { color: #4b6283; }
 html.theme-light .gender-seg-header { color: var(--av-sub); }
-html.theme-light .lp-hint { color: #6b83a3; }
+html.theme-light .lp-hint {
+  color: #7a5314;
+  text-shadow: 0 0 6px rgba(255,255,255,.9), 0 1px 0 rgba(255,255,255,.55);
+}
+html.theme-light .lp-hint::before {
+  background: radial-gradient(ellipse at center, rgba(255,208,130,.6), rgba(255,190,100,.24) 46%, transparent 72%);
+}
 
 .gender-seg-header { display: flex; align-items: center; gap: 6px; }
 .av-en { font-size: 10px; opacity: .65; font-weight: 600; }
