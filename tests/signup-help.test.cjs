@@ -91,6 +91,7 @@ test('مقاسات الصور المكتوبة في الكود مطابقة لل
 });
 
 test('الصور التلاتة بتتسع في الكارت من غير سكرول (ارتفاع محدود)', () => {
-  assert.match(css, /\.sshelp-img\s*\{[^}]*height: 108px/);
-  assert.match(css, /\.sshelp-img\s*\{[^}]*object-fit: contain/);
+  assert.match(css, /\.sshelp-img\s*\{[^}]*height: clamp\(72px, 12\.5vh, 108px\)/);
+  assert.match(css, /\.sshelp-img\s*\{[^}]*max-width: 100%/);
+  assert.match(css, /\.sshelp-img\s*\{[^}]*margin: 0 auto/);
 });
