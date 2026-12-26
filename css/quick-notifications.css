@@ -14,8 +14,8 @@
   justify-content: center;
   padding: 24px;
   background: rgba(var(--g-bg-rgb), var(--glass-a));
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(var(--bt-blur-18)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-18)) saturate(160%);
   opacity: 0;
   pointer-events: none;
   transition: opacity .25s ease;

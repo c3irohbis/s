@@ -46,7 +46,7 @@
   position: relative;
   display: flex;
   background: var(--bt-w-60);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(var(--bt-blur-12));
   border: 1px solid var(--bt-gold-180);
   border-radius: 20px;
   padding: 5px;
@@ -202,7 +202,7 @@
     var(--bt-gold-200)  45%,
     transparent 100%);
   clip-path: polygon(36% 0%, 64% 0%, 100% 100%, 0% 100%);
-  filter: blur(9px);
+  filter: blur(var(--bt-blur-9));
   opacity: 0; transition: opacity 0.9s ease;
   pointer-events: none; z-index: 0;
 }
@@ -213,7 +213,7 @@
   position: absolute; top: 88px; left: 50%; transform: translateX(-50%);
   width: 130px; height: 130px;
   background: radial-gradient(var(--bt-gold-720), transparent 68%);
-  filter: blur(22px);
+  filter: blur(var(--bt-blur-22));
   opacity: 0; transition: opacity 0.9s ease;
   pointer-events: none; z-index: 0;
 }
@@ -368,7 +368,7 @@
   left: 50%; top: 50%; transform: translate(-50%,-50%);
   width: 200%; height: 330%; border-radius: 50%;
   background: radial-gradient(ellipse at center, var(--bt-x-255-198-118-280), var(--bt-x-255-170-80-100) 46%, transparent 72%);
-  filter: blur(2px);
+  filter: blur(var(--bt-blur-2));
   animation: lpGlow 3.4s ease-in-out infinite;
   pointer-events: none;
 }
@@ -386,7 +386,7 @@
   padding: 36px 28px;
   width: 340px;
   max-width: 100%;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(var(--bt-blur-16));
   opacity: 0;
   transform: translateY(28px) scale(0.95);
   pointer-events: none;
@@ -524,7 +524,7 @@ html.theme-light .gender-mid.female { box-shadow: 0 0 0 3px var(--bt-white), 0 0
 .av-sel[aria-expanded="true"] { border-color: var(--bt-gold-800); box-shadow: 0 0 0 3px var(--bt-gold-150); }
 .av-sheet { position: fixed; inset: 0; z-index: 2147483200; display: flex; align-items: flex-end; justify-content: center; font-family: inherit; }
 .av-sheet[hidden] { display: none; }
-.av-sheet-bd { position: absolute; inset: 0; background: var(--bt-k-550); backdrop-filter: blur(3px); opacity: 0; transition: opacity .22s; }
+.av-sheet-bd { position: absolute; inset: 0; background: var(--bt-k-550); backdrop-filter: blur(var(--bt-blur-3)); opacity: 0; transition: opacity .22s; }
 .av-sheet.open .av-sheet-bd { opacity: 1; }
 .av-sheet-panel { position: relative; width: 100%; max-width: 440px; max-height: 72vh; display: flex; flex-direction: column; direction: rtl; color: var(--bt-hex-e8edf5); background: var(--bt-hex-1c1c1e);
   border: 1px solid var(--bt-gold-350); border-bottom: 0; border-radius: 22px 22px 0 0; padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px));
@@ -591,7 +591,7 @@ html.theme-light .av-opt.on .av-opt-ck::after { background: var(--bt-hex-a88440)
   display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: 12px;
   font-size: 12.5px; line-height: 1.65; font-weight: 600;
   background: var(--bt-danger-100); border: 1px solid var(--bt-danger-320); color: var(--bt-danger-soft);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(var(--bt-blur-8)); backdrop-filter: blur(var(--bt-blur-8));
   animation: avShake .38s ease;
 }
 .av-alert svg { flex: none; margin-top: 2px; }
@@ -669,7 +669,7 @@ body.av-screen-open #page-login.active { display: none !important; }
   width: 100%; max-width: 410px; margin: auto; padding: 28px 24px 22px; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 12px;
   background: rgba(var(--g-card-rgb), var(--glass-a));
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(var(--bt-blur-16)); backdrop-filter: blur(var(--bt-blur-16));
   border: 1.5px solid var(--bt-gold-550); border-radius: 24px;
   box-shadow: 0 0 24px var(--bt-gold-280), 0 0 64px var(--bt-gold-100), inset 0 0 28px var(--bt-gold-40);
   animation: avIn .35s ease both;
@@ -680,7 +680,7 @@ body.av-screen-open #page-login.active { display: none !important; }
 .av-modal {
   position: fixed; inset: 0; z-index: 99995; direction: rtl; padding: 20px;
   display: flex; align-items: center; justify-content: center;
-  background: var(--bt-k-600); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: var(--bt-k-600); -webkit-backdrop-filter: blur(var(--bt-blur-6)); backdrop-filter: blur(var(--bt-blur-6));
 }
 html.theme-light .av-modal { background: var(--bt-x-15-23-42-450); }
 .av-chip {

@@ -13,8 +13,8 @@
   justify-content: center;
   padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
   background: rgba(var(--g-bg-rgb), calc(var(--glass-a) * .6));
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(var(--bt-blur-14)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-14)) saturate(160%);
   opacity: 0;
   pointer-events: none;
   transition: opacity .25s ease;
@@ -28,8 +28,8 @@
   padding: 22px 22px calc(20px + env(safe-area-inset-bottom, 0px) * 0);
   text-align: center;
   background: rgba(var(--g-card-rgb), var(--glass-a));
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(var(--bt-blur-24)) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-24)) saturate(170%);
   border: 1px solid var(--t-border);
   border-radius: 24px;
   box-shadow: 0 12px 40px var(--bt-k-450), inset 0 1px 0 var(--bt-w-100);
@@ -72,8 +72,8 @@
   object-fit: contain;
   border-radius: 50%;
   background: rgba(var(--g-card-rgb), var(--glass-a));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(var(--bt-blur-14));
+  -webkit-backdrop-filter: blur(var(--bt-blur-14));
   border: 1px solid var(--t-border);
   box-shadow: 0 4px 14px var(--bt-k-350);
   pointer-events: none;
@@ -102,8 +102,8 @@ body:has(#replyBar.show) .apk-mini{
   gap: 12px;
   text-align: start;
   background: rgba(var(--g-card-rgb), var(--glass-a));
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(var(--bt-blur-24)) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-24)) saturate(170%);
   border: 1px solid var(--t-border);
   border-radius: 20px;
   box-shadow: 0 12px 40px var(--bt-k-450), inset 0 1px 0 var(--bt-w-100);

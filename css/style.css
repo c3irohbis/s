@@ -112,8 +112,8 @@ body {
 .ian {
   display: flex; align-items: flex-start; gap: 12px;
   background: rgba(var(--g-bg2-rgb), var(--glass-a));
-  backdrop-filter: blur(36px) saturate(200%) brightness(1.1);
-  -webkit-backdrop-filter: blur(36px) saturate(200%) brightness(1.1);
+  backdrop-filter: blur(var(--bt-blur-36)) saturate(200%) brightness(1.1);
+  -webkit-backdrop-filter: blur(var(--bt-blur-36)) saturate(200%) brightness(1.1);
   border: 1px solid var(--bt-w-160);
   border-radius: 20px;
   padding: 13px 16px;
@@ -235,7 +235,7 @@ body {
 
 .topbar {
   position: sticky; top: 0; z-index: 60; height: var(--topbar-h);
-  background: var(--bt-w-70); backdrop-filter: blur(14px);
+  background: var(--bt-w-70); backdrop-filter: blur(var(--bt-blur-14));
   border-bottom: 1px solid var(--border);
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 16px; gap: 10px;
@@ -302,7 +302,7 @@ body {
 }
 .forum-section-card {
   background: var(--bt-w-45);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(var(--bt-blur-8)); -webkit-backdrop-filter: blur(var(--bt-blur-8));
   border: 1px solid var(--bt-w-100);
   border-radius: 18px; padding: 14px 12px 12px;
   cursor: pointer; transition: all .22s cubic-bezier(.34,1.1,.64,1);
@@ -484,7 +484,7 @@ body {
 
 .lib-subject-card {
   background: var(--bt-w-45);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(var(--bt-blur-8)); -webkit-backdrop-filter: blur(var(--bt-blur-8));
   border: 1px solid var(--bt-w-100);
   border-radius: 20px; padding: 16px 14px 14px;
   cursor: pointer;
@@ -709,8 +709,8 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
   display: flex; flex-direction: column; align-items: center;
   gap: 12px; padding: 32px 20px 24px;
   background: var(--bt-w-40);
-  backdrop-filter: blur(6px) saturate(160%);
-  -webkit-backdrop-filter: blur(6px) saturate(160%);
+  backdrop-filter: blur(var(--bt-blur-6)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-6)) saturate(160%);
   border: 1px solid var(--bt-w-120);
   border-radius: 32px; margin-bottom: 2px;
   box-shadow:
@@ -752,8 +752,8 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
   padding: 4px;
   border-radius: 50%;
   background: var(--bt-w-60);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--bt-blur-4));
+  -webkit-backdrop-filter: blur(var(--bt-blur-4));
   transition: transform .3s cubic-bezier(.34,1.4,.64,1);
 }
 .prof-avatar-ring::before {
@@ -801,7 +801,7 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
   position: absolute; top: 14px; left: 14px;
   width: 36px; height: 36px; border-radius: 50%;
   background: var(--bt-w-70);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(var(--bt-blur-8)); -webkit-backdrop-filter: blur(var(--bt-blur-8));
   border: 1px solid var(--bt-w-120);
   color: var(--muted); font-size: 15px;
   display: flex; align-items: center; justify-content: center;
@@ -840,8 +840,8 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
   margin: 14px 0 2px;
   padding: 4px 14px;
   background: var(--bt-w-40);
-  backdrop-filter: blur(6px) saturate(160%);
-  -webkit-backdrop-filter: blur(6px) saturate(160%);
+  backdrop-filter: blur(var(--bt-blur-6)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-6)) saturate(160%);
   border: 1px solid var(--bt-w-120);
   border-radius: 24px;
   box-shadow:
@@ -925,7 +925,7 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
   font-size: 11px; font-weight: 700; padding: 4px 12px;
   border-radius: 20px;
   background: var(--bt-w-50);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--bt-blur-4)); -webkit-backdrop-filter: blur(var(--bt-blur-4));
   border: 1px solid var(--bt-w-100);
   color: var(--muted);
   box-shadow: inset 0 1px 0 var(--bt-w-70);
@@ -938,7 +938,7 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
 /* ── Glass info-row ── */
 .info-row {
   background: var(--bt-w-40);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(var(--bt-blur-6)); -webkit-backdrop-filter: blur(var(--bt-blur-6));
   border: 1px solid var(--bt-w-120);
   border-radius: 18px; padding: 12px 16px;
   font-size: 13px; color: var(--muted);
@@ -978,7 +978,7 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
   border-radius: 22px; overflow: hidden;
   border: 1px solid var(--bt-w-100);
   background: var(--bt-w-40);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(var(--bt-blur-6)); -webkit-backdrop-filter: blur(var(--bt-blur-6));
   box-shadow:
     0 8px 32px var(--bt-w-20),
     0 1px 1px var(--bt-w-70) inset;
@@ -1044,8 +1044,8 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
 .bottom-nav {
   position:fixed; right:16px; left:16px; bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);
   width:auto; height:60px; margin:0 auto; max-width:420px;
-  background:var(--bt-w-70); backdrop-filter:blur(20px) saturate(180%);
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  background:var(--bt-w-70); backdrop-filter:blur(var(--bt-blur-20)) saturate(180%);
+  -webkit-backdrop-filter:blur(var(--bt-blur-20)) saturate(180%);
   border:1px solid var(--bt-w-140);
   border-radius:999px;
   box-shadow:0 10px 30px var(--bt-k-280), inset 0 1px 0 var(--bt-w-80);
@@ -1261,8 +1261,8 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
   display:flex; align-items:center; gap:12px;
   padding: 18px 16px 14px;
   background: rgba(var(--t-bg-rgb),0.85);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(var(--bt-blur-20)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-20)) saturate(180%);
   border-bottom: 1px solid var(--panel-border);
   flex-shrink:0;
   position:relative;
@@ -1422,8 +1422,8 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
 #page-ai-chat .bubble.me{
   background: var(--bt-x-61-156-240-180);
   border: 1px solid var(--bt-x-108-188-255-350);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(var(--bt-blur-8));
+  -webkit-backdrop-filter: blur(var(--bt-blur-8));
   color: var(--bt-hex-eaf4ff);
   box-shadow: none;
 }
@@ -1432,8 +1432,8 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
 .msg-ctx-menu {
   position: fixed; z-index: 9999;
   background: rgba(var(--g-card-rgb), var(--glass-a));
-  backdrop-filter: blur(40px) saturate(220%) brightness(1.08);
-  -webkit-backdrop-filter: blur(40px) saturate(220%) brightness(1.08);
+  backdrop-filter: blur(var(--bt-blur-40)) saturate(220%) brightness(1.08);
+  -webkit-backdrop-filter: blur(var(--bt-blur-40)) saturate(220%) brightness(1.08);
   border: 1px solid var(--bt-w-180);
   border-radius: 22px; padding: 8px;
   min-width: 0; width: auto;
@@ -1501,8 +1501,8 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
   display: flex; align-items: center; justify-content: center;
   gap: 4px; padding: 8px 12px;
   background: var(--bt-w-80);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(var(--bt-blur-20)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-20)) saturate(180%);
   border: 1px solid var(--bt-w-150);
   border-radius: 50px;
   margin: 0 6px 6px;
@@ -1571,7 +1571,7 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
   display: inline-flex; align-items: center; gap: 3px;
   padding: 3px 7px 3px 5px;
   background: var(--bt-w-80);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(var(--bt-blur-12)); -webkit-backdrop-filter: blur(var(--bt-blur-12));
   border: 1px solid var(--bt-w-130);
   border-radius: 20px; cursor: pointer;
   font-size: 15px; font-weight: 700;
@@ -1622,7 +1622,7 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
 /* Admin bg manager panel */
 .chat-bg-panel {
   background: var(--bt-w-40);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(var(--bt-blur-6)); -webkit-backdrop-filter: blur(var(--bt-blur-6));
   border: 1px solid var(--bt-w-100);
   border-radius: 18px; padding: 16px 18px;
   display: flex; flex-direction: column; gap: 10px;
@@ -1659,8 +1659,8 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
   padding: 8px 14px;
   background: var(--bt-gold-100);
   border-bottom: 1.5px solid var(--bt-gold-280);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(var(--bt-blur-10));
+  -webkit-backdrop-filter: blur(var(--bt-blur-10));
   cursor: pointer;
   position: relative;
   z-index: 8;
@@ -1712,8 +1712,8 @@ html.theme-light .pinned-bar-text { color: var(--bt-hex-1a2d47); }
 ══════════════════════════════════════════ */
 #notifSettingsModal {
   display: none; position: fixed; inset: 0; z-index: 10001;
-  background: var(--bt-k-650); backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: var(--bt-k-650); backdrop-filter: blur(var(--bt-blur-6));
+  -webkit-backdrop-filter: blur(var(--bt-blur-6));
   align-items: flex-end; justify-content: center;
 }
 #notifSettingsModal.open { display: flex; animation: nsm-in .22s ease; }
@@ -1850,8 +1850,8 @@ html.theme-light .pinned-bar-text { color: var(--bt-hex-1a2d47); }
   --panel-border:var(--t-border);
   display:flex; align-items:center; gap:8px; padding: 10px 14px 20px; flex-shrink:0;
   background: rgba(var(--t-bg-rgb),0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(var(--bt-blur-16));
+  -webkit-backdrop-filter: blur(var(--bt-blur-16));
 }
 
 .plus-btn{
@@ -2113,7 +2113,7 @@ html.theme-light .pinned-bar-text { color: var(--bt-hex-1a2d47); }
 
 .panel-topbar {
   position:sticky; top:0; z-index:60; height:58px;
-  background:var(--bt-w-70); backdrop-filter:blur(14px);
+  background:var(--bt-w-70); backdrop-filter:blur(var(--bt-blur-14));
   border-bottom:1px solid var(--border);
   display:flex; align-items:center; gap:12px; padding:0 16px;
 }
@@ -2281,7 +2281,7 @@ html.theme-light .pinned-bar-text { color: var(--bt-hex-1a2d47); }
 .rpt-backdrop {
   position: fixed; inset: 0; z-index: 9500;
   background: var(--bt-k-550);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(var(--bt-blur-14)); -webkit-backdrop-filter: blur(var(--bt-blur-14));
   display: flex; align-items: flex-end; justify-content: center;
   opacity: 0; pointer-events: none;
   transition: opacity .22s ease;
@@ -2291,8 +2291,8 @@ html.theme-light .pinned-bar-text { color: var(--bt-hex-1a2d47); }
 .rpt-card {
   width: 100%; max-width: 480px;
   background: rgba(var(--g-bg2-rgb), var(--glass-a));
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(var(--bt-blur-24)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-24)) saturate(180%);
   border: 1px solid var(--bt-w-130);
   border-radius: 28px 28px 0 0;
   padding: 20px 20px 32px;
@@ -2371,7 +2371,7 @@ html.theme-light .pinned-bar-text { color: var(--bt-hex-1a2d47); }
 #fwdBackdrop {
   position: fixed; inset: 0; z-index: 9600;
   background: var(--bt-k-550);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(var(--bt-blur-14)); -webkit-backdrop-filter: blur(var(--bt-blur-14));
   display: flex; align-items: flex-end; justify-content: center;
   opacity: 0; pointer-events: none;
   transition: opacity .22s ease;
@@ -2381,8 +2381,8 @@ html.theme-light .pinned-bar-text { color: var(--bt-hex-1a2d47); }
 #fwdCard {
   width: 100%; max-width: 480px;
   background: rgba(var(--g-bg2-rgb), var(--glass-a));
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(var(--bt-blur-24)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-24)) saturate(180%);
   border: 1px solid var(--bt-w-130);
   border-radius: 28px 28px 0 0;
   padding: 20px 20px 28px;
@@ -2554,14 +2554,14 @@ html.theme-light .pinned-bar-text { color: var(--bt-hex-1a2d47); }
 
 .modal-backdrop {
   position:fixed; inset:0; background:var(--bt-k-600);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(var(--bt-blur-12)); -webkit-backdrop-filter: blur(var(--bt-blur-12));
   display:none; align-items:center; justify-content:center;
   z-index:9000; padding:20px;
 }
 .modal-backdrop.show { display:flex; }
 .modal {
   background: var(--bt-w-50);
-  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(var(--bt-blur-20)) saturate(180%); -webkit-backdrop-filter: blur(var(--bt-blur-20)) saturate(180%);
   border: 1px solid var(--bt-w-140);
   border-radius: 28px; padding: 28px 22px;
   max-width: 340px; width: 100%;
@@ -2782,7 +2782,7 @@ html.theme-light .skel-base {
   opacity: 0; pointer-events: none;
   transform: scale(.93) translateY(-8px);
   transition: opacity .16s ease, transform .16s cubic-bezier(.34,1.56,.64,1);
-  backdrop-filter: blur(20px);
+  backdrop-filter: blur(var(--bt-blur-20));
 }
 .ucm.show { opacity: 1; pointer-events: all; transform: scale(1) translateY(0); }
 .ucm-item {
@@ -2799,7 +2799,7 @@ html.theme-light .skel-base {
 /* ── Profile View Modal Backdrop ── */
 .pvm-backdrop {
   position: fixed; inset: 0; z-index: 8000;
-  background: var(--bt-k-720); backdrop-filter: blur(8px);
+  background: var(--bt-k-720); backdrop-filter: blur(var(--bt-blur-8));
   display: flex; align-items: center; justify-content: center;
   padding: 16px;
   opacity: 0; pointer-events: none; transition: opacity .22s;
@@ -2809,7 +2809,7 @@ html.theme-light .skel-base {
 /* ── Modal Card ── */
 .pvm-card {
   background: var(--bt-w-40);
-  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(var(--bt-blur-20)) saturate(180%); -webkit-backdrop-filter: blur(var(--bt-blur-20)) saturate(180%);
   border: 1px solid var(--bt-w-120);
   border-radius: 32px; width: 100%; max-width: 385px;
   max-height: 88vh; overflow-y: auto; position: relative;
@@ -2905,7 +2905,7 @@ html.theme-light .skel-base {
 .pvm-stat-row {
   display: flex; align-items: center; justify-content: space-between;
   background: var(--bt-w-40);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--bt-blur-4)); -webkit-backdrop-filter: blur(var(--bt-blur-4));
   border: 1px solid var(--bt-w-100);
   border-radius: 14px; padding: 11px 14px; font-size: 13px;
   box-shadow: 0 2px 8px var(--bt-k-60), inset 0 1px 0 var(--bt-w-60);
@@ -2932,7 +2932,7 @@ html.theme-light .skel-base {
   flex: 1; padding: 12px 10px; border-radius: 16px;
   border: 1px solid var(--bt-w-120);
   background: var(--bt-w-40);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(var(--bt-blur-6)); -webkit-backdrop-filter: blur(var(--bt-blur-6));
   color: var(--text);
   font-family: inherit; font-size: 13px; font-weight: 700;
   cursor: pointer;
@@ -3026,7 +3026,7 @@ html.theme-light .skel-base {
 .um-header {
   display: flex; align-items: center; gap: 12px;
   padding: 0 16px; height: 62px; flex-shrink: 0;
-  background: var(--bt-w-70); backdrop-filter: blur(14px);
+  background: var(--bt-w-70); backdrop-filter: blur(var(--bt-blur-14));
   border-bottom: 1px solid var(--border);
   position: sticky; top: 0; z-index: 10;
 }
@@ -3106,9 +3106,9 @@ html.theme-light .skel-base {
   --glass-bg:         var(--bt-w-70);
   --glass-bg-heavy:   var(--bt-w-90);
   --glass-bg-light:   var(--bt-w-50);
-  --glass-blur:       saturate(180%) blur(24px);
-  --glass-blur-heavy: saturate(200%) blur(28px);
-  --glass-blur-soft:  saturate(160%) blur(16px);
+  --glass-blur:       saturate(180%) blur(var(--bt-blur-24));
+  --glass-blur-heavy: saturate(200%) blur(var(--bt-blur-28));
+  --glass-blur-soft:  saturate(160%) blur(var(--bt-blur-16));
   --glass-border:     var(--bt-w-80);
   --glass-border-gold:var(--bt-gold-180);
   --glass-highlight:  var(--bt-w-50);
@@ -3139,8 +3139,8 @@ html.theme-light .skel-base {
 ══════════════════════════════════════════ */
 .topbar {
   background: var(--bt-w-70) !important;
-  backdrop-filter: saturate(200%) blur(30px) !important;
-  -webkit-backdrop-filter: saturate(200%) blur(30px) !important;
+  backdrop-filter: saturate(200%) blur(var(--bt-blur-30)) !important;
+  -webkit-backdrop-filter: saturate(200%) blur(var(--bt-blur-30)) !important;
   border-bottom: 1px solid var(--bt-w-120) !important;
   box-shadow:
     0 8px 32px var(--bt-k-150),
@@ -3152,8 +3152,8 @@ html.theme-light .skel-base {
 ══════════════════════════════════════════ */
 .bottom-nav {
   background: var(--bt-w-70) !important;
-  backdrop-filter: saturate(200%) blur(30px) !important;
-  -webkit-backdrop-filter: saturate(200%) blur(30px) !important;
+  backdrop-filter: saturate(200%) blur(var(--bt-blur-30)) !important;
+  -webkit-backdrop-filter: saturate(200%) blur(var(--bt-blur-30)) !important;
   border-top: 1px solid var(--bt-w-120) !important;
   box-shadow:
     0 -4px 24px var(--bt-k-150),
@@ -3198,16 +3198,16 @@ html.theme-light .skel-base {
 
 .um-search-wrap {
   background: rgba(var(--g-bg-rgb), var(--glass-a)) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(var(--bt-blur-12)) !important;
+  -webkit-backdrop-filter: blur(var(--bt-blur-12)) !important;
   border-bottom: 1px solid var(--bt-w-50) !important;
 }
 
 /* UM full backdrop — translucent instead of solid */
 .um-backdrop {
   background: rgba(var(--t-deep-rgb),.72) !important;
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
+  backdrop-filter: blur(var(--bt-blur-6)) !important;
+  -webkit-backdrop-filter: blur(var(--bt-blur-6)) !important;
 }
 
 /* ══════════════════════════════════════════
@@ -3215,8 +3215,8 @@ html.theme-light .skel-base {
 ══════════════════════════════════════════ */
 .modal-backdrop {
   background: var(--bt-k-600) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(var(--bt-blur-10)) !important;
+  -webkit-backdrop-filter: blur(var(--bt-blur-10)) !important;
 }
 
 .modal {
@@ -3266,8 +3266,8 @@ html.theme-light .skel-base {
 ══════════════════════════════════════════ */
 .date-divider span {
   background: rgba(var(--t-deep-rgb),.55) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
+  backdrop-filter: blur(var(--bt-blur-10)) !important;
+  -webkit-backdrop-filter: blur(var(--bt-blur-10)) !important;
   border: 1px solid var(--bt-w-150) !important;
 }
 
@@ -3279,14 +3279,14 @@ html.theme-light .skel-base {
 .chat-back-btn:hover,
 .icon-btn:hover {
   background: var(--bt-w-120) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(var(--bt-blur-8)) !important;
+  -webkit-backdrop-filter: blur(var(--bt-blur-8)) !important;
 }
 
 .req-card:hover {
   background: var(--bt-w-60) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(var(--bt-blur-8)) !important;
+  -webkit-backdrop-filter: blur(var(--bt-blur-8)) !important;
 }
 
 .search-user-card:hover {
@@ -3312,8 +3312,8 @@ html.theme-light .skel-base {
 @media (max-width: 640px) {
   .chat-header {
     background: rgba(var(--t-bg-rgb),0.85) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    backdrop-filter: blur(var(--bt-blur-20)) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(var(--bt-blur-20)) saturate(180%) !important;
   }
 }
 
@@ -3321,7 +3321,7 @@ html.theme-light .skel-base {
    ANDROID / LOW-POWER FALLBACK
    @media not supports backdrop-filter
 ══════════════════════════════════════════ */
-@supports not (backdrop-filter: blur(1px)) {
+@supports not (backdrop-filter: blur(var(--bt-blur-1))) {
   .chat-header,
   .topbar,
   .bottom-nav {
@@ -3365,8 +3365,8 @@ html.theme-light .skel-base {
 .bio-cards { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
 .bio-card {
   background: var(--bt-w-40);
-  backdrop-filter: blur(6px) saturate(150%);
-  -webkit-backdrop-filter: blur(6px) saturate(150%);
+  backdrop-filter: blur(var(--bt-blur-6)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-6)) saturate(150%);
   border: 1px solid var(--bt-w-120);
   border-radius: 24px; padding: 18px 18px 14px;
   display: flex; flex-direction: column; gap: 0;
@@ -3419,7 +3419,7 @@ html.theme-light .skel-base {
 .bio-card-bio {
   font-size: 13px; color: var(--bt-x-232-237-245-850); line-height: 1.7;
   background: var(--bt-w-30);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--bt-blur-4)); -webkit-backdrop-filter: blur(var(--bt-blur-4));
   border-radius: 14px; padding: 12px 14px; min-height: 48px;
   border: 1px solid var(--bt-w-70);
   box-shadow: inset 0 1px 0 var(--bt-w-40);
@@ -3429,7 +3429,7 @@ html.theme-light .skel-base {
 ══════════════════════════════════════════ */
 #tab-profile .card {
   background: var(--bt-w-40);
-  backdrop-filter: blur(6px) saturate(150%); -webkit-backdrop-filter: blur(6px) saturate(150%);
+  backdrop-filter: blur(var(--bt-blur-6)) saturate(150%); -webkit-backdrop-filter: blur(var(--bt-blur-6)) saturate(150%);
   border: 1px solid var(--bt-w-120);
   border-radius: 26px;
   box-shadow:
@@ -3457,7 +3457,7 @@ html.theme-light .skel-base {
 }
 #tab-profile .inp, #spanel-account .inp {
   background: var(--bt-w-40);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--bt-blur-4)); -webkit-backdrop-filter: blur(var(--bt-blur-4));
   border: 1px solid var(--bt-w-120);
   border-radius: 16px;
   color: var(--text);
@@ -3482,14 +3482,14 @@ html.theme-light .skel-base {
 #tab-profile .btn:active, #spanel-account .btn:active { transform: scale(.97); }
 #tab-profile .btn-dark, #spanel-account .btn-dark {
   background: var(--bt-w-50);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--bt-blur-4)); -webkit-backdrop-filter: blur(var(--bt-blur-4));
   border: 1px solid var(--bt-w-120);
   color: var(--text); box-shadow: inset 0 1px 0 var(--bt-w-60);
 }
 #tab-profile .btn-dark:hover, #spanel-account .btn-dark:hover { background: var(--bt-w-90); border-color: var(--bt-w-200); }
 #logoutBtnProfile {
   background: var(--bt-w-40) !important;
-  backdrop-filter: blur(4px) !important; -webkit-backdrop-filter: blur(4px) !important;
+  backdrop-filter: blur(var(--bt-blur-4)) !important; -webkit-backdrop-filter: blur(var(--bt-blur-4)) !important;
   border: 1px solid var(--bt-w-100) !important;
   color: var(--bt-x-232-237-245-700) !important;
   border-radius: 18px !important;
@@ -3512,7 +3512,7 @@ html.theme-light .skel-base {
 .upload-progress-card {
   display: flex; flex-direction: column; gap: 9px;
   background: var(--bt-w-50);
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(var(--bt-blur-8)); -webkit-backdrop-filter: blur(var(--bt-blur-8));
   border: 1px solid var(--bt-w-130);
   border-radius: 18px; padding: 13px 15px;
   min-width: 240px; max-width: 310px;
@@ -3700,8 +3700,8 @@ html.theme-light .skel-base {
   display: none;
   position: fixed; inset: 0; z-index: 10002;
   background: var(--bt-k-500);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(var(--bt-blur-18)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-18)) saturate(180%);
   align-items: flex-end; justify-content: center;
 }
 #notifPanelBackdrop.np-open {
@@ -3718,8 +3718,8 @@ html.theme-light .skel-base {
   max-height: 90vh;
   display: flex; flex-direction: column;
   background: rgba(var(--g-bg2-rgb), var(--glass-a));
-  backdrop-filter: saturate(200%) blur(40px);
-  -webkit-backdrop-filter: saturate(200%) blur(40px);
+  backdrop-filter: saturate(200%) blur(var(--bt-blur-40));
+  -webkit-backdrop-filter: saturate(200%) blur(var(--bt-blur-40));
   border: 1px solid var(--bt-w-130);
   border-bottom: none;
   border-radius: 28px 28px 0 0;
@@ -3759,7 +3759,7 @@ html.theme-light .skel-base {
   border-radius: 50%; font-size: 15px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
   transition: all .18s; flex-shrink: 0;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(var(--bt-blur-8));
 }
 .np-close-btn:hover { background: var(--bt-w-180); color: var(--text); }
 
@@ -4285,8 +4285,8 @@ html.theme-light .poll-opt-inp::placeholder   { color: var(--bt-x-80-100-130-500
   border: 1px solid var(--bt-w-130);
   border-radius: 20px;
   box-shadow: 0 24px 64px var(--bt-k-800), 0 1px 0 var(--bt-w-70) inset;
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(var(--bt-blur-24)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-24)) saturate(180%);
   display: none;
   flex-direction: column;
   overflow: hidden;
@@ -4466,11 +4466,11 @@ html:not(.theme-light) .req-popup,
 html:not(.theme-light) #notifPanelSheet,
 html:not(.theme-light) .tf-sheet,
 html:not(.theme-light) .upd-card {
-  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(var(--bt-blur-20)); backdrop-filter: blur(var(--bt-blur-20));
   outline: 1px solid var(--bt-w-180); outline-offset: -1px;
 }
 html:not(.theme-light) .um-search-inp {
-  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(var(--bt-blur-20)); backdrop-filter: blur(var(--bt-blur-20));
 }
 
 /* ── تجربة الزجاج في الوضع الداكن: زرار تسجيل الخروج (وأي سطح زجاجي) أبيض شفاف 0.12
@@ -4478,7 +4478,7 @@ html:not(.theme-light) .um-search-inp {
 html:not(.theme-light) { --glass-a: .12 !important; }
 html:not(.theme-light) #logoutBtnProfile {
   background: var(--bt-w-60) !important;
-  -webkit-backdrop-filter: blur(24px) !important; backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(var(--bt-blur-24)) !important; backdrop-filter: blur(var(--bt-blur-24)) !important;
   border: 1px solid var(--bt-w-180) !important;
   color: var(--text) !important;
 }

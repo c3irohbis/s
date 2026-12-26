@@ -924,3 +924,30 @@ html.theme-light .prof-quick-btn{
 html.theme-light .prof-quick-btn i{
   color:var(--text);
 }
+
+/* ──────────────────────────────────────────────
+   18) قيم الضبابية (blur)
+   كل blur(Npx) كان مكتوب في أي ملف ستايل بقى blur(var(--bt-blur-N)) بنفس القيمة.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-blur-1:1px;
+  --bt-blur-10:10px;
+  --bt-blur-12:12px;
+  --bt-blur-14:14px;
+  --bt-blur-16:16px;
+  --bt-blur-18:18px;
+  --bt-blur-2:2px;
+  --bt-blur-20:20px;
+  --bt-blur-22:22px;
+  --bt-blur-24:24px;
+  --bt-blur-28:28px;
+  --bt-blur-3:3px;
+  --bt-blur-30:30px;
+  --bt-blur-36:36px;
+  --bt-blur-4:4px;
+  --bt-blur-40:40px;
+  --bt-blur-5:5px;
+  --bt-blur-6:6px;
+  --bt-blur-8:8px;
+  --bt-blur-9:9px;
+}

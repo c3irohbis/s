@@ -6,7 +6,7 @@
 .att-popup-backdrop {
   position: fixed; inset: 0; z-index: 99998;
   background: var(--bt-k-550);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--bt-blur-4));
   display: flex; align-items: center; justify-content: center;
   opacity: 0; visibility: hidden; pointer-events: none;
   transition: opacity .25s ease, visibility .25s ease;
@@ -17,7 +17,7 @@
 .att-popup {
   width: 100%; max-width: 380px;
   background: rgba(var(--g-card2-rgb), var(--glass-a));
-  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(var(--bt-blur-24)); -webkit-backdrop-filter: blur(var(--bt-blur-24));
   border: 1px solid var(--bt-w-120);
   border-radius: 22px;
   padding: 24px 20px;

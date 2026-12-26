@@ -57,7 +57,7 @@
 #siteDesignModal .sd-hex.bad{border-color:var(--bt-hex-ef4444)}
 #siteDesignModal .sd-swatch{width:38px;height:32px;border:1px solid var(--t-border);border-radius:8px;padding:0;cursor:pointer;background:transparent}
 #siteDesignModal #sdPicker{display:none;position:absolute;inset:0;z-index:5;align-items:flex-end;justify-content:center;background:var(--bt-k-400)}
-#siteDesignModal .sd-pk-card{width:100%;max-width:430px;box-sizing:border-box;padding:14px;border-radius:22px 22px 0 0;background:rgba(var(--g-card-rgb), var(--glass-a));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid var(--bt-w-160);border-bottom:0;box-shadow:0 -10px 40px var(--bt-k-350);display:flex;flex-direction:column;gap:12px}
+#siteDesignModal .sd-pk-card{width:100%;max-width:430px;box-sizing:border-box;padding:14px;border-radius:22px 22px 0 0;background:rgba(var(--g-card-rgb), var(--glass-a));-webkit-backdrop-filter:blur(var(--bt-blur-22)) saturate(150%);backdrop-filter:blur(var(--bt-blur-22)) saturate(150%);border:1px solid var(--bt-w-160);border-bottom:0;box-shadow:0 -10px 40px var(--bt-k-350);display:flex;flex-direction:column;gap:12px}
 #siteDesignModal .sd-pk-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #siteDesignModal .sd-pk-head .sd-x{order:0}
 #siteDesignModal .sd-pk-sv{position:relative;direction:ltr;height:170px;border-radius:14px;touch-action:none;cursor:crosshair;border:1px solid var(--bt-w-140)}
