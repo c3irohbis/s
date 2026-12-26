@@ -4485,12 +4485,12 @@ html:not(.theme-light) #logoutBtnProfile {
 
 /* ── خلفية الموقع: صورتين من عمر، cover بدون تكرار وثابتة ── */
 body {
-  background-image: url("../images/backgrounds/bg-light.webp");
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  background-image: url("../images/backgrounds/bg-light.webp") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
 }
 html:not(.theme-light) body {
-  background-image: url("../images/backgrounds/bg-dark.webp");
+  background-image: url("../images/backgrounds/bg-dark.webp") !important;
 }
