@@ -43,9 +43,9 @@ function makeAdder(btnId, getFields, colName, successMsg, reloadFn) {
       try { reloadFn(); } catch(_) {}
       if(colName==='news'&&(window.__BLISS_NEWS_MODE!=='firebase'))return;
       // FCM: notify all users
-      const _nt = { news: "📰 خبر جديد", lectures: "📚 محاضرة جديدة", exams: "📅 امتحان جديد", sections: "🏫 سكشن جديد" };
+      const _nt = { news: "خبر جديد", lectures: "محاضرة جديدة", exams: "امتحان جديد", sections: "سكشن جديد" };
       _notifyAllUsers(
-        _nt[colName] || "🔔 محتوى جديد",
+        _nt[colName] || "محتوى جديد",
         fields.title || fields.subject || fields.name || "",
         { type: colName },
         { senderUid: _senderUid, worldId: _worldId, contentId: _newId, colName }

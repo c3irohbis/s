@@ -136,7 +136,7 @@ async function _notifyPrivateMsg(peerUid, senderName, text) {
   if (window._dmExtrasIsMuted && window._dmExtrasIsMuted(peerUid)) return;
   const preview = text.length > 80 ? text.slice(0, 80) + "…" : text;
   await _sendNotification(peerUid,
-    `💬 رسالة خاصة من ${senderName}`,
+    `رسالة خاصة من ${senderName}`,
     preview,
     { chatType: "private", senderUid: currentUser?.uid || "", tag: "dm_" + (currentUser?.uid || "") }
   );
@@ -164,7 +164,7 @@ async function _notifyMentionsPublic(text, senderName, picked) {
   const notify = async uid => {
     if (!uid || uid === currentUser?.uid || notified.has(uid)) return;
     notified.add(uid);
-    await _sendNotification(uid, `📣 ${senderName} ذكرك في الشات`, preview,
+    await _sendNotification(uid, `${senderName} ذكرك في الشات`, preview,
       { chatType: "mention", senderUid: currentUser?.uid || "", tag: "mention_" + uid });
   };
 
@@ -221,7 +221,7 @@ async function _notifyReply(replyData, senderName, text) {
     if (!targetUid || targetUid === currentUser?.uid) return;
     const preview = text.length > 80 ? text.slice(0, 80) + "…" : text;
     await _sendNotification(targetUid,
-      `↩️ ${senderName} رد على رسالتك`,
+      `${senderName} رد على رسالتك`,
       preview,
       { chatType: "reply", senderUid: currentUser?.uid || "", tag: "reply_" + targetUid }
     );
@@ -237,15 +237,15 @@ const _IAN_MAX      = 4;
 const _IAN_DURATION = 6000;
 let   _ianUnreadCnt = 0;
 const _IAN_TYPES = {
-  dm:       { icon: "💬", accent: "#3b82f6", iconBg: "rgba(59,130,246,.18)",  iconBorder: "rgba(59,130,246,.3)" },
-  reply:    { icon: "↩️", accent: "#14b8a6", iconBg: "rgba(20,184,166,.18)",  iconBorder: "rgba(20,184,166,.3)" },
-  mention:  { icon: "📣", accent: "#f97316", iconBg: "rgba(249,115,22,.18)",  iconBorder: "rgba(249,115,22,.3)" },
-  admin:    { icon: "🔔", accent: "#ef4444", iconBg: "rgba(239,68,68,.18)",   iconBorder: "rgba(239,68,68,.3)" },
-  news:     { icon: "📰", accent: "#c9a96e", iconBg: "rgba(201,169,110,.18)", iconBorder: "rgba(201,169,110,.3)" },
-  lectures: { icon: "📚", accent: "#22c55e", iconBg: "rgba(34,197,94,.18)",   iconBorder: "rgba(34,197,94,.3)" },
-  exams:    { icon: "📅", accent: "#f59e0b", iconBg: "rgba(245,158,11,.18)",  iconBorder: "rgba(245,158,11,.3)" },
-  sections: { icon: "🏫", accent: "#8b5cf6", iconBg: "rgba(139,92,246,.18)",  iconBorder: "rgba(139,92,246,.3)" },
-  default:  { icon: "🔔", accent: "#c9a96e", iconBg: "rgba(201,169,110,.18)", iconBorder: "rgba(201,169,110,.3)" },
+  dm:       { icon: "", accent: "#3b82f6", iconBg: "rgba(59,130,246,.18)",  iconBorder: "rgba(59,130,246,.3)" },
+  reply:    { icon: "", accent: "#14b8a6", iconBg: "rgba(20,184,166,.18)",  iconBorder: "rgba(20,184,166,.3)" },
+  mention:  { icon: "", accent: "#f97316", iconBg: "rgba(249,115,22,.18)",  iconBorder: "rgba(249,115,22,.3)" },
+  admin:    { icon: "", accent: "#ef4444", iconBg: "rgba(239,68,68,.18)",   iconBorder: "rgba(239,68,68,.3)" },
+  news:     { icon: "", accent: "#c9a96e", iconBg: "rgba(201,169,110,.18)", iconBorder: "rgba(201,169,110,.3)" },
+  lectures: { icon: "", accent: "#22c55e", iconBg: "rgba(34,197,94,.18)",   iconBorder: "rgba(34,197,94,.3)" },
+  exams:    { icon: "", accent: "#f59e0b", iconBg: "rgba(245,158,11,.18)",  iconBorder: "rgba(245,158,11,.3)" },
+  sections: { icon: "", accent: "#8b5cf6", iconBg: "rgba(139,92,246,.18)",  iconBorder: "rgba(139,92,246,.3)" },
+  default:  { icon: "", accent: "#c9a96e", iconBg: "rgba(201,169,110,.18)", iconBorder: "rgba(201,169,110,.3)" },
 };
 function _ianTypeFromData(data) {
   if (!data) return "default";
@@ -281,8 +281,10 @@ function showInAppNotif(title, body, data, onClick, origin) {
   el.style.setProperty("--ian-icon-bg",     cfg.iconBg);
   el.style.setProperty("--ian-icon-border", cfg.iconBorder);
   el.style.setProperty("--ian-dur", (_IAN_DURATION/1000)+"s");
-  const _t = String(title||"إشعار").replace(/</g,"&lt;");
-  const _b = String(body||"").replace(/</g,"&lt;");
+  const _EMO = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu;
+  const _clean = s => String(s == null ? "" : s).replace(_EMO, "").replace(/\s{2,}/g, " ").trim();
+  const _t = _clean(title||"إشعار").replace(/</g,"&lt;");
+  const _b = _clean(body||"").replace(/</g,"&lt;");
   el.innerHTML =
     '<div class="ian-icon">'+cfg.icon+'</div>'+
     '<div class="ian-body">'+

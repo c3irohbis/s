@@ -1096,4 +1096,4 @@ html.theme-light{
 #notifPanelSheet, .np-sheet-inner, .qn-card{
   border:1px solid var(--bt-glass-btn-border) !important;
 }
-.np-item-icon:empty{ display:none !important; }
+.np-item-icon:empty, .ian-icon:empty{ display:none !important; }

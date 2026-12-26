@@ -39,6 +39,13 @@
     } catch (e) {}
   }
 
+  /* ── الإشعارات بدون إيموجي (طلب المالك) ── */
+  function _stripEmoji(s) {
+    return String(s == null ? "" : s)
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, "")
+      .replace(/\s{2,}/g, " ").trim();
+  }
+
   /* ── Icon map by notif type ── */
   function _iconForData(data) {
     /* الإشعارات بدون إيموجي — المالك طلب إزالتها نهائيًا */
@@ -129,10 +136,10 @@
 
     list.innerHTML = filtered.map(n => `
       <div class="np-item ${n.read ? "" : "np-unread"}" id="npi_${n.id}" onclick="_npClickItem('${n.id}')">
-        <div class="np-item-icon">${n.icon}</div>
+        <div class="np-item-icon">${n.icon || ""}</div>
         <div class="np-item-body">
-          <div class="np-item-title">${_esc(n.title)}</div>
-          <div class="np-item-msg">${_esc(n.body)}</div>
+          <div class="np-item-title">${_esc(_stripEmoji(n.title))}</div>
+          <div class="np-item-msg">${_esc(_stripEmoji(n.body))}</div>
           <div class="np-item-actions">
             ${!n.read ? `<button class="np-item-act-btn read-btn" onclick="event.stopPropagation();_npMarkRead('${n.id}')"><i class="fa-solid fa-check"></i> تحديد كمقروء</button>` : ""}
             <button class="np-item-act-btn del-btn" onclick="event.stopPropagation();_npDeleteItem('${n.id}')"><i class="fa-solid fa-xmark"></i> حذف</button>
