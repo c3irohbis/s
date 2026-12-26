@@ -60,7 +60,7 @@
 
   /* خلفية الصفحة */
   --bt-page-photo:url("../images/backgrounds/bg-dark.webp");
-  --bt-page-scrim:rgba(10,10,12,.60);
+  --bt-page-scrim:rgba(10,10,12,.46);
   --bt-topfade:rgba(10,10,12,.92);
   --bt-topfade-h:170px;
 }
@@ -77,7 +77,7 @@ html.theme-light{
   --bt-shadow-bar:0 8px 32px rgba(60,45,10,.10), inset 0 1px 0 rgba(255,255,255,.65);
   --bt-shadow-card:0 10px 30px rgba(60,45,10,.12), inset 0 1px 0 rgba(255,255,255,.55);
   --bt-page-photo:url("../images/backgrounds/bg-light.webp");
-  --bt-page-scrim:rgba(245,236,212,.55);
+  --bt-page-scrim:rgba(245,236,212,.44);
   --bt-topfade:rgba(245,236,212,0);
   --bt-topfade-h:170px;
 }
@@ -1252,14 +1252,14 @@ html.theme-light{
    ────────────────────────────────────────────── */
 @supports (color:color-mix(in srgb, red 50%, transparent)){
   :root{
-    --bt-page-scrim:color-mix(in srgb, var(--t-bg,#0a0a0c) 60%, transparent);
+    --bt-page-scrim:color-mix(in srgb, var(--t-bg,#0a0a0c) 46%, transparent);
     --bt-topfade:color-mix(in srgb, var(--t-deep,#0a0a0c) 92%, transparent);
     --bt-glass-btn:color-mix(in srgb, var(--t-card2,#1c1c1e) 14%, var(--bt-w-60));
     --bt-glass-clear:color-mix(in srgb, var(--t-bg2,#18181a) 12%, var(--bt-w-60));
     --bt-border-card:color-mix(in srgb, var(--t-border,#3a3a3c) 18%, var(--bt-w-100));
   }
   html.theme-light{
-    --bt-page-scrim:color-mix(in srgb, var(--t-bg,#f5ecd4) 55%, transparent);
+    --bt-page-scrim:color-mix(in srgb, var(--t-bg,#f5ecd4) 44%, transparent);
     --bt-glass-btn:color-mix(in srgb, var(--t-card2,#faf1da) 14%, rgba(0,0,0,.06));
     --bt-glass-clear:color-mix(in srgb, var(--t-bg2,#ecdfbd) 10%, rgba(255,255,255,.30));
     --bt-border-card:color-mix(in srgb, var(--t-border,#d4bd85) 18%, rgba(0,0,0,.10));
@@ -1332,4 +1332,126 @@ html.theme-light{
   --bt-av-pink-200:rgba(236,72,153,0.2);
   --bt-av-gold-150:rgba(255,200,100,0.15);
   --bt-av-blue-180:rgba(59,130,246,0.18);
+}
+
+/* ──────────────────────────────────────────────
+   33) الزجاج الحقيقي (real glassmorphism)
+   خلفية الصفحة بقت صورة غنية، والأسطح بقت زجاج فعلي:
+   تعبئة شفافة من لون الكارت + blur + saturate + حد رفيع + هايلايت علوي.
+   كل التعبئات بتتكوّن من --t-card / --t-card2 / --t-bg2، فمفتاح
+   «الخلفية/الكروت» في لوحة تصميم الموقع بيلوّنها زي ما هو.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-glass-card:color-mix(in srgb, var(--t-card,#1c1c1e) 46%, transparent);
+  --bt-glass-card2:color-mix(in srgb, var(--t-card2,#1a1a1c) 42%, transparent);
+  --bt-glass-sheet:color-mix(in srgb, var(--t-bg2,#18181a) 64%, transparent);
+  --bt-glass-hi:rgba(255,255,255,.14);
+  --bt-glass-line:rgba(255,255,255,.13);
+  --bt-glass-sat:180%;
+  --bt-blur-card:16px;
+  --bt-blur-sheet:26px;
+  --bt-glass-scrim:rgba(8,8,12,.45);
+  --bt-shadow-sheet:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 var(--bt-glass-hi);
+}
+html.theme-light{
+  --bt-glass-card:color-mix(in srgb, var(--t-card,#fffaf0) 46%, transparent);
+  --bt-glass-card2:color-mix(in srgb, var(--t-card2,#faf1da) 42%, transparent);
+  --bt-glass-sheet:color-mix(in srgb, var(--t-bg2,#ecdfbd) 62%, transparent);
+  --bt-glass-hi:rgba(255,255,255,.70);
+  --bt-glass-line:rgba(0,0,0,.10);
+  --bt-glass-sat:140%;
+  --bt-glass-scrim:rgba(255,255,255,.32);
+  --bt-shadow-sheet:0 24px 60px rgba(60,45,10,.18), inset 0 1px 0 var(--bt-glass-hi);
+}
+
+/* (أ) الكروت والصفوف — زجاج بضبابية خفيفة */
+.card,
+.item-card,
+.lib-item-card,
+.lib-subject-card,
+.news-card,
+.user-card,
+.stat-card,
+.rpt-report-card,
+.panel-sec,
+.owner-collapse-item,
+.owner-collapse-inner .panel-sec,
+.md-subject-card,
+.md-item-card,
+.qn-card,
+.upd-card,
+.dc-card,
+.apk-card,
+.lp-box,
+.av-card,
+.forum-card,
+.sht-card,
+.att-card,
+.grades-card{
+  background:var(--bt-glass-card) !important;
+  border:1px solid var(--bt-glass-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+  box-shadow:var(--bt-shadow-card) !important;
+}
+
+/* (ب) الشيتات والنوافذ — زجاج أتقل شوية */
+.sheet,
+.ins-sheet,
+.md-sheet,
+.ss-sheet,
+.tf-sheet,
+.sht-sheet,
+.aa-sheet,
+.mil-sheet,
+.grades-sheet,
+.grades-ref-sheet,
+.lf-sheet,
+.nsm-sheet,
+.lf-modal,
+.sht-confirm-box,
+.req-popup,
+.pic-ctx-menu,
+.msg-ctx-menu,
+.um-search-wrap{
+  background:var(--bt-glass-sheet) !important;
+  border:1px solid var(--bt-glass-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-sheet)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-sheet)) !important;
+  box-shadow:var(--bt-shadow-sheet) !important;
+}
+
+/* (ج) الأشرطة — نفس نظام الزجاج */
+.chat-header,
+.um-header,
+.panel-topbar,
+.smod-header{
+  background:var(--bt-glass-bar) !important;
+  border-bottom:1px solid var(--bt-glass-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-soft)) !important;
+}
+
+/* (د) صفحة الإعدادات بقت زجاج فوق الخلفية بدل لون مصمت */
+#settingsModal{
+  background:var(--bt-glass-scrim) !important;
+}
+#settingsSheet{
+  background:var(--bt-glass-sheet) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-sheet)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-sheet)) !important;
+}
+
+/* (هـ) حقول البحث والمدخلات — شفافة عشان الخلفية تبان وراها */
+.um-search-wrap,
+.search-box,
+.topbar-search{
+  background:var(--bt-glass-clear) !important;
+  border:1px solid var(--bt-glass-clear-border) !important;
+}
+
+/* (و) احتياطي: أجهزة من غير backdrop-filter */
+@supports not (backdrop-filter: blur(1px)){
+  .card,.item-card,.lib-item-card,.news-card,.user-card,.stat-card,.panel-sec{ background:var(--bt-glass-card2) !important; }
+  .sheet,.ins-sheet,.md-sheet,.ss-sheet,.tf-sheet,.sht-sheet,.aa-sheet,.mil-sheet,.grades-sheet,.lf-sheet,#settingsSheet{ background:var(--bt-glass-sheet) !important; }
 }
