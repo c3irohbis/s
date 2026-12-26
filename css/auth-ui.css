@@ -760,13 +760,13 @@ html.theme-light .lp-hint::before {
 .fb .door path{fill:var(--gold);stroke:var(--gold);stroke-width:4}
 .fb .door .dp{fill:none}
 .fb .door circle{fill:currentColor}
-.fb--in .figure{fill:currentColor}
-/* زر الدخول: الباب كستنائي غامق بضلفتين غاطستين وأكرة نحاسية، زي صورة الباب الحقيقي اللي عمر بعتها */
-.fb--in .door path{fill:#6E1224;stroke:#3F0A14;stroke-width:4}
-.fb--in .door .dp{fill:#4A0B16;stroke:#3F0A14;stroke-width:1.5}
-.fb--in .door circle{fill:#C9A227;stroke:#8A6A18;stroke-width:1.5}
-html:not(.theme-light) .fb--in .door path{fill:#84182F}
-html:not(.theme-light) .fb--in .door .dp{fill:#5C0F20}
+.fb--in .figure,.fb--out .figure{fill:currentColor}
+/* زرار الدخول وزرار الخروج: نفس الباب الكستنائي الغامق بضلفتين غاطستين وأكرة نحاسية، زي صورة الباب الحقيقي اللي عمر بعتها — الاتنين متناسقين */
+.fb--in .door path,.fb--out .door path{fill:#6E1224;stroke:#3F0A14;stroke-width:4}
+.fb--in .door .dp,.fb--out .door .dp{fill:#4A0B16;stroke:#3F0A14;stroke-width:1.5}
+.fb--in .door circle,.fb--out .door circle{fill:#C9A227;stroke:#8A6A18;stroke-width:1.5}
+html:not(.theme-light) .fb--in .door path,html:not(.theme-light) .fb--out .door path{fill:#84182F}
+html:not(.theme-light) .fb--in .door .dp,html:not(.theme-light) .fb--out .door .dp{fill:#5C0F20}
 html:not(.theme-light) .fb .figure{fill:var(--text)}
 .fb--in .doorway{fill:rgba(0,0,0,.22);stroke:currentColor;stroke-width:10;opacity:.5}
 .fb .bang{opacity:0}
