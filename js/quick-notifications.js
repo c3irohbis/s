@@ -461,6 +461,7 @@ import {
   }
 
   function _attachSnapshot(q, scope) {
+    var _firstSnap = true;
     return onSnapshot(q, function (snap) {
       snap.docChanges().forEach(function (change) {
         if (change.type === "added" || change.type === "modified") {
@@ -468,6 +469,14 @@ import {
           _checkNotification(change.doc);
         }
       });
+      // أول snapshot = القراءة الوحيدة في عمر الجهاز: بنحفظ علامة «آخر قراءة»
+      // على الجهاز حتى لو الـsnapshot جه فاضي، فالفتح اللي بعده بيبقى مقيّد
+      // بـ where(createdAt > العلامة) = صفر مستندات = صفر قراءة.
+      if (_firstSnap) {
+        _firstSnap = false;
+        var _u = window.currentUser && window.currentUser.uid;
+        if (_u && !_seenFor(_u, scope)) _rememberSeen(_u, scope, Date.now());
+      }
     }, function (err) {
       console.error("[QuickNotif] خطأ في الاستماع:", err);
     });
