@@ -5,22 +5,22 @@
    - الدردشة ما فيهاش تعديل.
    ═══════════════════════════════════════════════════════ */
 html.theme-light {
-  --bg:      #f5ecd4;
-  --bg2:     #ecdfbd;
-  --card:    #fffaf0;
-  --card2:   #faf1da;
-  --border:  #d4bd85;
-  --text:    #1a1405;
+  --bg:      var(--bt-hex-f5ecd4);
+  --bg2:     var(--bt-hex-ecdfbd);
+  --card:    var(--bt-hex-fffaf0);
+  --card2:   var(--bt-hex-faf1da);
+  --border:  var(--bt-hex-d4bd85);
+  --text:    var(--bt-hex-1a1405);
   --muted:   color-mix(in srgb, var(--text) 72%, var(--bg));
   /* الأسطح اللي كانت داكنة ثابتة (نوافذ، بانلز، إشعارات) تتبع الفاتح */
-  --t-bg:#f5ecd4;     --t-bg-rgb:245,236,212;
-  --t-bg2:#ecdfbd;    --t-bg2-rgb:236,223,189;
-  --t-card:#fffaf0;   --t-card-rgb:255,250,240;
-  --t-card2:#faf1da;  --t-card2-rgb:250,241,218;
-  --t-border:#d4bd85; --t-border-rgb:212,189,133;
-  --t-hover:#e6d7aa;  --t-hover-rgb:230,215,170;
-  --t-hover-border:#c4a96a; --t-hover-border-rgb:196,169,106;
-  --t-deep:#e0cf9c;   --t-deep-rgb:224,207,156;
+  --t-bg:var(--bt-hex-f5ecd4);     --t-bg-rgb:245,236,212;
+  --t-bg2:var(--bt-hex-ecdfbd);    --t-bg2-rgb:236,223,189;
+  --t-card:var(--bt-hex-fffaf0);   --t-card-rgb:255,250,240;
+  --t-card2:var(--bt-hex-faf1da);  --t-card2-rgb:250,241,218;
+  --t-border:var(--bt-hex-d4bd85); --t-border-rgb:212,189,133;
+  --t-hover:var(--bt-hex-e6d7aa);  --t-hover-rgb:230,215,170;
+  --t-hover-border:var(--bt-hex-c4a96a); --t-hover-border-rgb:196,169,106;
+  --t-deep:var(--bt-hex-e0cf9c);   --t-deep-rgb:224,207,156;
   /* الزجاج في الفاتح زي ما هو بالحرف */
   --g-bg-rgb: var(--t-bg-rgb);   --g-bg2-rgb: var(--t-bg2-rgb);
   --g-card-rgb: var(--t-card-rgb); --g-card2-rgb: var(--t-card2-rgb);
