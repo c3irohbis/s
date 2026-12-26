@@ -17,7 +17,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: var(--bg);
+  background: transparent;
   font-family:var(--bt-font);
   color: var(--text);
 }
@@ -315,7 +315,7 @@
 }
 
 /* ── Light Theme ── */
-html.theme-light #page-dms, html.theme-light #page-dms-archive { background: var(--bg); }
+html.theme-light #page-dms, html.theme-light #page-dms-archive { background: transparent; }
 html.theme-light .dms-header-title { color: var(--bt-black); }
 html.theme-light .dms-chip {
   border-color: var(--bt-k-120);

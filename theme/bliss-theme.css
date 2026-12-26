@@ -1140,3 +1140,38 @@ html.theme-light{
   --bt-hex-a78bfa:#a78bfa;
   --bt-hex-fca5a5:#fca5a5;
 }
+
+/* ──────────────────────────────────────────────
+   27) الشاشات الأربع (الدردشات / المكالمات / الحالات / الأعضاء) على البوابة
+   المالك قال: «دي برا مكالمات برا الدردشات برا الحالات الاعضاء لازم يكونو
+   مرتبطين بي بوابة». الصفحة كانت بتدهن لون مصمت (--t-bg: كريمي في الفاتح،
+   #141416 في الغامق) فالصورة بتاعة البوابة مكانتش بتبان خالص تحتها.
+   هنا: الصفحة شفافة (الصورة والتعتيم بتوع البوابة بيبانوا)، وصفوف
+   الدردشات/المكالمات/الأعضاء بقت على نفس زجاج زر الخروج
+   (--bt-glass-btn + --bt-glass-btn-border + blur) بدل ما تكون لازقة في لون.
+   خلفيات غرف الدردشة نفسها (public/private) ما اتلمستش — دي استثناء المالك.
+   ────────────────────────────────────────────── */
+#page-dms, #page-dms-archive{ background:transparent !important; }
+html.theme-light #page-dms, html.theme-light #page-dms-archive{ background:transparent !important; }
+
+#page-dms .dms-conv-item, #page-dms-archive .dms-conv-item,
+#page-dms .dm-item, #page-dms .bch-call-row{
+  background:var(--bt-glass-btn) !important;
+  border:1px solid var(--bt-glass-btn-border) !important;
+  border-radius:var(--bt-r-card) !important;
+  margin:0 12px 8px !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  transition:background .2s ease, transform .15s ease !important;
+}
+#page-dms .dms-conv-item:active, #page-dms-archive .dms-conv-item:active,
+#page-dms .dm-item:active, #page-dms .bch-call-row:active{
+  background:var(--bt-glass-bar) !important;
+  transform:scale(.985) !important;
+}
+#page-dms .dms-search-bar, #page-dms .dms-tabs, #page-dms .dms-archive-box{
+  background:var(--bt-glass-btn) !important;
+  border:1px solid var(--bt-glass-btn-border) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
+}
