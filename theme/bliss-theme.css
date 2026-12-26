@@ -1236,3 +1236,32 @@ html.theme-light{
   :root{ --bt-glass-card:color-mix(in srgb, var(--t-card,#1c1c1e) 82%, transparent); }
   html.theme-light{ --bt-glass-card:color-mix(in srgb, var(--t-card,#fffaf0) 80%, transparent); }
 }
+
+/* ──────────────────────────────────────────────
+   30) مفاتيح نافذة "تصميم الموقع" → توكنات البوابة
+   كل مفتاح في النافذة بقى بيغذي سطح في البوابة، بنفس قاعدة الكروت:
+   اللون المحفوظ بيحدد الصبغة بس، والبوابة بتحتفظ بالشفافية والضبابية
+   والحد الأدنى للإضاءة، فمستحيل يطلع من قيمة محفوظة سطح مصمت أو كريمي.
+     الخلفية   → طبقة خلفية الصفحة (--bt-page-scrim)
+     الطبقة الغامقة → تلاشي أعلى الصفحة (--bt-topfade) في الغامق
+     الحقول   → زجاج الحقول وصندوق البحث (--bt-glass-clear)
+     كروت العناصر → زجاج الصفوف والأزرار (--bt-glass-btn)
+     الحدود   → حدود الكروت (--bt-border-card)
+     النص     → --text في الوضع الفاتح (من _applyLight أصلًا)
+   hover وhover-border مالهمش سطح في البوابة لسه، فسايبينهم زي ما هم.
+   ────────────────────────────────────────────── */
+@supports (color:color-mix(in srgb, red 50%, transparent)){
+  :root{
+    --bt-page-scrim:color-mix(in srgb, var(--t-bg,#0a0a0c) 60%, transparent);
+    --bt-topfade:color-mix(in srgb, var(--t-deep,#0a0a0c) 92%, transparent);
+    --bt-glass-btn:color-mix(in srgb, var(--t-card2,#1c1c1e) 14%, var(--bt-w-60));
+    --bt-glass-clear:color-mix(in srgb, var(--t-bg2,#18181a) 12%, var(--bt-w-60));
+    --bt-border-card:color-mix(in srgb, var(--t-border,#3a3a3c) 18%, var(--bt-w-100));
+  }
+  html.theme-light{
+    --bt-page-scrim:color-mix(in srgb, var(--t-bg,#f5ecd4) 55%, transparent);
+    --bt-glass-btn:color-mix(in srgb, var(--t-card2,#faf1da) 14%, rgba(0,0,0,.06));
+    --bt-glass-clear:color-mix(in srgb, var(--t-bg2,#ecdfbd) 10%, rgba(255,255,255,.30));
+    --bt-border-card:color-mix(in srgb, var(--t-border,#d4bd85) 18%, rgba(0,0,0,.10));
+  }
+}
