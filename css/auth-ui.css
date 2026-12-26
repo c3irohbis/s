@@ -757,11 +757,16 @@ html.theme-light .lp-hint::before {
 .fb .door,.fb .doorway{bottom:5.5px;right:12px;width:44px}
 .fb .doorway{z-index:3;fill:currentColor}
 .fb .door{z-index:5;transform:none;transform-origin:100% 50%;transform-style:preserve-3d;transition:transform 200ms ease}
-.fb .door path{fill:var(--gold);stroke:var(--gold);stroke-width:4}
+.fb .door path{fill:#6E1224;stroke:#3F0A14;stroke-width:4}
+.fb .door .dp{fill:#4A0B16;stroke:#3F0A14;stroke-width:1.5}
+.fb .door circle{fill:#C9A227;stroke:#8A6A18;stroke-width:1.5}
+html:not(.theme-light) .fb .door path{fill:#84182F}
+html:not(.theme-light) .fb .door .dp{fill:#5C0F20}
 .fb--in .figure{fill:currentColor}
 html:not(.theme-light) .fb .figure{fill:var(--text)}
 .fb--in .door path{fill:rgba(0,0,0,.10);stroke:currentColor;stroke-width:5.5}
-.fb--in .door circle{fill:currentColor}
+.fb--in .door circle{fill:currentColor;stroke:currentColor}
+.fb--in .door .dp{fill:rgba(0,0,0,.10);stroke:currentColor;stroke-width:2}
 .fb--in .doorway{fill:rgba(0,0,0,.22);stroke:currentColor;stroke-width:10;opacity:.5}
 .fb .bang{opacity:0}
 .fb .arm1,.fb .wrist1,.fb .arm2,.fb .wrist2,.fb .leg1,.fb .calf1,.fb .leg2,.fb .calf2{transition:transform calc(var(--walking-duration) * 1ms) ease-in-out}
