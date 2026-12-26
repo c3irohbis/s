@@ -952,3 +952,28 @@ html.theme-light .prof-quick-btn{
 #page-owner, #page-admin{
   background:transparent !important;
 }
+
+/* ──────────────────────────────────────────────
+   20) خلفية بوابة على الشاشات اللي كانت بترسم لون صريح
+   - «بريق» (#page-ai-chat) كانت بتاخد --chat-bg؛ الاستثناء عند المالك للشات
+     العام والخاص بس، فبقت تاخد خلفية الموقع.
+   - نافذة الإعدادات وشيت الإعدادات ونافذة إدارة المستخدمين كانوا بيرسموا
+     لون صريح var(--bg) فوق الخلفية؛ بقوا بيرسموا نفس طبقات خلفية البوابة
+     (التدرّج + الغطاء + الصورة) بنفس ترتيب body.
+   ────────────────────────────────────────────── */
+#page-ai-chat{
+  background:transparent !important;
+}
+#settingsModal, .um-backdrop{
+  background-color:transparent !important;
+  background-image:
+    linear-gradient(to bottom, var(--bt-topfade) 0, transparent var(--bt-topfade-h)),
+    linear-gradient(var(--bt-page-scrim), var(--bt-page-scrim)),
+    var(--bt-page-photo) !important;
+  background-size:100% var(--bt-topfade-h), cover, cover !important;
+  background-position:center top, center center, center center !important;
+  background-repeat:no-repeat !important;
+}
+#settingsSheet{
+  background:transparent !important;
+}
