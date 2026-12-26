@@ -1,0 +1,15 @@
+name = "bliss-gateway"
+main = "worker/bliss-gateway.js"
+compatibility_date = "2025-11-21"
+account_id = "8d5bb974f97bc3a2ec667f02867ec612"
+
+[vars]
+ALLOWED_ORIGINS = "https://c3irohbis.github.io"
+BREVO_SENDER = "no-reply@c3irohbis.dpdns.org"
+FIREBASE_PROJECT_ID = "university-platform-dev"
+OWNER_UID = "wnvQpme3uONU4Vqvr4DGqvv4KE3"
+SUPABASE_URL = "https://bazrgebdawkjcyufhanu.supabase.co"
+
+[[kv_namespaces]]
+binding = "FLAGS"
+id = "815e7e9638a44ec6b395b82bea59f442"
