@@ -86,6 +86,7 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
   window._mydocsGuardUser?.(user.uid); // لو تغيّر الحساب: صفّر كاش مستنداتي (docSubjects/docItems) للحساب السابق فوراً
   if (!window.db) window.db = db;
   window.qnStartListening?.(); // بدء/إعادة بدء مستمع الإخطار السريع بعد تأكيد الجلسة (quick-notifications.js)
+  try { window._npEnsureLoaded?.(); } catch (_) {} // قائمة الإشعارات من نسخة الجهاز بعد تأكيد الجلسة (notif-panel.js)
   showPage("page-home");
   goTab("tab-home");
   try { window.__apkPromptAfterLogin?.(); } catch (_) {} // اقتراح تحميل التطبيق (متصفح فقط) — يعمل أيضًا مع الجلسة المحفوظة

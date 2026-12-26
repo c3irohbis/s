@@ -9,5 +9,6 @@ window._chatSessionListenersStop = function () {
   if (_selfListenerUnsub) { try { _selfListenerUnsub(); } catch(e) {} __set__selfListenerUnsub(null); } // users/<أنا>
   if (_fcmNotifsUnsub)    { try { _fcmNotifsUnsub(); } catch(e) {} __set__fcmNotifsUnsub(null); }       // fcmNotifications
   window.qnStopListening?.();            // quickNotifications (عالم + عام)
+  try { window._npReset?.(); } catch(e) {} // قائمة الإشعارات: تفريغ حالة الجلسة عند تبديل الحساب
   window._stopChatListener?.();          // رسائل/تفاعلات المحادثة المفتوحة
 };

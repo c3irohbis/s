@@ -25,6 +25,12 @@
     _updateProfileBadge();
   }
   window._npEnsureLoaded = _npEnsureLoaded;
+  window._npReset = function () {
+    _npLoadedFor = null;
+    _notifs = [];
+    _renderNotifs();
+    _updateProfileBadge();
+  };
 
   function _npSave() {
     try {
