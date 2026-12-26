@@ -8,7 +8,12 @@ parent=json.loads((root/'release-channel.json').read_text())['generation'];bridg
 identity={'schema':1,'kind':'direct-network-entry','parent':parent,'bridge':h(bridge),'forum':h((root/'forum-feed.js').read_bytes()),'lazy':h((root/'lazy-sections.js').read_bytes()),'library':h((root/'library-feed.js').read_bytes()),'notification':h((root/'notification-permission.js').read_bytes()),'worker':h(TEMPLATES['direct-worker.js'].encode()),'fcm':h(TEMPLATES['fcm-preserved.js'].encode()),'builder':h(Path(__file__).read_bytes()),'strategy':'reuse-immutable-source-no-gate-v2'}
 gen=h(json.dumps(identity,sort_keys=True).encode());prefix='release/'+parent+'/'
 soup=BeautifulSoup((root/prefix/'index.html').read_text(),'html.parser')
+# الملف اللي بنبنيه بيبقى جواه نسخة مبنية قبل كده، فلازم نشيل أي أثر قديم قبل ما نضيف الجديد
+# (base + meta bis-release + سكربت lazy-sections) عشان مفيش تكرار يتراكم مع كل إيبوك
 for tag in soup.find_all('base'):tag.decompose()
+for tag in soup.find_all('meta',attrs={'name':'bis-release'}):tag.decompose()
+for tag in list(soup.find_all('script',src=True)):
+ if tag['src'].split('?')[0].rstrip('/').endswith('lazy-sections.js'):tag.decompose()
 soup.head.insert(0,soup.new_tag('base',href='/s/'+prefix))
 soup.find('meta',attrs={'name':'viewport'})['content']='width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content'
 soup.title.string='منتدى الجامعة'
