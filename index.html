@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/bb1b6c25eaf29f23bf4f9da1579e69baab66659f2794ac6c32e371134efbf7c2/"/>
+<head><base href="/s/release/b44195c2903236991c31ea328d61ca69010fe447fe3d25421a4ce7b560b798d6/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=a9e6c9a41278",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=aa9d3ed3ec8a",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=91dacb13aa93"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=9b2d5348e5af"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -120,7 +120,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<meta content="7767a05b853494c5a92ad515fb72862e2e9c06564c258a6031e7a418e9efb7a5" name="bis-release"/></head>
+<meta content="4531cb3cc89a117cb518ab8d8d8185a092c17ba3fdd734907695e124f5724321" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -519,7 +519,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="lib-detail-header">
 <button class="lib-detail-back" onclick="_libCloseFavView()"><i class="fa-solid fa-arrow-right"></i></button>
 <div class="lib-detail-title-wrap">
-<div class="lib-detail-icon" style="background:rgba(201,169,110,.15);border-color:rgba(201,169,110,.3);color:var(--gold)"><i class="fa-solid fa-bookmark"></i></div>
+<div class="lib-detail-icon" style="background:var(--bt-x-201-169-110-150);border-color:var(--bt-accent-x-201-169-110-300);color:var(--gold)"><i class="fa-solid fa-bookmark"></i></div>
 <div><div class="lib-detail-name">المفضلة</div></div>
 </div>
 </div>
@@ -575,7 +575,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="prof-bio" id="profileBioText"></div>
 </div>
 <!-- نبذة شخصية تحت الاسم مباشرة -->
-<div id="profBioPreview" style="font-size:12px;color:rgba(90,116,153,.85);text-align:center;max-width:240px;line-height:1.5;display:none;margin-top:-4px;"></div>
+<div id="profBioPreview" style="font-size:12px;color:var(--bt-accent-x-90-116-153-850);text-align:center;max-width:240px;line-height:1.5;display:none;margin-top:-4px;"></div>
 <!-- ══ صف الاختصارات السريعة (تفتح نفس العناصر الموجودة في القائمة تحت) ══ -->
 <div class="prof-quick-row">
 <button class="prof-quick-btn" onclick="openPhotoUploadDirect()">
@@ -635,12 +635,12 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 </div>
 <!-- BOTTOM NAV — شريط واحد للرئيسية والدردشات (بيتحكم فيه showPage: يظهر في page-home و page-dms بس) -->
 <div class="bottom-nav" id="mainBottomNav" style="display:none;">
-<div class="nav-item active" data-nav="tab-home"><i class="fa-solid fa-house" style="color:#3b82f6"></i><span>الرئيسية</span></div>
+<div class="nav-item active" data-nav="tab-home"><i class="fa-solid fa-house" style="color:var(--bt-accent-blue)"></i><span>الرئيسية</span></div>
 <div class="nav-item" id="navChatsItem" onclick="openDmsPanel()">
-<div class="nav-dms-wrap"><i class="fa-regular fa-comment-dots" style="color:#14b8a6"></i><span class="nav-dms-badge" id="navDmsBadge" style="display:none;"></span></div>
+<div class="nav-dms-wrap"><i class="fa-regular fa-comment-dots" style="color:var(--bt-accent-teal)"></i><span class="nav-dms-badge" id="navDmsBadge" style="display:none;"></span></div>
 <span>المحادثات</span>
 </div>
-<div class="nav-item" data-nav="tab-forum"><i class="fa-solid fa-layer-group" style="color:#a78bfa"></i><span>المنتدى</span></div>
+<div class="nav-item" data-nav="tab-forum"><i class="fa-solid fa-layer-group" style="color:var(--bt-accent-violet)"></i><span>المنتدى</span></div>
 <div class="nav-item" data-nav="tab-profile"><div class="nav-avatar" id="navProfileAvatar"><i class="fa-solid fa-circle-user"></i></div><span>بروفايلي</span></div>
 </div>
 <!-- ══════════════════════════════════════════
@@ -1069,7 +1069,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="owner-collapse-inner">
 <!-- Stats row -->
 <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);">
-<div class="stat-card"><div class="stat-num" id="rptAdminStatOpen" style="color:#fca5a5;">—</div><div class="stat-label">مفتوحة</div></div>
+<div class="stat-card"><div class="stat-num" id="rptAdminStatOpen" style="color:var(--bt-accent-red-soft);">—</div><div class="stat-label">مفتوحة</div></div>
 <div class="stat-card"><div class="stat-num" id="rptAdminStatDone" style="color:var(--success);">—</div><div class="stat-label">معالجة</div></div>
 <div class="stat-card"><div class="stat-num" id="rptAdminStatRej" style="color:var(--muted);">—</div><div class="stat-label">مرفوضة</div></div>
 </div>
@@ -1093,7 +1093,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <!-- ══ قسم: إدارة الحضور والغياب (عالمي فقط) ══ -->
 <div class="owner-collapse-item">
 <div class="owner-collapse-header" onclick="ownerToggleSection(this); window.attAdminInit &amp;&amp; window.attAdminInit();">
-<div class="owner-collapse-icon-wrap" style="background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.25);color:#4ade80;"><i class="fa-solid fa-clipboard-check"></i></div>
+<div class="owner-collapse-icon-wrap" style="background:var(--bt-x-34-197-94-120);border-color:var(--bt-accent-x-34-197-94-250);color:var(--bt-accent-green-l);"><i class="fa-solid fa-clipboard-check"></i></div>
 <div class="owner-collapse-body-text">
 <div class="owner-collapse-title">إدارة الحضور والغياب</div>
 <div class="owner-collapse-sub">جدول عالمي — عالم: <span id="attAdminWorldLabel">—</span></div>
@@ -1496,7 +1496,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <!-- ══ قسم: وضع الصيانة ══ -->
 <div class="owner-collapse-item" style="margin-top:10px;">
 <div class="owner-collapse-header" onclick="ownerToggleSection(this)">
-<div class="owner-collapse-icon-wrap" style="background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.25);color:#fca5a5;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+<div class="owner-collapse-icon-wrap" style="background:var(--bt-x-239-68-68-120);border-color:var(--bt-accent-x-239-68-68-250);color:var(--bt-accent-red-soft);"><i class="fa-solid fa-triangle-exclamation"></i></div>
 <div class="owner-collapse-body-text">
 <div class="owner-collapse-title">وضع الصيانة</div>
 <div class="owner-collapse-sub">إغلاق الموقع مؤقتاً عن جميع المستخدمين</div>
@@ -1506,10 +1506,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="owner-collapse-panel">
 <div class="owner-collapse-inner">
 <div class="panel-sec">
-<div class="panel-sec-title" style="color:#fca5a5;"><i class="fa-solid fa-triangle-exclamation"></i> وضع الصيانة</div>
+<div class="panel-sec-title" style="color:var(--bt-accent-red-soft);"><i class="fa-solid fa-triangle-exclamation"></i> وضع الصيانة</div>
 <div class="label">الحالة الحالية: <span id="maintStatusText" style="font-weight:800;">—</span></div>
 <div style="display:flex;gap:8px;margin-top:8px;">
-<button class="btn" id="maintOnBtn" onclick="toggleMaintenance(true)" style="flex:1;background:#dc2626;"><i class="fa-solid fa-lock"></i> تفعيل وضع الصيانة</button>
+<button class="btn" id="maintOnBtn" onclick="toggleMaintenance(true)" style="flex:1;background:var(--bt-hex-dc2626);"><i class="fa-solid fa-lock"></i> تفعيل وضع الصيانة</button>
 <button class="btn btn-dark" id="maintOffBtn" onclick="toggleMaintenance(false)" style="flex:1;"><i class="fa-solid fa-lock-open"></i> إيقاف وضع الصيانة</button>
 </div>
 <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6;">
@@ -1546,7 +1546,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <!-- ══ قسم 15: التبليغات ══ -->
 <div class="owner-collapse-item" style="margin-top:10px;">
 <div class="owner-collapse-header" onclick="ownerToggleSection(this)">
-<div class="owner-collapse-icon-wrap" style="background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.25);color:#fca5a5;"><i class="fa-solid fa-flag"></i></div>
+<div class="owner-collapse-icon-wrap" style="background:var(--bt-x-239-68-68-120);border-color:var(--bt-accent-x-239-68-68-250);color:var(--bt-accent-red-soft);"><i class="fa-solid fa-flag"></i></div>
 <div class="owner-collapse-body-text">
 <div class="owner-collapse-title">التبليغات</div>
 <div class="owner-collapse-sub" id="rptOwnerSub">تحميل...</div>
@@ -1557,7 +1557,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="owner-collapse-inner">
 <!-- Stats row -->
 <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);">
-<div class="stat-card"><div class="stat-num" id="rptStatOpen" style="color:#fca5a5;">—</div><div class="stat-label">مفتوحة</div></div>
+<div class="stat-card"><div class="stat-num" id="rptStatOpen" style="color:var(--bt-accent-red-soft);">—</div><div class="stat-label">مفتوحة</div></div>
 <div class="stat-card"><div class="stat-num" id="rptStatDone" style="color:var(--success);">—</div><div class="stat-label">معالجة</div></div>
 <div class="stat-card"><div class="stat-num" id="rptStatRej" style="color:var(--muted);">—</div><div class="stat-label">مرفوضة</div></div>
 </div>
@@ -1581,7 +1581,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <!-- ══ قسم: إدارة الحضور والغياب ══ -->
 <div class="owner-collapse-item" style="margin-top:10px;">
 <div class="owner-collapse-header" onclick="ownerToggleSection(this); window.attOwnerInit &amp;&amp; window.attOwnerInit();">
-<div class="owner-collapse-icon-wrap" style="background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.25);color:#4ade80;"><i class="fa-solid fa-clipboard-check"></i></div>
+<div class="owner-collapse-icon-wrap" style="background:var(--bt-x-34-197-94-120);border-color:var(--bt-accent-x-34-197-94-250);color:var(--bt-accent-green-l);"><i class="fa-solid fa-clipboard-check"></i></div>
 <div class="owner-collapse-body-text">
 <div class="owner-collapse-title">إدارة الحضور والغياب</div>
 <div class="owner-collapse-sub">جدول حضور أسبوعي متكرر — عالم: <span id="attOwnerWorldLabel">—</span></div>
@@ -1833,7 +1833,7 @@ function ownerToggleSection(headerEl) {
 <!-- ══ القائمة الرئيسية للإعدادات — تصميم عمودي بأيقونات ملوّنة ══ -->
 <div class="smod-list-view active" id="settingsListView">
 <div class="smod-row" onclick="switchSettingsTab('account')">
-<div class="smod-icon" style="background:rgba(59,130,246,.15)"><i class="fa-solid fa-user" style="color:var(--blue)"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-59-130-246-150)"><i class="fa-solid fa-user" style="color:var(--blue)"></i></div>
 <div class="smod-info">
 <div class="smod-label">حسابي</div>
 <div class="smod-desc">البريد، تعديل البيانات، UID</div>
@@ -1841,7 +1841,7 @@ function ownerToggleSection(headerEl) {
 <i class="fa-solid fa-chevron-left smod-row-arrow"></i>
 </div>
 <div class="smod-row" onclick="switchSettingsTab('chat')">
-<div class="smod-icon" style="background:rgba(20,184,166,.15)"><i class="fa-solid fa-comments" style="color:var(--teal)"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-20-184-166-150)"><i class="fa-solid fa-comments" style="color:var(--teal)"></i></div>
 <div class="smod-info">
 <div class="smod-label">إعدادات المحادثات</div>
 <div class="smod-desc">الإرسال بـ Enter، أصوات الرسائل</div>
@@ -1849,7 +1849,7 @@ function ownerToggleSection(headerEl) {
 <i class="fa-solid fa-chevron-left smod-row-arrow"></i>
 </div>
 <div class="smod-row" onclick="switchSettingsTab('privacy')">
-<div class="smod-icon" style="background:rgba(34,197,94,.15)"><i class="fa-solid fa-shield-halved" style="color:var(--success)"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-34-197-94-150)"><i class="fa-solid fa-shield-halved" style="color:var(--success)"></i></div>
 <div class="smod-info">
 <div class="smod-label">الخصوصية والأمان</div>
 <div class="smod-desc">إيصالات القراءة</div>
@@ -1857,7 +1857,7 @@ function ownerToggleSection(headerEl) {
 <i class="fa-solid fa-chevron-left smod-row-arrow"></i>
 </div>
 <div class="smod-row" onclick="switchSettingsTab('notifications')">
-<div class="smod-icon" style="background:rgba(239,68,68,.15)"><i class="fa-solid fa-bell" style="color:var(--danger)"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-239-68-68-150)"><i class="fa-solid fa-bell" style="color:var(--danger)"></i></div>
 <div class="smod-info">
 <div class="smod-label">الإشعارات</div>
 <div class="smod-desc">الرسائل، الردود، المنشن</div>
@@ -1865,7 +1865,7 @@ function ownerToggleSection(headerEl) {
 <i class="fa-solid fa-chevron-left smod-row-arrow"></i>
 </div>
 <div class="smod-row" onclick="switchSettingsTab('appearance')">
-<div class="smod-icon" style="background:rgba(139,92,246,.15)"><i class="fa-solid fa-palette" style="color:#a78bfa"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-139-92-246-150)"><i class="fa-solid fa-palette" style="color:var(--bt-accent-violet)"></i></div>
 <div class="smod-info">
 <div class="smod-label">المظهر</div>
 <div class="smod-desc">الوضع الليلي/الفاتح، حجم الخط</div>
@@ -1873,7 +1873,7 @@ function ownerToggleSection(headerEl) {
 <i class="fa-solid fa-chevron-left smod-row-arrow"></i>
 </div>
 <div class="smod-row" onclick="window._checkForUpdates()">
-<div class="smod-icon" style="background:rgba(6,182,212,.15)"><i class="fa-solid fa-arrows-rotate" style="color:#22d3ee"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-6-182-212-150)"><i class="fa-solid fa-arrows-rotate" style="color:var(--bt-accent-cyan)"></i></div>
 <div class="smod-info">
 <div class="smod-label">التحديثات</div>
 <div class="smod-desc">سحب آخر تحديثات الموقع الآن</div>
@@ -1881,7 +1881,7 @@ function ownerToggleSection(headerEl) {
 <i class="fa-solid fa-chevron-left smod-row-arrow"></i>
 </div>
 <div class="smod-row" onclick="switchSettingsTab('language');var _t=document.getElementById('smodTitleText');if(_t)_t.textContent='اللغة';">
-<div class="smod-icon" style="background:rgba(245,158,11,.15)"><i class="fa-solid fa-language" style="color:#f59e0b"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-245-158-11-150)"><i class="fa-solid fa-language" style="color:var(--bt-accent-amber)"></i></div>
 <div class="smod-info">
 <div class="smod-label">اللغة</div>
 <div class="smod-desc">اختيار لغة عرض الواجهة</div>
@@ -1897,27 +1897,27 @@ function ownerToggleSection(headerEl) {
 <div class="smod-theme-grid">
 <button class="smod-theme-btn active" id="themeBtn-dark" onclick="applyTheme('dark')">
 <div class="smod-theme-preview dark">
-<div class="smod-theme-bar" style="background:#242426;width:80%"></div>
-<div class="smod-theme-bar" style="background:#c9a96e;width:55%"></div>
-<div class="smod-theme-bar" style="background:#242426;width:70%"></div>
+<div class="smod-theme-bar" style="background:var(--bt-graphite);width:80%"></div>
+<div class="smod-theme-bar" style="background:var(--bt-gold);width:55%"></div>
+<div class="smod-theme-bar" style="background:var(--bt-graphite);width:70%"></div>
 </div>
 <div class="smod-theme-btn-label">🌙 داكن</div>
 <div class="smod-theme-check"><i class="fa-solid fa-check"></i></div>
 </button>
 <button class="smod-theme-btn" id="themeBtn-light" onclick="applyTheme('light')">
 <div class="smod-theme-preview light">
-<div class="smod-theme-bar" style="background:#d0daea;width:80%"></div>
-<div class="smod-theme-bar" style="background:#b08a3e;width:55%"></div>
-<div class="smod-theme-bar" style="background:#d0daea;width:70%"></div>
+<div class="smod-theme-bar" style="background:var(--bt-steel);width:80%"></div>
+<div class="smod-theme-bar" style="background:var(--bt-gold-deep);width:55%"></div>
+<div class="smod-theme-bar" style="background:var(--bt-steel);width:70%"></div>
 </div>
 <div class="smod-theme-btn-label">☀️ فاتح</div>
 <div class="smod-theme-check"><i class="fa-solid fa-check"></i></div>
 </button>
 <button class="smod-theme-btn" id="themeBtn-auto" onclick="applyTheme('auto')">
-<div class="smod-theme-preview" style="background:linear-gradient(135deg,#18181a 50%,#e8edf5 50%);">
-<div class="smod-theme-bar" style="background:linear-gradient(90deg,#242426 50%,#d0daea 50%);width:80%"></div>
-<div class="smod-theme-bar" style="background:linear-gradient(90deg,#c9a96e 50%,#b08a3e 50%);width:55%"></div>
-<div class="smod-theme-bar" style="background:linear-gradient(90deg,#242426 50%,#d0daea 50%);width:70%"></div>
+<div class="smod-theme-preview" style="background:linear-gradient(135deg,var(--bt-hex-18181a) 50%,var(--bt-ink) 50%);">
+<div class="smod-theme-bar" style="background:linear-gradient(90deg,var(--bt-graphite) 50%,var(--bt-steel) 50%);width:80%"></div>
+<div class="smod-theme-bar" style="background:linear-gradient(90deg,var(--bt-gold) 50%,var(--bt-gold-deep) 50%);width:55%"></div>
+<div class="smod-theme-bar" style="background:linear-gradient(90deg,var(--bt-graphite) 50%,var(--bt-steel) 50%);width:70%"></div>
 </div>
 <div class="smod-theme-btn-label">⚙️ تلقائي</div>
 <div class="smod-theme-check"><i class="fa-solid fa-check"></i></div>
@@ -1925,7 +1925,7 @@ function ownerToggleSection(headerEl) {
 </div>
 <div class="smod-sec-label" style="margin-top:4px"><i class="fa-solid fa-font"></i> حجم الخط</div>
 <div class="smod-row" id="apFontSizeRow">
-<div class="smod-icon" style="background:rgba(201,169,110,.12)"><i class="fa-solid fa-text-height" style="color:var(--gold)"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-201-169-110-120)"><i class="fa-solid fa-text-height" style="color:var(--gold)"></i></div>
 <div class="smod-info">
 <div class="smod-label">حجم خط الشات</div>
 <div class="smod-desc">تعديل حجم النص داخل المحادثات</div>
@@ -1939,7 +1939,7 @@ function ownerToggleSection(headerEl) {
 </div>
 <div class="smod-sec-label" style="margin-top:4px"><i class="fa-solid fa-bold"></i> سُمك الخط</div>
 <div class="smod-row" id="apFontWeightRow" style="align-items:flex-start;">
-<div class="smod-icon" style="background:rgba(201,169,110,.12)"><i class="fa-solid fa-bold" style="color:var(--gold)"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-201-169-110-120)"><i class="fa-solid fa-bold" style="color:var(--gold)"></i></div>
 <div class="smod-info" style="width:100%;">
 <div class="smod-label">سُمك خط الدردشة</div>
 <div class="smod-desc">يتحكم في سُمك النص داخل صناديق الدردشة فقط (1 رفيع — 10 غامق)</div>
@@ -1962,44 +1962,44 @@ function ownerToggleSection(headerEl) {
 </div>
 <div class="smod-sec-label"><i class="fa-solid fa-comments"></i> الرسائل</div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(59,130,246,.15)">💬</div>
+<div class="smod-icon" style="background:var(--bt-x-59-130-246-150)">💬</div>
 <div class="smod-info"><div class="smod-label">الرسائل الخاصة (DM)</div><div class="smod-desc">إشعار عند وصول رسالة خاصة جديدة</div></div>
 <label class="smod-toggle"><input id="sPref_dm" onchange="saveNotifPref('dm',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(20,184,166,.15)">↩️</div>
+<div class="smod-icon" style="background:var(--bt-x-20-184-166-150)">↩️</div>
 <div class="smod-info"><div class="smod-label">الردود (Reply)</div><div class="smod-desc">إشعار عند الرد على رسالتك</div></div>
 <label class="smod-toggle"><input id="sPref_reply" onchange="saveNotifPref('reply',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(249,115,22,.15)">📣</div>
+<div class="smod-icon" style="background:var(--bt-x-249-115-22-150)">📣</div>
 <div class="smod-info"><div class="smod-label">المنشن (Mention)</div><div class="smod-desc">إشعار عند ذكر اسمك في الشات</div></div>
 <label class="smod-toggle"><input id="sPref_mention" onchange="saveNotifPref('mention',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-sec-label"><i class="fa-solid fa-shield-halved"></i> النظام والإدارة</div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(239,68,68,.15)">🔔</div>
+<div class="smod-icon" style="background:var(--bt-x-239-68-68-150)">🔔</div>
 <div class="smod-info"><div class="smod-label">إشعارات الإدارة</div><div class="smod-desc">رسائل وقرارات الإدارة</div></div>
 <label class="smod-toggle"><input id="sPref_admin" onchange="saveNotifPref('admin',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(201,169,110,.15)">📰</div>
+<div class="smod-icon" style="background:var(--bt-x-201-169-110-150)">📰</div>
 <div class="smod-info"><div class="smod-label">الأخبار والإعلانات</div><div class="smod-desc">آخر الأخبار والإعلانات الرسمية</div></div>
 <label class="smod-toggle"><input id="sPref_news" onchange="saveNotifPref('news',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-sec-label"><i class="fa-solid fa-graduation-cap"></i> الأكاديمي</div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(34,197,94,.15)">📚</div>
+<div class="smod-icon" style="background:var(--bt-x-34-197-94-150)">📚</div>
 <div class="smod-info"><div class="smod-label">المحاضرات</div><div class="smod-desc">تذكيرات وتحديثات المحاضرات</div></div>
 <label class="smod-toggle"><input id="sPref_lectures" onchange="saveNotifPref('lectures',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(245,158,11,.15)">📅</div>
+<div class="smod-icon" style="background:var(--bt-x-245-158-11-150)">📅</div>
 <div class="smod-info"><div class="smod-label">الامتحانات</div><div class="smod-desc">مواعيد الامتحانات والتغييرات</div></div>
 <label class="smod-toggle"><input id="sPref_exams" onchange="saveNotifPref('exams',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(139,92,246,.15)">🏫</div>
+<div class="smod-icon" style="background:var(--bt-x-139-92-246-150)">🏫</div>
 <div class="smod-info"><div class="smod-label">إشعارات الأقسام</div><div class="smod-desc">تحديثات الأقسام الدراسية</div></div>
 <label class="smod-toggle"><input id="sPref_sections" onchange="saveNotifPref('sections',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
@@ -2009,14 +2009,14 @@ function ownerToggleSection(headerEl) {
 <div class="smod-panel" id="spanel-privacy">
 <div class="smod-sec-label"><i class="fa-solid fa-eye"></i> الظهور والخصوصية</div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(59,130,246,.15)"><i class="fa-solid fa-check-double" style="color:var(--blueL)"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-59-130-246-150)"><i class="fa-solid fa-check-double" style="color:var(--blueL)"></i></div>
 <div class="smod-info">
 <div class="smod-label">تأكيد القراءة (✓✓)</div>
 <div class="smod-desc">إظهار علامة القراءة في الرسائل الخاصة</div>
 </div>
 <label class="smod-toggle"><input checked="" id="sPriv_readReceipts" onchange="savePrivacyPref('readReceipts',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
-<div style="padding:16px 18px;font-size:12px;color:var(--muted);line-height:1.6;background:rgba(255,255,255,.02);margin:8px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.05);">
+<div style="padding:16px 18px;font-size:12px;color:var(--muted);line-height:1.6;background:var(--bt-x-255-255-255-20);margin:8px 16px;border-radius:14px;border:1px solid var(--bt-x-255-255-255-50);">
 <i class="fa-solid fa-circle-info" style="color:var(--gold);margin-left:4px"></i>
           سيتم إضافة مزيد من خيارات الخصوصية قريباً.
         </div>
@@ -2025,7 +2025,7 @@ function ownerToggleSection(headerEl) {
 <div class="smod-panel" id="spanel-chat">
 <div class="smod-sec-label"><i class="fa-solid fa-comment-dots"></i> إعدادات الدردشة</div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(201,169,110,.15)"><i class="fa-solid fa-keyboard" style="color:var(--gold)"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-201-169-110-150)"><i class="fa-solid fa-keyboard" style="color:var(--gold)"></i></div>
 <div class="smod-info">
 <div class="smod-label">إرسال بـ Enter</div>
 <div class="smod-desc">إرسال الرسالة عند الضغط على Enter</div>
@@ -2033,14 +2033,14 @@ function ownerToggleSection(headerEl) {
 <label class="smod-toggle"><input id="sChat_enterSend" onchange="saveChatPref('enterSend',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-row">
-<div class="smod-icon" style="background:rgba(20,184,166,.15)"><i class="fa-solid fa-volume-high" style="color:var(--teal)"></i></div>
+<div class="smod-icon" style="background:var(--bt-x-20-184-166-150)"><i class="fa-solid fa-volume-high" style="color:var(--teal)"></i></div>
 <div class="smod-info">
 <div class="smod-label">صوت الإشعارات</div>
 <div class="smod-desc">تشغيل صوت عند وصول رسائل جديدة</div>
 </div>
 <label class="smod-toggle"><input checked="" id="sChat_sound" onchange="saveChatPref('sound',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
-<div style="padding:16px 18px;font-size:12px;color:var(--muted);line-height:1.6;background:rgba(255,255,255,.02);margin:8px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.05);">
+<div style="padding:16px 18px;font-size:12px;color:var(--muted);line-height:1.6;background:var(--bt-x-255-255-255-20);margin:8px 16px;border-radius:14px;border:1px solid var(--bt-x-255-255-255-50);">
 <i class="fa-solid fa-circle-info" style="color:var(--gold);margin-left:4px"></i>
           سيتم إضافة مزيد من إعدادات الدردشة قريباً.
         </div>
@@ -2054,7 +2054,7 @@ function ownerToggleSection(headerEl) {
 <div class="smod-panel" id="spanel-account">
 <!-- قسم: الهوية -->
 <div class="prof-section-item" onclick="toggleProfSection('sec-identity')">
-<div class="prof-section-icon" style="background:rgba(201,169,110,.12);border-color:rgba(201,169,110,.25);">
+<div class="prof-section-icon" style="background:var(--bt-x-201-169-110-120);border-color:var(--bt-accent-x-201-169-110-250);">
 <i class="fa-solid fa-id-card" style="color:var(--gold);"></i>
 </div>
 <div class="prof-section-body">
@@ -2100,7 +2100,7 @@ function ownerToggleSection(headerEl) {
 </div>
 <!-- قسم: الحساب -->
 <div class="prof-section-item" onclick="toggleProfSection('sec-account')">
-<div class="prof-section-icon" style="background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.25);">
+<div class="prof-section-icon" style="background:var(--bt-x-59-130-246-120);border-color:var(--bt-accent-x-59-130-246-250);">
 <i class="fa-solid fa-user-gear" style="color:var(--blueL);"></i>
 </div>
 <div class="prof-section-body">
@@ -2120,11 +2120,11 @@ function ownerToggleSection(headerEl) {
 </div>
 <div class="prof-panel-row">
 <div class="prof-panel-row-left">
-<i class="fa-solid fa-signal" style="color:#22c55e;"></i>
+<i class="fa-solid fa-signal" style="color:var(--bt-accent-green);"></i>
 <span class="prof-panel-row-lbl">الحالة</span>
 </div>
-<span class="prof-panel-row-right" style="color:#22c55e;display:flex;align-items:center;gap:5px;">
-<span style="width:7px;height:7px;background:#22c55e;border-radius:50%;display:inline-block;"></span>متصل
+<span class="prof-panel-row-right" style="color:var(--bt-accent-green);display:flex;align-items:center;gap:5px;">
+<span style="width:7px;height:7px;background:var(--bt-green);border-radius:50%;display:inline-block;"></span>متصل
               </span>
 </div>
 <!-- تغيير كلمة المرور مضمّن هنا -->
@@ -2144,7 +2144,7 @@ function ownerToggleSection(headerEl) {
 </div>
 <!-- قسم: تعديل البيانات -->
 <div class="prof-section-item" onclick="toggleProfSection('sec-edit')">
-<div class="prof-section-icon" style="background:rgba(20,184,166,.12);border-color:rgba(20,184,166,.25);">
+<div class="prof-section-icon" style="background:var(--bt-x-20-184-166-120);border-color:var(--bt-accent-x-20-184-166-250);">
 <i class="fa-solid fa-pen-to-square" style="color:var(--teal);"></i>
 </div>
 <div class="prof-section-body">
@@ -2166,8 +2166,8 @@ function ownerToggleSection(headerEl) {
 </div>
 <!-- قسم: صورة البروفايل -->
 <div class="prof-section-item" onclick="toggleProfSection('sec-photo')">
-<div class="prof-section-icon" style="background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.25);">
-<i class="fa-solid fa-image" style="color:#a78bfa;"></i>
+<div class="prof-section-icon" style="background:var(--bt-x-139-92-246-120);border-color:var(--bt-accent-x-139-92-246-250);">
+<i class="fa-solid fa-image" style="color:var(--bt-accent-violet);"></i>
 </div>
 <div class="prof-section-body">
 <div class="prof-section-title">صورة البروفايل</div>
@@ -2206,7 +2206,7 @@ function ownerToggleSection(headerEl) {
 </div>
 <!-- Tabs -->
 <div class="np-tabs">
-<button class="np-tab active" id="npTab-notifs" onclick="switchNpTab('notifs')"><i class="fa-solid fa-bell"></i> الإشعارات <span id="npUnreadBadge" style="display:none;background:var(--danger);color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:800;margin-right:4px;"></span></button>
+<button class="np-tab active" id="npTab-notifs" onclick="switchNpTab('notifs')"><i class="fa-solid fa-bell"></i> الإشعارات <span id="npUnreadBadge" style="display:none;background:var(--danger);color:var(--bt-accent-white);border-radius:20px;padding:1px 7px;font-size:10px;font-weight:800;margin-right:4px;"></span></button>
 <button class="np-tab" id="npTab-settings" onclick="switchNpTab('settings')"><i class="fa-solid fa-sliders"></i> الإعدادات</button>
 </div>
 <!-- ── PANEL: NOTIFICATIONS ── -->
@@ -2232,44 +2232,44 @@ function ownerToggleSection(headerEl) {
 </div>
 <div class="nsm-section-label">الرسائل</div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:rgba(59,130,246,.15)">💬</div>
+<div class="nsm-icon" style="background:var(--bt-x-59-130-246-150)">💬</div>
 <div class="nsm-info"><div class="nsm-label">الرسائل الخاصة (DM)</div><div class="nsm-desc">إشعار عند وصول رسالة خاصة جديدة</div></div>
 <label class="nsm-toggle"><input id="nsPref_dm" onchange="saveNotifPref('dm',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:rgba(20,184,166,.15)">↩️</div>
+<div class="nsm-icon" style="background:var(--bt-x-20-184-166-150)">↩️</div>
 <div class="nsm-info"><div class="nsm-label">الردود (Reply)</div><div class="nsm-desc">إشعار عند الرد على رسالتك</div></div>
 <label class="nsm-toggle"><input id="nsPref_reply" onchange="saveNotifPref('reply',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:rgba(249,115,22,.15)">📣</div>
+<div class="nsm-icon" style="background:var(--bt-x-249-115-22-150)">📣</div>
 <div class="nsm-info"><div class="nsm-label">المنشن (Mention)</div><div class="nsm-desc">إشعار عند ذكر اسمك في الشات</div></div>
 <label class="nsm-toggle"><input id="nsPref_mention" onchange="saveNotifPref('mention',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-section-label">النظام والإدارة</div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:rgba(239,68,68,.15)">🔔</div>
+<div class="nsm-icon" style="background:var(--bt-x-239-68-68-150)">🔔</div>
 <div class="nsm-info"><div class="nsm-label">إشعارات الإدارة</div><div class="nsm-desc">رسائل وقرارات الإدارة</div></div>
 <label class="nsm-toggle"><input id="nsPref_admin" onchange="saveNotifPref('admin',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:rgba(201,169,110,.15)">📰</div>
+<div class="nsm-icon" style="background:var(--bt-x-201-169-110-150)">📰</div>
 <div class="nsm-info"><div class="nsm-label">الأخبار والإعلانات</div><div class="nsm-desc">آخر الأخبار والإعلانات الرسمية</div></div>
 <label class="nsm-toggle"><input id="nsPref_news" onchange="saveNotifPref('news',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-section-label">الأكاديمي</div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:rgba(34,197,94,.15)">📚</div>
+<div class="nsm-icon" style="background:var(--bt-x-34-197-94-150)">📚</div>
 <div class="nsm-info"><div class="nsm-label">المحاضرات</div><div class="nsm-desc">تذكيرات وتحديثات المحاضرات</div></div>
 <label class="nsm-toggle"><input id="nsPref_lectures" onchange="saveNotifPref('lectures',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:rgba(245,158,11,.15)">📅</div>
+<div class="nsm-icon" style="background:var(--bt-x-245-158-11-150)">📅</div>
 <div class="nsm-info"><div class="nsm-label">الامتحانات</div><div class="nsm-desc">مواعيد الامتحانات والتغييرات</div></div>
 <label class="nsm-toggle"><input id="nsPref_exams" onchange="saveNotifPref('exams',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-row">
-<div class="nsm-icon" style="background:rgba(139,92,246,.15)">🏫</div>
+<div class="nsm-icon" style="background:var(--bt-x-139-92-246-150)">🏫</div>
 <div class="nsm-info"><div class="nsm-label">إشعارات الأقسام</div><div class="nsm-desc">تحديثات الأقسام الدراسية</div></div>
 <label class="nsm-toggle"><input id="nsPref_sections" onchange="saveNotifPref('sections',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
@@ -2423,7 +2423,7 @@ function ownerToggleSection(headerEl) {
 <!-- ══════════════════════════════════════════
      MAINTENANCE MODE — Overlay
 ══════════════════════════════════════════ -->
-<div id="maintenanceOverlay" style="display:none;position:fixed;inset:0;z-index:999999;background:#fff;">
+<div id="maintenanceOverlay" style="display:none;position:fixed;inset:0;z-index:999999;background:var(--bt-white);">
 <iframe src="maintenance.html" style="width:100%;height:100%;border:0;" title="الموقع تحت الصيانة"></iframe>
 </div>
 <script src="js/maintenance.js" type="module"></script>

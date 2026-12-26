@@ -982,3 +982,64 @@ html.theme-light .prof-quick-btn{
   -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
   backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
 }
+
+/* ──────────────────────────────────────────────
+   22) ألوان الستايلات المضمّنة في index.html
+   color المضمّن: في الغامق القيمة الأصلية، وفي الفاتح var(--text) —
+   نفس سلوك قواعد [style^="color:#..."] القديمة بالحرف.
+   أي لون في خاصية تانية: توكن ثابت بنفس القيمة.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-gold-deep:#b08a3e;
+  --bt-green:#22c55e;
+  --bt-steel:#d0daea;
+  --bt-x-139-92-246-120:rgba(139,92,246,.12);
+  --bt-x-201-169-110-120:rgba(201,169,110,.12);
+  --bt-x-201-169-110-150:rgba(201,169,110,.15);
+  --bt-x-239-68-68-120:rgba(239,68,68,.12);
+  --bt-x-239-68-68-150:rgba(239,68,68,.15);
+  --bt-x-255-255-255-20:rgba(255,255,255,.02);
+  --bt-x-255-255-255-50:rgba(255,255,255,.05);
+  --bt-x-6-182-212-150:rgba(6,182,212,.15);
+  --bt-accent-amber:#f59e0b;
+  --bt-accent-blue:#3b82f6;
+  --bt-accent-cyan:#22d3ee;
+  --bt-accent-green:#22c55e;
+  --bt-accent-green-l:#4ade80;
+  --bt-accent-red-soft:#fca5a5;
+  --bt-accent-teal:#14b8a6;
+  --bt-accent-violet:#a78bfa;
+  --bt-accent-white:#fff;
+  --bt-accent-x-139-92-246-250:rgba(139,92,246,.25);
+  --bt-accent-x-20-184-166-250:rgba(20,184,166,.25);
+  --bt-accent-x-201-169-110-250:rgba(201,169,110,.25);
+  --bt-accent-x-201-169-110-300:rgba(201,169,110,.3);
+  --bt-accent-x-239-68-68-250:rgba(239,68,68,.25);
+  --bt-accent-x-34-197-94-250:rgba(34,197,94,.25);
+  --bt-accent-x-59-130-246-250:rgba(59,130,246,.25);
+  --bt-accent-x-90-116-153-850:rgba(90,116,153,.85);
+}
+html.theme-light{
+  --bt-accent-amber:var(--text);
+  --bt-accent-blue:var(--text);
+  --bt-accent-cyan:var(--text);
+  --bt-accent-green:var(--text);
+  --bt-accent-green-l:var(--text);
+  --bt-accent-red-soft:var(--text);
+  --bt-accent-teal:var(--text);
+  --bt-accent-violet:var(--text);
+  --bt-accent-white:var(--text);
+  --bt-accent-x-139-92-246-250:var(--text);
+  --bt-accent-x-20-184-166-250:var(--text);
+  --bt-accent-x-201-169-110-250:var(--text);
+  --bt-accent-x-201-169-110-300:var(--text);
+  --bt-accent-x-239-68-68-250:var(--text);
+  --bt-accent-x-34-197-94-250:var(--text);
+  --bt-accent-x-59-130-246-250:var(--text);
+  --bt-accent-x-90-116-153-850:var(--text);
+}
+
+/* ── 22-ب) باقي ألوان الستايلات المضمّنة (تدرّجات) ── */
+:root{
+  --bt-ink:#e8edf5;
+}
