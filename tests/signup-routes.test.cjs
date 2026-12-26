@@ -180,7 +180,8 @@ test('mail is multipart plain+html with transactional headers, visible matching 
   assert.ok(parts[1].split(link).length - 1 >= 3);   // button href, visible text, href of visible link
   // صورة الهيدر الوحيدة: شعار الموقع على نفس الدومين، بنص بديل، من غير أي بكسل تتبع
   assert.equal((parts[1].match(/<img/g) || []).length, 1, 'one brand image only');
-  assert.match(parts[1], /<img [^>]*src="https:\/\/c3irohbis\.github\.io\/s\/images\/email-brand\.png"[^>]*alt="منتدى الجامعة"/);
+  assert.match(parts[1], /<img [^>]*src="https:\/\/c3irohbis\.github\.io\/s\/images\/email-banner\.jpg"[^>]*alt="منتدى الجامعة"[^>]*width="520"/);
+  assert.match(parts[1], /max-width:520px/, "banner caps at 520px wide on desktop");
   assert.doesNotMatch(parts[1], /width="1"|height="1"|track|pixel/i);
 });
 
