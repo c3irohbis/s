@@ -16,8 +16,15 @@ test('every local script/link target in index.html exists',()=>{
 test('no inline module script remains; inline scripts are only the allowed ones',()=>{
  const inl=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(m=>!/\bsrc=/.test(m[1]));
  assert.ok(!inl.some(m=>/\btype=["']module["']/.test(m[1])),'no inline modules');
- const kinds=inl.map(m=>/importmap/.test(m[1])?'importmap':/function ownerToggleSection/.test(m[2])?'ownerToggle':/serviceWorker/.test(m[2])?'swRegister':'OTHER');
- assert.deepEqual(kinds.sort(),['importmap','ownerToggle']);
+ const isBoot=m=>/localStorage\.getItem\(["']app_theme["']\)/.test(m[2])&&/classList\.add\(["']theme-light["']\)/.test(m[2]);
+ const kinds=inl.map(m=>/importmap/.test(m[1])?'importmap':/function ownerToggleSection/.test(m[2])?'ownerToggle':/serviceWorker/.test(m[2])?'swRegister':isBoot(m)?'themeBoot':'OTHER');
+ assert.deepEqual(kinds.sort(),['importmap','ownerToggle','themeBoot']);
+ // the theme boot must stay tiny and run before any stylesheet, so the first paint is already themed
+ const boot=inl.find(isBoot);
+ assert.ok(boot[2].trim().length>0&&boot[2].length<800,'theme boot stays a tiny snippet');
+ const bootAt=html.indexOf(boot[2]);
+ const firstCss=html.search(/<link\b[^>]*rel=["']stylesheet["']/);
+ assert.ok(bootAt>0&&(firstCss===-1||bootAt<firstCss),'theme boot runs before the first stylesheet');
 });
 test('main module keeps its place in the load order',()=>{
  const scripts=[...html.replace(/<!--[\s\S]*?-->/g,'').matchAll(/<script\b([^>]*)>/g)].map(m=>({attrs:m[1],src:/\bsrc=["']([^"']+)/.exec(m[1])?.[1]||''}));
