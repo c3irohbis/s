@@ -175,14 +175,10 @@ html.theme-light .req-status-pill.accepted{color:var(--text)}
 html.theme-light .req-status-pill.declined{color:var(--text)}
 html.theme-light .su-action.pending{color:var(--text)}
 html.theme-light .su-action.friends{color:var(--text)}
-html.theme-light .chat-back-btn{color:var(--text)}
 html.theme-light .ai-avatar{color:var(--text)}
-html.theme-light #page-ai-chat .bubble.me{color:var(--text)}
 html.theme-light .msg-ctx-item i{color:var(--text)}
 html.theme-light .msg-ctx-item.danger i{color:var(--text)}
 html.theme-light .reaction-chip-count{color:var(--text)}
-html.theme-light .chat-bg-tab.active{color:var(--text)}
-html.theme-light .chat-bg-remove-btn{color:var(--text)}
 html.theme-light .pinned-bar-icon{color:var(--text)}
 html.theme-light .pinned-bar-label{color:var(--text)}
 html.theme-light .pinned-bar-close:hover{color:var(--text)}
@@ -212,10 +208,7 @@ html.theme-light .badge-banned{color:var(--text)}
 html.theme-light .badge-chatban{color:var(--text)}
 html.theme-light .act-btn.ban{color:var(--text)}
 html.theme-light .act-btn.unban{color:var(--text)}
-html.theme-light .act-btn.chatban{color:var(--text)}
-html.theme-light .act-btn.chatunban{color:var(--text)}
 html.theme-light .act-btn.promote{color:var(--text)}
-html.theme-light .chatban-locked-note{color:var(--text)}
 html.theme-light .owner-crown{color:var(--text)}
 html.theme-light .owner-hero-text h3{color:var(--text)}
 html.theme-light .stat-num{color:var(--text)}
@@ -231,7 +224,6 @@ html.theme-light .fwd-header-icon{color:var(--text)}
 html.theme-light .fwd-preview-box{color:var(--text)}
 html.theme-light .fwd-preview-box i{color:var(--text)}
 html.theme-light .fwd-label{color:var(--text)}
-html.theme-light .bubble.me .fwd-label{color:var(--text)}
 html.theme-light .rpt-admin-tab.active{color:var(--text)}
 html.theme-light .rpt-rc-badge.open{color:var(--text)}
 html.theme-light .rpt-rc-badge.reviewing{color:var(--text)}
@@ -290,28 +282,16 @@ html.theme-light .ep-no-results{color:var(--text)}
 html.theme-light .reply-preview-name{color:var(--text)}
 html.theme-light .reply-preview-text{color:var(--muted)}
 html.theme-light .reply-bar-name{color:var(--text)}
-html.theme-light .dm-preview.has-draft::before{color:var(--text)}
-html.theme-light .dm-item.active .dm-name{color:var(--text)}
-html.theme-light .dm-item.active .dm-time{color:var(--text)}
-html.theme-light .chat-banned-bar{color:var(--text)}
 html.theme-light .owner-emergency-inner span{color:var(--text)}
 html.theme-light #chatSearchInput::placeholder{color:var(--text) !important}
-html.theme-light .bubble.system-msg{color:var(--text)}
 html.theme-light .poll-question i{color:var(--text)}
 html.theme-light .poll-opt-pct{color:var(--text)}
 html.theme-light .poll-sheet-title i{color:var(--text)}
 html.theme-light .poll-remove-opt{color:var(--text)}
 html.theme-light .poll-add-opt-btn:hover{color:var(--text)}
-html.theme-light .bubble-time-in.on-image .bubble-status,
-html.theme-light .bubble-time-in.on-image .bubble-status.seen{color:var(--text)}
-html.theme-light .dms-conv-avatar-public,
-html.theme-light .dms-conv-avatar-letter,
-html.theme-light .ai-avatar{color:var(--text)}
 html.theme-light .newchat-shell .back-arrow{color:var(--text)}
 html.theme-light .newchat-shell .header-name{color:var(--text)}
 html.theme-light .newchat-shell .header-status{color:var(--muted)}
-html.theme-light .newchat-shell .call-circle{color:var(--text)}
-html.theme-light .newchat-shell .bubble-meta{color:var(--muted)}
 html.theme-light .newchat-shell .ticks{color:var(--text)}
 html.theme-light .newchat-shell .reply-quote-name{color:var(--text)}
 html.theme-light .newchat-shell .reply-quote-text{color:var(--muted)}
@@ -354,12 +334,6 @@ html.theme-light .dc-subtitle{color:var(--text)}
 html.theme-light .dc-text{color:var(--text)}
 html.theme-light .dc-error{color:var(--text)}
 html.theme-light .qrshare-header-icon{color:var(--text)}
-html.theme-light .dms-ex-badge.dms-ex-fav{color:var(--text)}
-html.theme-light .dmex-pill i{color:var(--text)}
-html.theme-light .dmex-pill.active{color:var(--text)}
-html.theme-light .dmex-pill.active i{color:var(--text)}
-html.theme-light .dmex-unmute{color:var(--text)}
-html.theme-light .dm-extras-unread-divider{color:var(--text)}
 html.theme-light .uni-splash-percent{color:var(--text)}
 /* قواعد فاتحة موجودة أصلًا بتباين ضعيف */
 html.theme-light .lib-subject-count{color:var(--text)}
@@ -373,12 +347,6 @@ html.theme-light .inp::placeholder{color:var(--text) !important}
 html.theme-light .np-search-inp::placeholder{color:var(--text) !important}
 html.theme-light .poll-inp::placeholder{color:var(--text) !important}
 html.theme-light .poll-opt-inp::placeholder{color:var(--text) !important}
-html.theme-light .dm-name{color:var(--text)}
-html.theme-light .bubble.other .bubble-text{color:var(--text)}
-html.theme-light .dms-conv-last{color:var(--muted)}
-html.theme-light .dms-conv-time{color:var(--muted)}
-html.theme-light .dms-tab{color:var(--muted)}
-html.theme-light .dms-tab.active{color:var(--text)}
 html.theme-light .att-owner-panel .inp::placeholder, html.theme-light .att-schedule-modal .inp::placeholder{color:var(--text)}
 html.theme-light .att-day-pill.active{color:var(--text)}
 

@@ -1277,7 +1277,7 @@ html.theme-light .lib-detail-count { color: #6b83a3; }
   color:#fff; flex-shrink:0; cursor:pointer;
   transition: background 0.15s ease;
 }
-.chat-back-btn:active{ background: rgba(255,255,255,0.12); }
+.chat-back-btn:active{ background: var(--bt-w-120); }
 
 .avatar-wrap{ position:relative; flex-shrink:0; width:40px; height:40px; }
 .avatar-ring{
@@ -1328,7 +1328,7 @@ html.theme-light .lib-detail-count { color: #6b83a3; }
   width:6px; height:6px; border-radius:50%; background: var(--muted); flex-shrink:0;
 }
 .chat-header-info .status.online{ color: var(--online); }
-.chat-header-info .status.online .dot{ background: var(--online); box-shadow: 0 0 6px rgba(62,207,110,0.7); }
+.chat-header-info .status.online .dot{ background: var(--online); box-shadow: 0 0 6px var(--bt-x-62-207-110-700); }
 
 /* ════════════════════════════════
    MESSAGES AREA
@@ -1636,14 +1636,14 @@ html.theme-light .lib-detail-count { color: #6b83a3; }
   font-family: inherit; font-size: 11px; font-weight: 700;
   color: var(--muted); cursor: pointer; transition: all .18s; text-align: center;
 }
-.chat-bg-tab.active { border-color: var(--gold); background: rgba(201,169,110,.12); color: var(--gold); }
+.chat-bg-tab.active { border-color: var(--gold); background: var(--bt-gold-120); color: var(--gold); }
 .chat-bg-remove-btn {
   background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.22);
   border-radius: 10px; color: #fca5a5;
   font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
   padding: 7px 12px; transition: background .15s;
 }
-.chat-bg-remove-btn:hover { background: rgba(239,68,68,.2); }
+.chat-bg-remove-btn:hover { background: var(--bt-danger-200); }
 
 /* iOS smooth scroll */
 .chat-body { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
@@ -2172,8 +2172,8 @@ html.theme-light .pinned-bar-text { color: #1a2d47; }
 .act-btn:disabled { opacity:.4; cursor:not-allowed; }
 .act-btn.ban    { background:rgba(239,68,68,.15);  color:#fca5a5; border:1px solid rgba(239,68,68,.3);   }
 .act-btn.unban  { background:rgba(34,197,94,.15);  color:#86efac; border:1px solid rgba(34,197,94,.3);   }
-.act-btn.chatban   { background:rgba(245,158,11,.15); color:#fcd34d; border:1px solid rgba(245,158,11,.3); }
-.act-btn.chatunban { background:rgba(20,184,166,.15); color:#5eead4; border:1px solid rgba(20,184,166,.3); }
+.act-btn.chatban   { background:var(--bt-x-245-158-11-150); color:var(--bt-hex-fcd34d); border:1px solid var(--bt-x-245-158-11-300); }
+.act-btn.chatunban { background:var(--bt-x-20-184-166-150); color:var(--bt-hex-5eead4); border:1px solid var(--bt-x-20-184-166-300); }
 .act-btn.promote   { background:rgba(249,115,22,.15); color:var(--orange); border:1px solid rgba(249,115,22,.35); }
 .act-btn.demote    { background:rgba(59,130,246,.15); color:var(--blue);   border:1px solid rgba(59,130,246,.3);  }
 
@@ -2458,7 +2458,7 @@ html.theme-light .pinned-bar-text { color: #1a2d47; }
   font-size: 10px; color: rgba(232,237,245,.5); font-style: italic;
   margin-bottom: 4px;
 }
-.bubble.me .fwd-label { color: rgba(6,13,26,.45); }
+.bubble.me .fwd-label { color: var(--bt-x-6-13-26-450); }
 .fwd-label i { font-size: 9px; }
 
 /* Owner Reports Panel */
@@ -2480,7 +2480,7 @@ html.theme-light .pinned-bar-text { color: #1a2d47; }
   display: flex; flex-direction: column; gap: 10px;
   animation: pop .2s ease;
 }
-.rpt-report-card.status-open     { border-left: 3px solid #fca5a5; }
+.rpt-report-card.status-open     { border-left: 3px solid var(--bt-danger-soft); }
 .rpt-report-card.status-reviewing{ border-left: 3px solid var(--warn); }
 .rpt-report-card.status-resolved { border-left: 3px solid var(--success); }
 .rpt-report-card.status-rejected { border-left: 3px solid var(--muted); }

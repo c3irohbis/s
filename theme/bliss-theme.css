@@ -299,3 +299,52 @@ body{
   --bt-w-900:rgba(255,255,255,0.9);
   --bt-white:#fff;
 }
+
+/* ──────────────────────────────────────────────
+   9) المرحلة 2 — تكملة: أوفررايد الوضع الفاتح للدردشات
+   القواعد دي كانت في css/theme-light-fix.css واتنقلت هنا بقيمها.
+   ────────────────────────────────────────────── */
+html.theme-light .chat-back-btn{color:var(--text)}
+html.theme-light #page-ai-chat .bubble.me{color:var(--text)}
+html.theme-light .chat-bg-tab.active{color:var(--text)}
+html.theme-light .chat-bg-remove-btn{color:var(--text)}
+html.theme-light .act-btn.chatban{color:var(--text)}
+html.theme-light .act-btn.chatunban{color:var(--text)}
+html.theme-light .chatban-locked-note{color:var(--text)}
+html.theme-light .bubble.me .fwd-label{color:var(--text)}
+html.theme-light .dm-preview.has-draft::before{color:var(--text)}
+html.theme-light .dm-item.active .dm-name{color:var(--text)}
+html.theme-light .dm-item.active .dm-time{color:var(--text)}
+html.theme-light .chat-banned-bar{color:var(--text)}
+html.theme-light .bubble.system-msg{color:var(--text)}
+html.theme-light .bubble-time-in.on-image .bubble-status,
+html.theme-light .bubble-time-in.on-image .bubble-status.seen{color:var(--text)}
+html.theme-light .dms-conv-avatar-public,
+html.theme-light .dms-conv-avatar-letter,
+html.theme-light .ai-avatar{color:var(--text)}
+html.theme-light .newchat-shell .call-circle{color:var(--text)}
+html.theme-light .newchat-shell .bubble-meta{color:var(--muted)}
+html.theme-light .dms-ex-badge.dms-ex-fav{color:var(--text)}
+html.theme-light .dmex-pill i{color:var(--text)}
+html.theme-light .dmex-pill.active{color:var(--text)}
+html.theme-light .dmex-pill.active i{color:var(--text)}
+html.theme-light .dmex-unmute{color:var(--text)}
+html.theme-light .dm-extras-unread-divider{color:var(--text)}
+html.theme-light .dm-name{color:var(--text)}
+html.theme-light .bubble.other .bubble-text{color:var(--text)}
+html.theme-light .dms-conv-last{color:var(--muted)}
+html.theme-light .dms-conv-time{color:var(--muted)}
+html.theme-light .dms-tab{color:var(--muted)}
+html.theme-light .dms-tab.active{color:var(--text)}
+
+/* توكنز إضافية ظهرت في أسطر الدردشات جوه css/style.css */
+:root{
+  --bt-hex-5eead4:#5eead4;
+  --bt-hex-fcd34d:#fcd34d;
+  --bt-x-20-184-166-150:rgba(20,184,166,.15);
+  --bt-x-20-184-166-300:rgba(20,184,166,.3);
+  --bt-x-245-158-11-150:rgba(245,158,11,.15);
+  --bt-x-245-158-11-300:rgba(245,158,11,.3);
+  --bt-x-6-13-26-450:rgba(6,13,26,.45);
+  --bt-x-62-207-110-700:rgba(62,207,110,0.7);
+}
