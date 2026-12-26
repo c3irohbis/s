@@ -716,8 +716,8 @@ html.theme-light .gender-seg-track { background: rgba(0,0,0,.04); box-shadow: 0 
 html.theme-light .gender-seg-opt { color: #4b6283; }
 html.theme-light .gender-seg-header { color: var(--av-sub); }
 html.theme-light .lp-hint {
-  color: #7a5314;
-  text-shadow: 0 0 6px rgba(255,255,255,.9), 0 1px 0 rgba(255,255,255,.55);
+  color: #4f3507;
+  text-shadow: 0 0 5px rgba(255,255,255,.95), 0 0 12px rgba(255,255,255,.75), 0 1px 0 rgba(255,255,255,.6);
 }
 html.theme-light .lp-hint::before {
   background: radial-gradient(ellipse at center, rgba(255,208,130,.6), rgba(255,190,100,.24) 46%, transparent 72%);
