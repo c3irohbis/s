@@ -46,7 +46,7 @@
 #siteDesignModal .sd-set-r{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.04)}
 #siteDesignModal .sd-lbl{font-size:12px;color:var(--sd-muted,var(--muted));margin-bottom:6px}
 #siteDesignModal .sd-stripes{position:relative;height:96px;border-radius:12px;overflow:hidden;background:repeating-linear-gradient(90deg,#c9a96e 0 20px,#3b82f6 20px 40px,#22c55e 40px 60px,#ef4444 60px 80px)}
-#siteDesignModal .sd-ov{position:absolute;top:8px;width:28%;height:80px;border-radius:10px;background:rgba(var(--t-bg-rgb),var(--glass-a))}
+#siteDesignModal .sd-ov{position:absolute;top:8px;width:28%;height:80px;border-radius:10px;background:rgba(var(--g-bg-rgb), var(--glass-a))}
 #siteDesignModal .sd-lock{display:flex;align-items:center;gap:10px;background:var(--t-card);border:1px solid var(--t-border);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 #siteDesignModal .sd-lock.locked{border-color:#ef4444}
 #siteDesignModal .sd-lock-txt{flex:1;display:flex;flex-direction:column;gap:2px;font-size:13px}
@@ -57,7 +57,7 @@
 #siteDesignModal .sd-hex.bad{border-color:#ef4444}
 #siteDesignModal .sd-swatch{width:38px;height:32px;border:1px solid var(--t-border);border-radius:8px;padding:0;cursor:pointer;background:transparent}
 #siteDesignModal #sdPicker{display:none;position:absolute;inset:0;z-index:5;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.40)}
-#siteDesignModal .sd-pk-card{width:100%;max-width:430px;box-sizing:border-box;padding:14px;border-radius:22px 22px 0 0;background:rgba(var(--t-card-rgb),var(--glass-a));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.16);border-bottom:0;box-shadow:0 -10px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px}
+#siteDesignModal .sd-pk-card{width:100%;max-width:430px;box-sizing:border-box;padding:14px;border-radius:22px 22px 0 0;background:rgba(var(--g-card-rgb), var(--glass-a));-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.16);border-bottom:0;box-shadow:0 -10px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px}
 #siteDesignModal .sd-pk-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #siteDesignModal .sd-pk-head .sd-x{order:0}
 #siteDesignModal .sd-pk-sv{position:relative;direction:ltr;height:170px;border-radius:14px;touch-action:none;cursor:crosshair;border:1px solid rgba(255,255,255,.14)}

@@ -21,6 +21,10 @@ html.theme-light {
   --t-hover:#e6d7aa;  --t-hover-rgb:230,215,170;
   --t-hover-border:#c4a96a; --t-hover-border-rgb:196,169,106;
   --t-deep:#e0cf9c;   --t-deep-rgb:224,207,156;
+  /* الزجاج في الفاتح زي ما هو بالحرف */
+  --g-bg-rgb: var(--t-bg-rgb);   --g-bg2-rgb: var(--t-bg2-rgb);
+  --g-card-rgb: var(--t-card-rgb); --g-card2-rgb: var(--t-card2-rgb);
+  --glass-a: .72;
 }
 
 /* لون النص كله من --text (اللي بيختاره المالك من نافذة التصميم)، والخافت --muted مشتق منه تلقائيًا. */

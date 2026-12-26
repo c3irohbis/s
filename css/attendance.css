@@ -16,7 +16,7 @@
 
 .att-popup {
   width: 100%; max-width: 380px;
-  background: rgba(var(--t-card2-rgb),var(--glass-a));
+  background: rgba(var(--g-card2-rgb), var(--glass-a));
   backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
   border: 1px solid rgba(255,255,255,.12);
   border-radius: 22px;
@@ -128,7 +128,7 @@
 .att-owner-panel .inp,
 .att-schedule-modal .inp {
   color: #e8edf5 !important;
-  background: rgba(var(--t-bg2-rgb),var(--glass-a));
+  background: rgba(var(--g-bg2-rgb), var(--glass-a));
   border: 1px solid rgba(96,165,250,.25);
 }
 .att-owner-panel .inp::placeholder,

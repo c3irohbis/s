@@ -380,7 +380,7 @@
 
 /* ══ صندوق تسجيل الدخول ══ */
 .lp-box {
-  background: rgba(var(--t-card-rgb),var(--glass-a));
+  background: rgba(var(--g-card-rgb), var(--glass-a));
   border: 1.5px solid rgba(201,169,110,.22);
   border-radius: 24px;
   padding: 36px 28px;
@@ -668,7 +668,7 @@ body.av-screen-open #page-login.active { display: none !important; }
 .av-card {
   width: 100%; max-width: 410px; margin: auto; padding: 28px 24px 22px; box-sizing: border-box;
   display: flex; flex-direction: column; gap: 12px;
-  background: rgba(var(--t-card-rgb), var(--glass-a));
+  background: rgba(var(--g-card-rgb), var(--glass-a));
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border: 1.5px solid rgba(201,169,110,.55); border-radius: 24px;
   box-shadow: 0 0 24px rgba(201,169,110,.28), 0 0 64px rgba(201,169,110,.10), inset 0 0 28px rgba(201,169,110,.04);

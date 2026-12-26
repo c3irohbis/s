@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: center;
   padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
-  background: rgba(var(--t-bg-rgb), calc(var(--glass-a) * .6));
+  background: rgba(var(--g-bg-rgb), calc(var(--glass-a) * .6));
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   opacity: 0;
@@ -27,7 +27,7 @@
   max-width: 360px;
   padding: 22px 22px calc(20px + env(safe-area-inset-bottom, 0px) * 0);
   text-align: center;
-  background: rgba(var(--t-card-rgb), var(--glass-a));
+  background: rgba(var(--g-card-rgb), var(--glass-a));
   backdrop-filter: blur(24px) saturate(170%);
   -webkit-backdrop-filter: blur(24px) saturate(170%);
   border: 1px solid var(--t-border);
@@ -71,7 +71,7 @@
   padding: 2px;
   object-fit: contain;
   border-radius: 50%;
-  background: rgba(var(--t-card-rgb), var(--glass-a));
+  background: rgba(var(--g-card-rgb), var(--glass-a));
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--t-border);
@@ -101,7 +101,7 @@ body:has(#replyBar.show) .apk-mini{
   align-items: center;
   gap: 12px;
   text-align: start;
-  background: rgba(var(--t-card-rgb), var(--glass-a));
+  background: rgba(var(--g-card-rgb), var(--glass-a));
   backdrop-filter: blur(24px) saturate(170%);
   -webkit-backdrop-filter: blur(24px) saturate(170%);
   border: 1px solid var(--t-border);

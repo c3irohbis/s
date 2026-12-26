@@ -140,7 +140,7 @@
 }
 #pollModal.open { display: flex; }
 .poll-sheet {
-  background: rgba(var(--t-card-rgb),var(--glass-a));
+  background: rgba(var(--g-card-rgb), var(--glass-a));
   border: 1px solid rgba(255,255,255,.11);
   border-radius: 26px 26px 0 0;
   width: 100%; max-width: 560px;
@@ -157,7 +157,7 @@
   padding: 18px 20px 12px;
   border-bottom: 1px solid rgba(255,255,255,.07);
   position: sticky; top: 0;
-  background: rgba(var(--t-card-rgb),var(--glass-a));
+  background: rgba(var(--g-card-rgb), var(--glass-a));
   border-radius: 26px 26px 0 0; z-index: 1;
 }
 .poll-sheet-title { font-size: 16px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
