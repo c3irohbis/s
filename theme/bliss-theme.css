@@ -2408,3 +2408,15 @@ html.theme-light #settingsSheet .smod-tabs button,
 html.theme-light #settingsSheet .smod-tabs *{
   color: #1b2433 !important;
 }
+/* اسم البروفايل كان نص متدرّج (gradient + text-fill شفاف)، فكان بيطلع باهت في الفاتح.
+   هنا في الفاتح بس بقى حبر غامق صريح عشان يبان على الزجاج الفاتح. */
+html.theme-light #tab-profile .prof-name,
+html.theme-light #tab-profile .prof-name .user-display,
+html.theme-light #tab-profile .prof-name .user-display-name{
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #1b2433 !important;
+  color: #1b2433 !important;
+}
