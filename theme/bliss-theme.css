@@ -2177,3 +2177,18 @@ html.theme-light .md-back-btn{ background:rgba(13,13,15,.6) !important; }
 }
 #notifPanelSheet .np-panel{ flex:1 1 auto !important; min-height:0 !important; }
 #notifPanelSheet .np-notif-list{ overflow-y:auto !important; }
+
+/* ──────────────────────────────────────────────
+   54) تخفيف السكريم في الوضع الفاتح بس (اختيار عمر)
+   الغامق بيفضل rgba(0,0,0,.6) زي ما هو. في الفاتح السكريم بقى
+   rgba(0,0,0,.45) على كل الشيتات بنفس القيمة، مش لكل شيت قيمة:
+   .tf-overlay (مصروفاتي وتوابعه) و.ins-overlay و.mil-overlay
+   و.md-overlay و.sht-overlay و.ss-overlay و#fwdBackdrop
+   و#modalBackdrop.
+   القيمة اتجربت بالعين على شيت مصروفاتي في الفاتح: .25 و.35 الصفحة
+   اللي ورا كانت لسه واضحة، و.45 الصفحة بتتراجع بوضوح وحد الشيت
+   الشعري بيبان.
+   ────────────────────────────────────────────── */
+html.theme-light :is(.tf-overlay,.ins-overlay,.mil-overlay,.md-overlay,.sht-overlay,.ss-overlay,#fwdBackdrop,#modalBackdrop){
+  background:rgba(0,0,0,.45) !important;
+}
