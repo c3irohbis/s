@@ -2540,3 +2540,17 @@ html.theme-light{
   --gold:#c9a96e !important;
   --bt-gold:#c9a96e !important;
 }
+
+/* 68) في الفاتح: أي زرار ليه خلفية بيضا ثابتة لازم نصه يبقى غامق (مش يرث #e8edf5) */
+html.theme-light .av-google,
+html.theme-light .av-secondary,
+html.theme-light .av-google span,
+html.theme-light .av-secondary span,
+html.theme-light .av-google:hover,
+html.theme-light .av-secondary:hover:not(:disabled),
+html.theme-light .av-google.av-incomplete:hover,
+html.theme-light .av-secondary:disabled{
+  color:#1b2433 !important;
+}
+html.theme-light .av-google svg[stroke],
+html.theme-light .av-secondary svg[stroke]{ color:#1b2433 !important; }
