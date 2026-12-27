@@ -1649,3 +1649,54 @@ html:not(.theme-light) input::placeholder,
 html:not(.theme-light) textarea::placeholder{
   color:rgba(255,255,255,.85) !important;
 }
+
+/* ──────────────────────────────────────────────
+   36) صفوف الدردشة على نفس كود كروت الرئيسية بالحرف
+   عمر سأل: «ليه كروت الدردشة مختلفة ومش على نفس الكود؟»
+   الكود كان واحد بالفعل: نفس --bt-glass-filter، نفس نصف القطر 20px،
+   بدون تعبئة وبدون حدود. اللي كان مختلف هو اللي ورا الصف: الصفوف كانت
+   واقعة على السما الغامقة الناعمة، والضبابية مش لاقية حاجة تضبّبها،
+   فالصف بيتقري كنص مسطح على الصورة. الحل بدون أي لون وبدون تعبئة:
+   (1) الصورة اتزحزحت لفوق وشمال (100% 30%) فالقمة والتلج بقوا ورا الصفوف،
+       فالزجاج بقى بان زي ما هو باين في الكروت.
+   (2) الصفوف والبحث وصف الأرشيف خدوا نفس هوامش الكروت (12px من الجناب)
+       ونفس المسافة بين السطح واللي بعده (10px) ونفس نصف القطر.
+   (3) content-visibility على كل صف: الصفوف اللي برا الشاشة مش بتترسم،
+       عشان الـ backdrop-filter لكل صف ميتعبش السكرول على الموبايل.
+   ────────────────────────────────────────────── */
+html:not(.theme-light) body{
+  background-position:center top, center center, 100% 30% !important;
+}
+
+/* الصفوف: نفس هندسة الكارت بالحرف */
+html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(.dms-conv-item,.dm-item,.bch-call-row){
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  border-radius:var(--bt-r-card) !important;
+  margin:0 12px 10px !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+  content-visibility:auto;
+  contain-intrinsic-size:auto 78px;
+}
+
+/* البحث وصف الأرشيف: نفس نصف القطر ونفس الهوامش الجانبية */
+html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(.dms-search-bar,#dmsSearchBar,.dms-archive-box,#dmsArchiveBox){
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  border-radius:var(--bt-r-card) !important;
+  margin-left:12px !important;
+  margin-right:12px !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html:not(.theme-light) #page-dms :is(.dms-search-inp,.um-search-wrap,.search-box,.topbar-search){
+  border-radius:var(--bt-r-card) !important;
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+}
