@@ -55,7 +55,7 @@ html {
   --warn:    var(--bt-hex-f59e0b);
 
   /* Chat specific */
-  --chat-bg:        var(--t-bg);
+  --chat-bg:        transparent;
   --chat-mine:      linear-gradient(145deg, var(--bt-hex-c9a96e), var(--bt-hex-dab87a), var(--bt-hex-c9a96e));
   --chat-mine-text: var(--bt-ink-deep);
   --chat-other:     linear-gradient(145deg, var(--t-card), var(--t-card2));
@@ -1242,7 +1242,7 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
    الشات بس، ومش بتأثر على --gold/--muted بتوع باقي الموقع خالص.
 ════════════════════════════════ */
 .chat-main {
-  --chat-bg:     var(--t-bg);
+  --chat-bg:     transparent;
 
   flex: 1; display: flex; flex-direction: column;
   min-width: 0; background: var(--chat-bg);
@@ -1620,30 +1620,7 @@ html.theme-light .lib-detail-count { color: var(--bt-hex-6b83a3); }
 .chat-main { background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; }
 
 /* Admin bg manager panel */
-.chat-bg-panel {
-  background: var(--bt-w-40);
-  backdrop-filter: blur(var(--bt-blur-6)); -webkit-backdrop-filter: blur(var(--bt-blur-6));
-  border: 1px solid var(--bt-w-100);
-  border-radius: 18px; padding: 16px 18px;
-  display: flex; flex-direction: column; gap: 10px;
-}
-.chat-bg-panel .label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .4px; text-transform: uppercase; }
-.chat-bg-tabs { display: flex; gap: 6px; }
-.chat-bg-tab {
-  flex: 1; padding: 8px 6px; border-radius: 10px;
-  border: 1px solid var(--bt-w-80);
-  background: var(--bt-w-40);
-  font-family: inherit; font-size: 11px; font-weight: 700;
-  color: var(--muted); cursor: pointer; transition: all .18s; text-align: center;
-}
-.chat-bg-tab.active { border-color: var(--gold); background: var(--bt-gold-120); color: var(--gold); }
-.chat-bg-remove-btn {
-  background: var(--bt-danger-100); border: 1px solid var(--bt-danger-220);
-  border-radius: 10px; color: var(--bt-danger-soft);
-  font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
-  padding: 7px 12px; transition: background .15s;
-}
-.chat-bg-remove-btn:hover { background: var(--bt-danger-200); }
+
 
 /* iOS smooth scroll */
 .chat-body { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
@@ -4003,7 +3980,7 @@ html.theme-light {
   --danger:  var(--bt-hex-dc2626);
   --success: var(--bt-hex-16a34a);
   --warn:    var(--bt-hex-d97706);
-  --chat-bg:        var(--t-bg);
+  --chat-bg:        transparent;
   --chat-mine:      linear-gradient(145deg, var(--bt-hex-b08a3e), var(--bt-hex-c9a55a), var(--bt-hex-b08a3e));
   --chat-mine-text: var(--bt-hex-fff9f0);
   --chat-other:     linear-gradient(145deg, var(--t-card), var(--t-card2));

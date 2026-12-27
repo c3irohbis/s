@@ -8,27 +8,6 @@ import { _currentChatId } from "./l-requests-chat-helpers-ban.js";
    (نفس سبب Pin Message: تنفيذ فوري محتاج selectChat و db جاهزين)
 ══════════════════════════════════════════ */
 
-// Re-apply when chat switches
-const _origSelectChat = typeof selectChat === "function" ? selectChat : null;
-if (_origSelectChat) {
-  window.selectChat = function(chatId, chatName, chatPhoto) {
-    _origSelectChat(chatId, chatName, chatPhoto);
-    window._applyChatBgFromCache?.(chatId);   // ── فوري من الكاش ──
-    getDoc(doc(db, "appSettings", "chatBackgrounds")).then(snap => {
-      if (_currentChatId !== chatId) return;
-      if (!snap.exists()) return;
-      const data = snap.data();
-      window._bgCacheSet?.(data);
-      const type = chatId === "public" ? "public"
-        : "private";
-      window._applyChatBg?.(type, window._chatBgPick ? window._chatBgPick(data, type) : (data[type] || ""));
-    }).catch(()=>{});
-  };
-}
-
-// Start listening immediately — الكاش يمنع الوميض، Firebase يحدّث إن اختلف
-try { window._listenChatBg?.(); } catch(e){}
-
 /* ══════════════════════════════════════════
    DRAFT MESSAGES SYSTEM — منقول بالكامل لـ js/draft-messages.js
    alias محلي عشان 3 استدعاءات قديمة تفضل شغالة بدون أي تعديل
