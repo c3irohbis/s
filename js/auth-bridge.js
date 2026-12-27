@@ -13,7 +13,7 @@ import { getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.
 import {
   getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   sendEmailVerification, sendPasswordResetEmail, signOut, GoogleAuthProvider, signInWithPopup,
-  signInWithRedirect, getRedirectResult,
+  signInWithRedirect, getRedirectResult, getAdditionalUserInfo,
   verifyPasswordResetCode, confirmPasswordReset, applyActionCode
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -255,6 +255,20 @@ async function googleRedirect(draft) {
     }
 }
 
+/* من شاشة إنشاء الحساب: حالة الإيميل ده قبل المحاولة دي — تلات نتائج لا اتنين:
+   "exists" = حساب كان موجود أصلًا (isNewUser=false، أو وثيقة بيانات موجودة)،
+   "new"    = حساب جديد فعلاً،
+   "unknown" = معرفناش (فشل قراءة وثيقة البيانات ومن غير علامة isNewUser): ما نكمّلش التسجيل،
+               لأن الشك مش إذن. */
+async function accountState(cred) {
+  let info = null;
+  try { info = getAdditionalUserInfo(cred); } catch (_) {}
+  if (info && info.isNewUser === false) return "exists";
+  if (info && info.isNewUser === true) return "new";
+  try { return (cred && cred.user && await userDoc(cred.user.uid)) ? "exists" : "new"; }
+  catch (_) { return "unknown"; }
+}
+const UNKNOWN_MSG = "تعذّر التحقق من حسابك الآن. حاول مرة أخرى بعد لحظة.";
 B.google = async function (draft) {
   if (googleFlow() === "redirect") return await googleRedirect(draft);
   busy = true;
@@ -262,13 +276,24 @@ B.google = async function (draft) {
   try {
     const cred = await signInWithPopup(auth(), new GoogleAuthProvider());
     authDiag("popup", null, Date.now() - t0);
-    /* من شاشة إنشاء الحساب: حساب Google مسجّل مسبقًا = رفض (نافذة «الحساب مسجّل بالفعل») */
-    if (draft && await userDoc(cred.user.uid)) { await signOut(auth()); busy = false; return { status: "exists" }; }
+    /* من شاشة إنشاء الحساب: أي حساب موجود بالإيميل ده = رفض (نافذة «عندك حساب بالإيميل دا بالفعل») */
+    if (draft) {
+      const st = await accountState(cred);
+      if (st !== "new") { try { await signOut(auth()); } catch (_) {} busy = false; }
+      if (st === "exists") return { status: "exists" };
+      if (st === "unknown") return { status: "error", message: UNKNOWN_MSG };
+    }
     return await afterSignIn(cred.user, draft || null);
   } catch (e) {
     busy = false;
     const code = e && e.code;
     authDiag("popup", code || "error", Date.now() - t0);
+    /* الإيميل ده عنده حساب بطريقة دخول تانية (بريد بكلمة مرور مثلًا): في شاشة الإنشاء = رفض،
+       وفي شاشة الدخول رسالة واضحة تدله يدخل بالطريقة اللي عنده (سلوك الدخول العادي ما بيتغيّرش) */
+    if (code === "auth/account-exists-with-different-credential") {
+      busy = false;
+      return draft ? { status: "exists" } : { status: "error", message: "الإيميل دا مسجّل بالبريد وكلمة المرور. سجّل دخولك بالبريد بدل جوجل." };
+    }
     /* النافذة محجوبة أو غير مدعومة: لا تحويل إلى redirect (معطوب عبر الدومينات)؛ رسالة واضحة والزر يعود طبيعيًا للمحاولة */
     if (POPUP_FALLBACK.indexOf(code) !== -1) return { status: "error", message: "المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مرة أخرى، أو افتح الموقع في Chrome أو Safari." };
     /* نافذة اتقفلت (إلغاء من المستخدم أو مصافحة منتهية): إلغاء هادئ والضغطة التالية تحاول popup من جديد */
@@ -394,7 +419,7 @@ const SU_MSG = {
   "weak-password": "كلمة المرور يجب ألا تقل عن 6 أحرف.",
   "invalid-link": "الرابط غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.",
   "captcha": "تعذّر التحقق من أنك لست روبوتًا. انتظر لحظة وحاول مرة أخرى.",
-  "exists": "هذا البريد مسجّل بالفعل. سجّل دخولك."
+  "exists": "عندك حساب بالإيميل دا بالفعل"
 };
 async function signupCall(path, body) {
   let r;
@@ -419,6 +444,8 @@ B.startSignup = async function ({ email, ts, ce, handle }) {
   if (handle && SU_HANDLE_RE.test(handle)) body.ph = await sha256hex(handle);
   const r = await signupCall("start", body);
   if (r.ok) return { status: "sent" };
+  /* الإيميل عنده حساب متأكد: الخادم بيرفض قبل ما يبعت أي رابط */
+  if (r.error === "exists") return { status: "exists", message: suMsg("exists") };
   return { status: r.error === "cooldown" ? "cooldown" : "error", error: r.error, message: suMsg(r.error) };
 };
 B.peekSignup = async function ({ token }) {
@@ -526,7 +553,8 @@ if (typeof window.__resolveAuthBridge === "function") window.__resolveAuthBridge
   if (!user) {
     /* إلغاء أو فشل كامل: تحرير الماركر وراية الـ SDK + إعادة تقييم حالة الدخول صراحة — لا يبقى حجز معلّق */
     clearMarker(); busy = false; clearSdkRedirectPending();
-    if (resultError && window.AuthUI && window.AuthUI.googleFail) window.AuthUI.googleFail(errMsg(resultError));
+    if (resultError && resultError.code === "auth/account-exists-with-different-credential") { if (marker && marker.mode === "register" && window.AuthUI && window.AuthUI.googleExists) window.AuthUI.googleExists(); else if (window.AuthUI && window.AuthUI.googleFail) window.AuthUI.googleFail("الإيميل دا مسجّل بالبريد وكلمة المرور. سجّل دخولك بالبريد بدل جوجل."); }
+    else if (resultError && window.AuthUI && window.AuthUI.googleFail) window.AuthUI.googleFail(errMsg(resultError));
     if (typeof window._runAuthState === "function") window._runAuthState();
     return;
   }
@@ -536,11 +564,12 @@ if (typeof window.__resolveAuthBridge === "function") window.__resolveAuthBridge
     const isRegister = marker ? (marker.mode === "register") : !!uiDraft;
     const draft = (!resultError && isRegister) ? ((marker && marker.draft) || uiDraft || null) : null;
     if (draft) {
-      const existing = await userDoc(user.uid);
-      if (existing) {
+      const st = await accountState(result && result.user ? result : { user: user });
+      if (st !== "new") {
         await signOut(auth());
         clearMarker(); busy = false;
-        if (window.AuthUI && window.AuthUI.googleExists) window.AuthUI.googleExists();
+        if (st === "exists") { if (window.AuthUI && window.AuthUI.googleExists) window.AuthUI.googleExists(); }
+        else if (window.AuthUI && window.AuthUI.googleFail) window.AuthUI.googleFail(UNKNOWN_MSG);
         return;
       }
     }

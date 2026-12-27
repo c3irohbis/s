@@ -79,3 +79,26 @@ test('verify screen tells the user to look in Spam/Promotions and mark the messa
   // السطر يُضاف مرة واحدة فقط مهما تكرر فتح الشاشة
   assert.match(ui, /card\.querySelector\("#verifySpamHint"\)\) return/);
 });
+
+test('a registered email is refused in the form itself, before any link is sent', () => {
+  /* الخادم يرفض بـ 409 exists داخل الطلب، والواجهة تعرض رسالة المالك وتصفّر المقبض */
+  assert.match(br, /if \(r\.error === "exists"\) return \{ status: "exists", message: suMsg\("exists"\) \};/);
+  assert.match(br, /"exists": "عندك حساب بالإيميل دا بالفعل"/);
+  const start = ui.slice(ui.indexOf('vBtn.addEventListener("click"'), ui.indexOf('function sendMail()'));
+  assert.match(start, /if \(r\.status === "exists"\) \{ VF\.handle = null; VF\.email = ""; markInvalid\("mailEmail"\); return setAlert\("mailAlert", r\.message \|\| "عندك حساب بالإيميل دا بالفعل"\); \}/);
+  assert.ok(!/هذا البريد الإلكتروني مسجّل بالفعل/.test(ui));
+  /* نص النافذة يُضبط من السكربت، فلا يتغيّر index.html المولّد */
+  assert.match(ui, /var p = m\.querySelector\("\.av-sub"\); if \(p\) p\.textContent = "عندك حساب بالإيميل دا بالفعل";/);
+});
+test('Google sign-up refuses an email that already has an account, popup and redirect', () => {
+  assert.match(br, /getAdditionalUserInfo/);
+  /* تلات نتائج: موجود / جديد / مش معروف — والشك ما بيكمّلش تسجيل */
+  assert.match(br, /async function accountState\(cred\) \{[\s\S]*?info\.isNewUser === false\) return "exists";[\s\S]*?info\.isNewUser === true\) return "new";[\s\S]*?catch \(_\) \{ return "unknown"; \}/);
+  assert.match(br, /if \(st === "exists"\) return \{ status: "exists" \};\s*if \(st === "unknown"\) return \{ status: "error", message: UNKNOWN_MSG \};/);
+  assert.match(br, /if \(draft\) \{\s*const st = await accountState\(cred\);/);
+  /* الرفض في شاشة الإنشاء فقط؛ الدخول العادي ياخد رسالة واضحة بدل ما يتغيّر سلوكه */
+  assert.match(br, /code === "auth\/account-exists-with-different-credential"\) \{\s*busy = false;\s*return draft \? \{ status: "exists" \} : \{ status: "error", message: "[^"]+" \};/);
+  assert.match(br, /const st = await accountState\(result && result\.user \? result : \{ user: user \}\);/);
+  assert.match(br, /if \(st === "exists"\) \{ if \(window\.AuthUI && window\.AuthUI\.googleExists\) window\.AuthUI\.googleExists\(\); \}\s*else if \(window\.AuthUI && window\.AuthUI\.googleFail\) window\.AuthUI\.googleFail\(UNKNOWN_MSG\);/);
+  assert.match(br, /resultError\.code === "auth\/account-exists-with-different-credential"\) \{ if \(marker && marker\.mode === "register" && window\.AuthUI && window\.AuthUI\.googleExists\) window\.AuthUI\.googleExists\(\); else if \(window\.AuthUI && window\.AuthUI\.googleFail\)/);
+});

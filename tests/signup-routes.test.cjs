@@ -44,10 +44,38 @@ test('start rejects bad or header-injecting emails and sends nothing', async () 
     const x = await run('/v1/signup/start', { email: e }); assert.equal(x.status, 400, String(e)); assert.equal(x.log.sent.length, 0);
   }
 });
-test('start for an existing verified account: identical answer, nothing sent, row removed', async () => {
+test('start for an existing verified account is refused before any mail: 409 exists, row removed', async () => {
   const x = await run('/v1/signup/start', { email: 'a@b.com' }, { existing: true });
-  assert.equal(x.status, 200); assert.deepEqual(x.json, { ok: true }); assert.equal(x.log.sent.length, 0);
+  assert.equal(x.status, 409); assert.deepEqual(x.json, { error: 'exists' }); assert.equal(x.log.sent.length, 0);
   assert.deepEqual(x.log.rpc.map(r => r[0]), ['signup_start', 'signup_finish']);
+  assert.deepEqual(x.log.diag.map(d => d.p_outcome), ['token-ok', 'account-exists']);
+});
+test('start: a Google (social) account on the address is refused too, not only a password one', async () => {
+  const m = mk(); const mod = await import('../worker/signup-routes.js'); mod._clearTokenCache();
+  const f = async (url, opts) => {
+    const u = String(url);
+    if (u === 'https://oauth2.googleapis.com/token') return Response.json({ access_token: 't' });
+    if (u.includes('turnstile/v0/siteverify')) return Response.json({ success: true, hostname: 'c3irohbis.github.io' });
+    if (u.endsWith('/accounts:lookup')) return Response.json({ users: [{ localId: 'g1', emailVerified: true, providerUserInfo: [{ providerId: 'google.com' }] }] });
+    throw Error('unexpected ' + u);
+  };
+  const r = await mod.handleSignup(req('/v1/signup/start', { email: 'a@b.com', ts: 'good' }), env, { rpc: m.rpc, fetch: f });
+  assert.equal(r.status, 409); assert.equal(m.log.sent.length, 0);
+});
+test('start: a failed row cleanup is reported, not swallowed, and the answer still goes out', async () => {
+  const boom = { signup_finish: () => { throw Error('db'); } };
+  const ex = await run('/v1/signup/start', { email: 'a@b.com' }, { existing: true, db: boom });
+  assert.equal(ex.status, 409); assert.deepEqual(ex.json, { error: 'exists' }); assert.equal(ex.log.sent.length, 0);
+  assert.deepEqual(ex.log.diag.map(d => [d.p_outcome, d.p_detail]), [['token-ok', ''], ['account-exists', 'cleanup-failed']]);
+  const lk = await run('/v1/signup/start', { email: 'a@b.com' }, { lookupFail: true, db: boom });
+  assert.equal(lk.status, 503);
+  assert.deepEqual(lk.log.diag.map(d => [d.p_outcome, d.p_detail]), [['token-ok', ''], ['lookup-failed', 'cleanup-failed']]);
+});
+test('start: a failed account lookup fails closed: no link, row removed, 503', async () => {
+  const x = await run('/v1/signup/start', { email: 'a@b.com' }, { lookupFail: true });
+  assert.equal(x.status, 503); assert.deepEqual(x.json, { error: 'unavailable' }); assert.equal(x.log.sent.length, 0);
+  assert.deepEqual(x.log.rpc.map(r => r[0]), ['signup_start', 'signup_finish']);
+  assert.deepEqual(x.log.diag.map(d => d.p_outcome), ['token-ok', 'lookup-failed']);
 });
 test('start: new and existing addresses hit the quota first and return the same status/body (also at the limit)', async () => {
   for (const existing of [true, false]) {
@@ -207,9 +235,11 @@ test('start stores only a hash of the handle and sends no extra data; invalid ph
   const y = await run('/v1/signup/start', { email: 'a@example.com', ts: 'good', ph: 'not-hex' });
   assert.equal('p_poll' in y.log.rpc.find(r => r[0] === 'signup_start')[1], false);
 });
-test('with a handle, an already registered address is not revealed: the row is kept, not finished', async () => {
+test('with a handle, an already registered address is refused the same way and the row is removed', async () => {
   const x = await run('/v1/signup/start', { email: 'a@example.com', ts: 'good', ph: H64 }, { existing: true });
-  assert.equal(x.status, 200); assert.equal(x.log.sent.length, 0); assert.equal(x.log.rpc.some(r => r[0] === 'signup_finish'), false);
+  assert.equal(x.status, 409); assert.deepEqual(x.json, { error: 'exists' }); assert.equal(x.log.sent.length, 0);
+  assert.deepEqual(x.log.rpc.map(r => r[0]), ['signup_start', 'signup_finish']);
+  assert.equal(x.log.rpc.find(r => r[0] === 'signup_start')[1].p_poll, H64);
 });
 test('confirm marks the row only; status and complete need the secret handle', async () => {
   const c = await run('/v1/signup/confirm', { token: TOK }, { db: { signup_confirm: () => ({ ok: true, poll: true }) } });

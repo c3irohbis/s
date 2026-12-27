@@ -419,7 +419,12 @@ function _femaleSVG(size) {
     clearAlert("cpAlert"); clearAlert("verifyAlert"); clearAlert("rpAlert");
     var em = $("existsModal"); if (em) em.hidden = true;
   }
-  function showExists() { var m = $("existsModal"); if (!m) return; m.hidden = false; $("existsLogin").focus(); }
+  /* رسالة المالك الثابتة لنافذة «الحساب موجود» (جوجل أو بريد) */
+  function showExists() {
+    var m = $("existsModal"); if (!m) return;
+    var p = m.querySelector(".av-sub"); if (p) p.textContent = "عندك حساب بالإيميل دا بالفعل";
+    m.hidden = false; $("existsLogin").focus();
+  }
   function openScreen(name) {
     closeScreens();
     document.body.classList.add("av-screen-open");
@@ -636,7 +641,7 @@ function _femaleSVG(size) {
             return finishCreated(r.email);
           }
           if (r.status === "invalid") { suToken = null; endReset(); go("login"); return setAlert("loginAlert", r.message || "الرابط غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا."); }
-          if (r.status === "exists") { suToken = null; var ee = rpEmail; endReset(); go("login"); $("loginEmail").value = ee || ""; return setAlert("loginAlert", r.message || "هذا البريد مسجّل بالفعل. سجّل دخولك."); }
+          if (r.status === "exists") { suToken = null; var ee = rpEmail; endReset(); go("login"); $("loginEmail").value = ee || ""; return setAlert("loginAlert", r.message || "عندك حساب بالإيميل دا بالفعل"); }
           go("reset"); setAlert("rpAlert", r.message || "تعذّر إنشاء الحساب، حاول مرة أخرى.");
         });
       }
@@ -749,7 +754,7 @@ function _femaleSVG(size) {
       call("completeSignup", { handle: h, password: pw }, "جارٍ إنشاء حسابك…").then(function (r) {
         if (g !== VF.gen) return;
         if (r.status === "ok") { VF.handle = null; $("mailPass").value = ""; return finishCreated(r.email).then(function () { VF.state = "idle"; VF.handle = null; vRender(); }); }
-        if (r.status === "exists") { vReset(true); var ee = $("mailEmail").value; go("login"); $("loginEmail").value = ee || ""; return setAlert("loginAlert", r.message || "هذا البريد مسجّل بالفعل. سجّل دخولك."); }
+        if (r.status === "exists") { vReset(true); var ee = $("mailEmail").value; go("login"); $("loginEmail").value = ee || ""; return setAlert("loginAlert", r.message || "عندك حساب بالإيميل دا بالفعل"); }
         if (r.status === "invalid") { vReset(true); return setAlert("mailAlert", "انتهت صلاحية الرابط أو اتستخدم. اضغط إرسال رابط التحقق مرة أخرى."); }
         VF.state = "sent"; vRender(); vStartPoll(); setAlert("mailAlert", r.message || "تعذّر إنشاء الحساب، هنحاول تاني تلقائيًا.");
       });
@@ -796,7 +801,8 @@ function _femaleSVG(size) {
           vRender(); return;
         }
         VF.state = "idle"; vRender();
-        if (r.status === "exists") { markInvalid("mailEmail"); return setAlert("mailAlert", "هذا البريد الإلكتروني مسجّل بالفعل. جرّب تسجيل الدخول بدلًا من ذلك."); }
+        /* الإيميل عنده حساب متأكد: الخادم رفض قبل إرسال أي رابط */
+        if (r.status === "exists") { VF.handle = null; VF.email = ""; markInvalid("mailEmail"); return setAlert("mailAlert", r.message || "عندك حساب بالإيميل دا بالفعل"); }
         setAlert("mailAlert", tsMsg(r, "تعذّر إرسال رابط التحقق، حاول مرة أخرى."));
       }, function () { if (sg !== VF.gen) return; VF.busy = false; VF.state = "idle"; vRender(); setAlert("mailAlert", "تعذّر الاتصال. حاول مرة أخرى."); });
     });
