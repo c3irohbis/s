@@ -2714,3 +2714,10 @@ html.theme-light span#roleBadgeTop{color:rgba(255, 255, 255, 0.92) !important;bo
 html.theme-light span.role-badge.user{color:rgb(59, 130, 246) !important;border-color:rgba(59, 130, 246, 0.4) !important;border-top-color:rgba(59, 130, 246, 0.4) !important}
 html.theme-light i.fa-solid.fa-circle-user{color:rgb(59, 130, 246) !important;border-color:rgb(59, 130, 246) !important;border-top-color:rgb(59, 130, 246) !important}
 html.theme-light span.fb-badge{color:rgb(255, 255, 255) !important;border-color:rgb(255, 255, 255) !important;border-top-color:rgb(255, 255, 255) !important}
+
+/* 72) متغيرات الحدود الفاتحة تاخد قيم الغامق، وأيقونة الشات العام تبقى ذهبية زي الغامق */
+html.theme-light{
+  --bt-edge-light:rgba(255,255,255,.18) !important;
+  --bt-edge-hi-light:rgba(255,255,255,.1) !important;
+}
+html.theme-light .fa-graduation-cap{ color:rgb(201,169,110) !important; }
