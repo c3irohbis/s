@@ -2024,3 +2024,33 @@ html.theme-light :is(.pvm-close-btn,.att-modal-close,.reaction-btn,.rpt-close-bt
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
 }
+
+/* ──────────────────────────────────────────────
+   46) تكافؤ الفاتح — لوحة الأدمن ولوحة المالك
+   المسح الميكانيكي: page-admin 22 فرق، page-owner 32. الأنماط المتكررة:
+   • .owner-collapse-item و.user-card و.stat-card: تعبئة كريمية
+     (255,250,240) وضبابية 1.4/16 في الفاتح → شفاف + توكن الغامق.
+   • .panel-topbar: تعبئة كريمية وضبابية 1.8/20-24 → شفاف + التوكن.
+   • .owner-collapse-inner: تعبئة سوداء .14 وبدون ضبابية → شفاف +
+     التوكن + الحد الشعري + اللمعة زي الغامق.
+   • .owner-hero: الفاتح من غير ضبابية → نفس التوكن.
+   • أزرار .btn الذهبية: 176,138,62 في الفاتح مقابل 201,169,110 في
+     الغامق → نفس الذهبي. و.btn-orange في الغامق شفاف → شفاف.
+   • .rpt-admin-tab: تعبئة بيضاء في الفاتح → شفاف + حد شعري.
+   • .back-btn: كان كريمي في الفاتح و(20,20,22) في الغامق → نفس الغامق.
+   ────────────────────────────────────────────── */
+html.theme-light :is(.owner-collapse-item,.user-card,.stat-card,.panel-topbar,.owner-hero,.owner-collapse-inner){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light .btn:not(.btn-orange):not(.btn-dark){ background:rgb(201,169,110) !important; }
+html.theme-light .btn-orange{ background:transparent !important; }
+html.theme-light .rpt-admin-tab{
+  background:transparent !important;
+  border:1px solid var(--bt-edge-light) !important;
+}
+html.theme-light .back-btn{ background:rgb(20,20,22) !important; }
