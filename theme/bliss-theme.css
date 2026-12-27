@@ -2325,3 +2325,41 @@ html:is(.theme-light,.theme-dark) #sheetaty-app-root .sht-body{
    لما الشيت بقى fixed inset 0، عرض 100% كان بيسيب شريط 15px على اليمين
    مكان سكرول الصفحة. 100vw بيغطي الشاشة كلها، وعلى الموبايل نفس الحاجة.
    ────────────────────────────────────────────── */
+
+/* ──────────────────────────────────────────────
+   60) درجاتي ومستنداتي بشاشة كاملة زي الحضور والمصروفات
+   نفس القاعدة: الباكدروب شفاف من غير ضبابية، والشيت مالّ الشاشة (inset 0)
+   بدون زوايا ولا حدود ولا ظل، والهيدر ثابت والمحتوى بيسكرول تحته.
+   الشكل واحد في الوضعين، والزجاج بتوكن الموقع زي ما هو.
+   ────────────────────────────────────────────── */
+html:is(.theme-light,.theme-dark) #grades-app-root .grades-overlay,
+html:is(.theme-light,.theme-dark) #mydocs-app-root .md-overlay{
+  background:transparent !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+html:is(.theme-light,.theme-dark) #grades-app-root .grades-sheet,
+html:is(.theme-light,.theme-dark) #grades-app-root .grades-ref-sheet,
+html:is(.theme-light,.theme-dark) #mydocs-app-root .md-sheet{
+  position:fixed !important;
+  inset:0 !important;
+  width:100vw !important;
+  max-width:none !important;
+  height:100% !important;
+  max-height:none !important;
+  margin:0 !important;
+  border-radius:0 !important;
+  border:0 !important;
+  box-shadow:none !important;
+  transform:none !important;
+  animation:none !important;
+  display:flex !important;
+  flex-direction:column !important;
+}
+html:is(.theme-light,.theme-dark) #grades-app-root .grades-sheet-body,
+html:is(.theme-light,.theme-dark) #grades-app-root .grades-ref-body,
+html:is(.theme-light,.theme-dark) #mydocs-app-root .md-body{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+}
