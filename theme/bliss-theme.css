@@ -1932,3 +1932,43 @@ html.theme-light :is(.np-search-inp,.np-close-btn){
   background:transparent !important;
   border:1px solid var(--bt-edge-light) !important;
 }
+
+/* ──────────────────────────────────────────────
+   43) تكافؤ الوضع الفاتح — الجولة الميكانيكية
+   مسح كل عنصر في الصفحة (113 عنصر ظاهر) ومقارنة computed في الوضعين
+   طلع 24 فرق. اللي اتصلح هنا:
+   • اللمعة الداخلية: الفاتح كان أبيض 55% والغامق 10% → بقت 10% زي الغامق.
+   • زر الجرس .notif-bell-btn: تعبئة بيضاء 42% وضبابية 16/1.4 → شفاف
+     ونفس التوكن.
+   • قوائم وبطاقات .ucm .pvm-card .att-popup .att-schedule-modal
+     .msg-ctx-menu .rpt-card: تعبئة بيضاء 92% وظل ساقط → شفاف + حد شعري
+     + لمعة 10% + نفس التوكن.
+   • .pvm-backdrop .att-popup-backdrop .rpt-backdrop: سكريم أسود 72%/55%
+     → شفاف + blur 18 زي .modal-backdrop في الغامق.
+   • أزرار الإغلاق .pvm-close-btn .rpt-close-btn .att-modal-close
+     .reaction-btn: شفاف + حد شعري.
+   • .btn-orange: نفس البرتقالي في الوضعين.
+   ────────────────────────────────────────────── */
+html.theme-light :is(.card,.topbar,.bottom-nav,.toast){
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+}
+html.theme-light :is(.ucm,.pvm-card,.att-popup,.att-schedule-modal,.msg-ctx-menu,.rpt-card){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light :is(.pvm-backdrop,.att-popup-backdrop,.rpt-backdrop){
+  background:transparent !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}
+html.theme-light :is(.notif-bell-btn,.pvm-close-btn,.rpt-close-btn,.att-modal-close,.reaction-btn){
+  background:transparent !important;
+  border:1px solid var(--bt-edge-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light .btn-orange{ background:rgb(249,115,22) !important; }
