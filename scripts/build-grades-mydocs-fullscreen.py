@@ -4,8 +4,8 @@ from pathlib import Path
 import hashlib,json,subprocess,re
 root=Path(__file__).resolve().parent.parent
 sha=lambda b:hashlib.sha256(b).hexdigest()
-parent='a614e231bae99e8f2c24fd42aee25eb65b108dc4df725b68c5538a4c14e1aaba'
-patches=['theme/bliss-theme.css']
+parent='aeb299ac69dce39bc6b52fdead32b56c5b97d0da2b7c939441a4a729d3c74c46'
+patches=['theme/bliss-theme.css','backgrounds/light.webp']
 identity={'kind':'grades-mydocs-fullscreen','parent':parent,'patches':{p:sha((root/p).read_bytes())for p in patches}}
 generation=sha(json.dumps(identity,sort_keys=True).encode())
 dest=root/'release'/generation
@@ -46,7 +46,7 @@ for r in manifest['resources']:
  r['backing']=r['backing'].replace('/'+parent+'/', '/'+generation+'/')
  p=root/r['backing'];r.update(size=p.stat().st_size,sha256=sha(p.read_bytes()))
 raw=(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode();(root/'manifests'/f'{generation}.json').write_bytes(raw)
-channel=json.loads((root/'release-channel.json').read_text());channel.update(epoch=171,generation=generation,manifest=f'manifests/{generation}.json',manifestSHA256=sha(raw),rollback=False);(root/'release-channel.json').write_text(json.dumps(channel,indent=2)+'\n')
+channel=json.loads((root/'release-channel.json').read_text());channel.update(epoch=172,generation=generation,manifest=f'manifests/{generation}.json',manifestSHA256=sha(raw),rollback=False);(root/'release-channel.json').write_text(json.dumps(channel,indent=2)+'\n')
 for name in ['forum-feed.js','notification-permission.js']:
  p=root/name;s=p.read_text();s=re.sub(r'/s/release/[a-f0-9]{64}/', '/s/release/'+generation+'/',s);p.write_text(s)
 subprocess.run(['python3',str(root/'scripts/build-direct.py')],check=True,cwd=root)
