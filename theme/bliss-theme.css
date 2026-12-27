@@ -1994,3 +1994,33 @@ html.theme-light :is(.dms-fab-btn,.dms-fab-item){
 }
 html.theme-light .dms-unread-badge{ background:rgb(201,169,110) !important; }
 html.theme-light .dms-search-inp{ border:0 !important; }
+
+/* ──────────────────────────────────────────────
+   45) تكافؤ الفاتح — الجولة الثالثة
+   بعد 146 فضل 11 فرق على الرئيسية و18 على الدردشات. اللي اتصلح هنا:
+   • .newchat-shell .phone: كان بيرسم كريمي (245,236,212) + radial
+     gradient في الفاتح، وشفاف في الغامق → بقى شفاف، فخلفية الموقع
+     بقت بتبان جوه الشات في الوضعين.
+   • .dms-fab-btn / .dms-fab-item: التعبئة الكريمية لسه موجودة → شفاف.
+   • .dms-search-bar: الفاتح كان بيزود حد على الإنبت فيكبر الشريط 2px
+     → الحد اتشال والمقاس اتثبّت.
+   • .ucm: لمعة داخلية زيادة في الفاتح → اتشالت (الغامق من غيرها).
+   • أزرار الإغلاق: الفاتح كان بيضيف blur مش موجود في الغامق → اتشال.
+   ────────────────────────────────────────────── */
+html.theme-light .newchat-shell .phone{
+  background:transparent !important;
+  background-image:none !important;
+}
+html.theme-light :is(.dms-fab-btn,.dms-fab-item){
+  background:transparent !important;
+  background-image:none !important;
+}
+html.theme-light :is(.dms-search-bar input,.dms-search-inp){
+  border:0 !important;
+  height:29px !important;
+}
+html.theme-light .ucm{ box-shadow:none !important; }
+html.theme-light :is(.pvm-close-btn,.att-modal-close,.reaction-btn,.rpt-close-btn){
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
