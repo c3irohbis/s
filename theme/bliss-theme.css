@@ -2101,3 +2101,26 @@ html.theme-light .rpt-reason-btn{
   background:transparent !important;
   border:1px solid var(--bt-edge-light) !important;
 }
+
+/* ──────────────────────────────────────────────
+   51) تكافؤ الفاتح — زر الرجوع في اللوحات + شيت الإعدادات
+   • .back-btn: بعد ما اتوحّد مع الغامق بقى خلفية (20,20,22) وحبر
+     (26,20,5) في الفاتح = مربع أسود من غير أي أيقونة ظاهرة. الحبر
+     بقى أبيض في الفاتح (قاعدة الحبر)، والخلفية فضلت زي الغامق.
+   • شيت الإعدادات (#settingsModal): الحاوية الداخلية و.smod-header
+     كانوا كريمي بضبابية 1.4/24-26 → بلوك الزجاج الغامق.
+     .smod-close كان أبيض وبدون حد → شفاف + حد شعري.
+   ────────────────────────────────────────────── */
+html.theme-light .back-btn{ color:#fff !important; }
+html.theme-light :is(#settingsModal > div, .smod-header){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light .smod-close{
+  background:transparent !important;
+  border:1px solid var(--bt-edge-light) !important;
+}
