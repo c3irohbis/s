@@ -586,7 +586,7 @@ function _femaleSVG(size) {
     $("loginForm").addEventListener("submit", function (e) {
       e.preventDefault(); clearAlert("loginAlert"); clearInvalid();
       var em = $("loginEmail").value.trim(), pw = $("loginPass").value;
-      if (!em || !pw) { setAlert("loginAlert", "اكتب البريد الإلكتروني وكلمة المرور."); if (!em) markInvalid("loginEmail"); if (!pw) markInvalid("loginPass"); return; }
+      if (!em || !pw) { if (!em) markInvalid("loginEmail"); if (!pw) markInvalid("loginPass"); return; }
       if (!EMAIL_RE.test(em)) { setAlert("loginAlert", "صيغة البريد الإلكتروني غير صحيحة."); markInvalid("loginEmail"); return; }
       call("loginEmail", { email: em, password: pw }, "جارٍ تسجيل الدخول…").then(function (r) {
         afterAuth(r, function (x) { fail("login", "loginAlert", x, ["loginEmail", "loginPass"]); });
@@ -823,7 +823,6 @@ function _femaleSVG(size) {
       if (!$("agreeTermsCheck").checked) miss.push("agreeTermsCheck");
       if (miss.length) {
         pendingMethod = null;
-        setAlert("regAlert", "كمّل البيانات المطلوبة."); $("regAlert").dataset.inc = "1";
         markInvalid.apply(null, miss); syncMethods(); return;
       }
       readDraft(); var cb = pendingMethod; pendingMethod = null; if (cb) cb();
