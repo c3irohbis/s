@@ -2431,3 +2431,15 @@ html #page-login .inp.is-invalid{
   border-color: var(--bt-danger-700) !important;
   box-shadow: 0 0 0 3px var(--bt-danger-120) !important;
 }
+
+/* ──────────────────────────────────────────────
+   64) قفل الزوم على الموقع كله (ومعاه التطبيق المثبّت)
+   الفيوبورت بقى maximum-scale=1 و user-scalable=no (بيتبني في scripts/build-direct.py)،
+   وهنا منع البنش زووم والزوم بالضغطتين على سطح الصفحة نفسها.
+   pan-x pan-y معناها: السحب والتمرير شغالين عادي، بس الزوم بإصبعين ممنوع.
+   ────────────────────────────────────────────── */
+html, body{
+  touch-action: pan-x pan-y !important;
+  -ms-touch-action: pan-x pan-y !important;
+  -webkit-text-size-adjust: 100%;
+}

@@ -15,7 +15,7 @@ for tag in soup.find_all('meta',attrs={'name':'bis-release'}):tag.decompose()
 for tag in list(soup.find_all('script',src=True)):
  if tag['src'].split('?')[0].rstrip('/').endswith('lazy-sections.js'):tag.decompose()
 soup.head.insert(0,soup.new_tag('base',href='/s/'+prefix))
-soup.find('meta',attrs={'name':'viewport'})['content']='width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content'
+soup.find('meta',attrs={'name':'viewport'})['content']='width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content'
 soup.title.string='منتدى الجامعة'
 for tag in soup.find_all('link',rel='manifest'):tag['href']='/s/manifest.json'
 for tag in soup.find_all('script',src=True):
