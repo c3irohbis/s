@@ -2561,3 +2561,102 @@ html.theme-light .lp-box{
   border-color:rgba(255,255,255,.18) !important;
   box-shadow:rgba(255,255,255,.1) 0 1px 0 0 inset !important;
 }
+
+/* 70) الفاتح بياخد قيم الغامق حرفياً: كل المتغيرات المختلفة + الحدود والألوان اللي كانت لسه مختلفة */
+html.theme-light{
+  --border:#141416 !important;
+  --sdp-panel:rgba(20,20,22,.62) !important;
+  --bt-border-card-hover:color-mix(in srgb, #141416 35%, #c9a96e) !important;
+  --t-card-rgb:20,20,22 !important;
+  --bt-accent-white:#fff !important;
+  --bg:#0d0d0f !important;
+  --t-hover:#0d0d0f !important;
+  --bt-accent-violet:#a78bfa !important;
+  --t-deep:#0d0d0f !important;
+  --danger:#ef4444 !important;
+  --bt-accent-blue:#3b82f6 !important;
+  --bt-edge-hi:rgba(255,255,255,.10) !important;
+  --bt-accent-x-90-116-153-850:rgba(90,116,153,.85) !important;
+  --t-bg:#0d0d0f !important;
+  --t-bg2:#0d0d0f !important;
+  --chat-mine:linear-gradient(145deg, #c9a96e, #dab87a, #c9a96e) !important;
+  --chat-input-bg:rgba(13,13,15,.42) !important;
+  --bt-accent-x-201-169-110-250:rgba(201,169,110,.25) !important;
+  --sdp-tile:rgba(255,255,255,.06) !important;
+  --goldL:#dfc090 !important;
+  --t-hover-border-rgb:20,20,22 !important;
+  --card2:#141416 !important;
+  --blueL:#60a5fa !important;
+  --g-bg2-rgb:255,255,255 !important;
+  --t-border-rgb:20,20,22 !important;
+  --t-border:#141416 !important;
+  --g-bg-rgb:255,255,255 !important;
+  --chat-mine-text:#060d1a !important;
+  --bg2:#0d0d0f !important;
+  --bt-accent-x-59-130-246-250:rgba(59,130,246,.25) !important;
+  --bt-accent-x-239-68-68-250:rgba(239,68,68,.25) !important;
+  --bt-accent-x-34-197-94-250:rgba(34,197,94,.25) !important;
+  --glass-a:.12 !important;
+  --bt-accent-teal:#14b8a6 !important;
+  --chat-bg:#0d0d0f !important;
+  --sdp-border:rgba(255,255,255,.16) !important;
+  --bt-accent-cyan:#22d3ee !important;
+  --bt-border-bar:rgba(255,255,255,.12) !important;
+  --card:#141416 !important;
+  --bt-accent-green-l:#4ade80 !important;
+  --success:#22c55e !important;
+  --av-link:#c9a96e !important;
+  --orange:#f97316 !important;
+  --orangeL:#fb923c !important;
+  --t-card:#141416 !important;
+  --sdp-head:rgba(20,20,22,.72) !important;
+  --bt-glass-clear-border:rgba(255,255,255,.18) !important;
+  --t-hover-rgb:13,13,15 !important;
+  --bt-hover-fill:color-mix(in srgb, #0d0d0f 18%, rgba(201,169,110,.16)) !important;
+  --chat-header:rgba(13,13,15,.42) !important;
+  --bt-glass-btn-border:rgba(255,255,255,.18) !important;
+  --chat-other:linear-gradient(145deg, #141416, #141416) !important;
+  --bt-accent-x-201-169-110-300:rgba(201,169,110,.3) !important;
+  --bt-glass-line:rgba(255,255,255,.18) !important;
+  --teal:#14b8a6 !important;
+  --bt-accent-green:#22c55e !important;
+  --warn:#f59e0b !important;
+  --bt-accent-amber:#f59e0b !important;
+  --g-card2-rgb:255,255,255 !important;
+  --av-field-bg:#0d0d0f !important;
+  --bt-accent-x-20-184-166-250:rgba(20,184,166,.25) !important;
+  --t-hover-border:#141416 !important;
+  --bt-glass-field-line:rgba(255,255,255,.18) !important;
+  --t-deep-rgb:13,13,15 !important;
+  --t-bg-rgb:13,13,15 !important;
+  --bt-edge:rgba(255,255,255,.18) !important;
+  --t-bg2-rgb:13,13,15 !important;
+  --bt-accent-x-139-92-246-250:rgba(139,92,246,.25) !important;
+  --g-card-rgb:255,255,255 !important;
+  --sdp-muted:rgba(242,244,247,.65) !important;
+  --bt-accent-red-soft:#fca5a5 !important;
+  --blue:#3b82f6 !important;
+  --sdp-text:#f2f4f7 !important;
+  --t-card2:#141416 !important;
+  --t-card2-rgb:20,20,22 !important;
+}
+
+html.theme-light .lp-hint{color:rgb(246,220,171) !important;border-color:rgb(246,220,171) !important}
+html.theme-light .inp,html.theme-light .notif-bell-btn,html.theme-light .pvm-close-btn,html.theme-light .btn-dark,html.theme-light .att-modal-close,html.theme-light .reaction-btn,html.theme-light .rpt-close-btn,html.theme-light .rpt-reason-btn,html.theme-light .ian-in,html.theme-light .fwd-close-btn{border-color:rgba(255,255,255,.18) !important}
+html.theme-light .pvm-card{background-color:rgba(255,255,255,.04) !important;border-color:rgba(255,255,255,.12) !important;box-shadow:rgba(255,255,255,.03) 0 8px 32px 0, rgba(255,255,255,.1) 0 1px 1px 0 inset, rgba(255,255,255,.04) 0 -1px 1px 0 inset, rgba(0,0,0,.55) 0 32px 80px 0 !important;backdrop-filter:blur(20px) saturate(1.8) !important;-webkit-backdrop-filter:blur(20px) saturate(1.8) !important}
+html.theme-light #fwdCard{background-color:rgba(255,255,255,.12) !important;backdrop-filter:blur(20px) !important;-webkit-backdrop-filter:blur(20px) !important}
+html.theme-light .att-popup-sub,html.theme-light .label,html.theme-light .att-days-selected-count,html.theme-light #attSelectedCount{color:rgba(255,255,255,.9) !important}
+html.theme-light .fa-reply,html.theme-light .fa-share,html.theme-light .fa-thumbtack,html.theme-light .fa-copy,html.theme-light .fa-link,html.theme-light .fa-pen,html.theme-light .fa-flag{color:rgba(232,237,245,.92) !important}
+html.theme-light .fa-trash{color:rgb(252,143,143) !important}
+html.theme-light .rpt-header-icon,html.theme-light .rpt-header-icon .fa-flag{color:rgb(252,165,165) !important}
+html.theme-light .att-popup-icon,html.theme-light .fa-clipboard-check{color:rgb(251,146,60) !important}
+html.theme-light .fwd-header-icon,html.theme-light .fa-quote-right{color:rgb(201,169,110) !important}
+html.theme-light .fwd-preview-box,html.theme-light .fwd-preview-text{color:rgba(232,237,245,.65) !important}
+html.theme-light #rptSubmitBtn{background:rgba(239,68,68,.18) !important;color:rgb(252,165,165) !important}
+html.theme-light .notif-bell-btn{backdrop-filter:saturate(1) blur(26px) !important;-webkit-backdrop-filter:saturate(1) blur(26px) !important}
+
+html.theme-light .fa-id-card,html.theme-light .fa-paper-plane,html.theme-light .fa-fingerprint{color:rgb(201,169,110) !important}
+html.theme-light .fwd-header-icon .fa-share{color:rgb(201,169,110) !important}
+html.theme-light .fwd-close-btn{background-color:rgba(0,0,0,0) !important}
+
+html.theme-light #rptSubmitBtn .fa-paper-plane,html.theme-light .rpt-submit-btn .fa-paper-plane{color:rgb(252,165,165) !important}
