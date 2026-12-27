@@ -30,6 +30,8 @@ import {
   deleteDoc as _rawDeleteDoc,
   writeBatch as _rawWriteBatch,
   runTransaction as _rawRunTransaction,
+  onSnapshot as _rawOnSnapshot,
+  getCountFromServer as _rawGetCount,
   doc as _doc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -44,6 +46,10 @@ let _prefsAccount = null;
 const _audit = globalThis.__blissReadAudit || (globalThis.__blissReadAudit = {
   prefsServer: 0, prefsMemory: 0, prefsDisk: 0, prefsWrites: 0, designServer: 0
 });
+/* عدّادات القياس الموسّعة — حقول إضافية على نفس الكائن فقط، بدون تغيير أي قيمة قديمة.
+   الغرض: قياس Firestore على الجهاز (نداءات، مستندات مقروءة، مستمعات، لقطات، كتابات)
+   كبُعد منفصل عن طلبات البوابة وكاش الجهاز. لا سلوك جديد، عدّ فقط. */
+if (!_audit.fs) _audit.fs = { getDoc: 0, getDocs: 0, getCount: 0, listeners: 0, snapshots: 0, docsRead: 0, writes: 0 };
 
 /* ── كاش الجهاز لإعدادات المستخدم ──────────────────────────────
    كل getDoc لـ users/{uid}/settings/appPrefs = قراءة. عشان الفتح العادي
@@ -120,8 +126,13 @@ async function _readDocWithOfflineFallback(ref) {
   }
 }
 export async function getDoc(ref) {
+  _audit.fs.getDoc++;
   const key = _prefsKey(ref);
-  if (!key) return _readDocWithOfflineFallback(ref);
+  if (!key) {
+    const snap = await _readDocWithOfflineFallback(ref);
+    try { _audit.fs.docsRead += (snap && snap.exists && snap.exists()) ? 1 : 0; } catch (_) {}
+    return snap;
+  }
   const existing = _prefsReads.get(key);
   if (existing && existing.db === ref.firestore &&
       (existing.pending || Date.now()-existing.at < _prefsTTL)) { _audit.prefsMemory++; return existing.promise; }
@@ -155,15 +166,43 @@ export async function getAppPrefs(uid) {
 }
 
 export async function getDocs(q) {
+  _audit.fs.getDocs++;
+  let snap;
   try {
-    return await _rawGetDocs(q);
+    snap = await _rawGetDocs(q);
   } catch (e) {
     try {
-      return await getDocsFromCache(q);
+      snap = await getDocsFromCache(q);
     } catch (_e2) {
       throw e;
     }
   }
+  try { _audit.fs.docsRead += (snap && typeof snap.size === "number") ? snap.size : 0; } catch (_) {}
+  return snap;
+}
+
+/* عدّاد استعلامات العدّ فقط — الاستعلام نفسه ما بيتغيّرش */
+export async function getCountFromServer(q) {
+  _audit.fs.getCount++;
+  return _rawGetCount(q);
+}
+
+/* غلاف مستمع: يعدّ المستمع المفتوح واللقطات والمستندات المسلَّمة.
+   نفس المعاملات ونفس دالة الرد ونفس قيمة الإلغاء — العدّ فقط. */
+export function onSnapshot(...args) {
+  _audit.fs.listeners++;
+  const i = args.findIndex(a => typeof a === "function");
+  if (i >= 0) {
+    const orig = args[i];
+    args[i] = function (snap) {
+      try {
+        _audit.fs.snapshots++;
+        if (snap && typeof snap.size === "number") _audit.fs.docsRead += snap.size;
+      } catch (_) {}
+      return orig.apply(this, arguments);
+    };
+  }
+  return _rawOnSnapshot.apply(null, args);
 }
 
 /* ══════════════════════════════════════════
@@ -205,24 +244,28 @@ function _fieldsObj(args) {
 }
 
 export async function addDoc(ref, data) {
+  _audit.fs.writes++;
   const r = await _rawAddDoc(ref, data);
   _gate("add", ref, data);
   return r;
 }
 
 export async function setDoc(ref, data, opts) {
+  _audit.fs.writes++;
   const r = await _rawSetDoc(ref, data, opts);
   _gate("set", ref, data, opts);
   return r;
 }
 
 export async function updateDoc(ref, ...args) {
+  _audit.fs.writes++;
   const r = await _rawUpdateDoc(ref, ...args);
   _gate("update", ref, _fieldsObj(args));
   return r;
 }
 
 export async function deleteDoc(ref) {
+  _audit.fs.writes++;
   const r = await _rawDeleteDoc(ref);
   _gate("delete", ref);
   return r;
@@ -236,6 +279,7 @@ export function writeBatch(db) {
     update(ref, ...args) { b.update(ref, ...args); log.push(["update", ref, _fieldsObj(args)]); return w; },
     delete(ref) { b.delete(ref); log.push(["delete", ref]); return w; },
     async commit() {
+      _audit.fs.writes++;
       const r = await b.commit();
       log.forEach((l) => _gate(l[0], l[1], l[2], l[3]));
       return r;
@@ -259,3 +303,7 @@ export async function runTransaction(db, updateFn, options) {
   log.forEach((l) => _gate(l[0], l[1], l[2], l[3]));
   return result;
 }
+
+/* عدّادات العميل الأخرى (طلبات البوابة + Realtime + كاش الجهاز) في ملف مستقل.
+   استيراد ديناميكي: لو الملف ما اتسابش، firestore-safe بيفضل شغال زي ما هو. */
+import("./data-metrics.js").catch(() => {});

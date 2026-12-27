@@ -12,6 +12,10 @@ import {handleAuthority,drainAuthority} from './authority-routes.js';
 import {handleSignup,handleMailStats} from './signup-routes.js';
 import {handleAI} from './ai-routes.js';
 import {getAISnapshot,invalidateAllAISnapshots,cleanSnapshotField} from './ai-context.js';
+import {recordRequest,recordSupabase,recordKv,recordCache,metricsSnapshot} from './metrics.js';
+/* مفتاح المسار لسجل القياس: طريقة + مسار فقط، بدون استعلام ولا هوية */
+function _routeOf(request){try{const u=new URL(request.url);return request.method+' '+u.pathname;}catch(_){return 'unknown';}}
+
 /* ══════════════════════════════════════════════════════════════════
    bliss-gateway — بوابة «بليس» (المرحلة 1: الأساس)
    المرحلة 1: GET /v1/health و GET /v1/config. المرحلة 2 (كارت التعليمات التجريبي):
@@ -128,7 +132,7 @@ async function sha256hex(s) {
 /* ── مفاتيح الكروت: KV flags ثم المتغير الافتراضي ثم firebase (لا ينهار عند غياب KV) ── */
 async function readFlags(env) {
   let raw = null;
-  try { if (env.FLAGS) raw = await env.FLAGS.get("flags", { type: "json" }); } catch (_) { raw = null; }
+  try { if (env.FLAGS) { recordKv("read", "flags"); raw = await env.FLAGS.get("flags", { type: "json" }); } } catch (_) { raw = null; }
   if (!raw || typeof raw !== "object") {
     try { raw = JSON.parse(env.FLAGS_DEFAULT || "{}"); } catch (_) { raw = {}; }
   }
@@ -255,10 +259,11 @@ async function sb(env, path, opts) {
       },
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
-  } catch (_) { return { ok: false, network: true }; }
+  } catch (_) { recordSupabase(path, false, null); return { ok: false, network: true }; }
   let data = null;
   const txt = await r.text();
   if (txt) { try { data = JSON.parse(txt); } catch (_) { data = txt; } }
+  recordSupabase(path, r.ok, data);
   return { ok: r.ok, status: r.status, data };
 }
 
@@ -382,10 +387,13 @@ async function handleInstructionsContent(request, env, user, cards) {
   const inm = request.headers.get("If-None-Match");
   try {
     const cached = await caches.default.match(cacheKey);
+    recordCache(cached ? "hit" : "miss");
     if (cached) {
       const etag = cached.headers.get("ETag");
-      if (inm && etag && inm.split(",").map(s => s.trim()).includes(etag))
+      if (inm && etag && inm.split(",").map(s => s.trim()).includes(etag)) {
+        recordCache("notModified");
         return new Response(null, { status: 304, headers: { ...corsHeaders(request, env), "ETag": etag, "Cache-Control": "max-age=" + INSTR.CACHE_TTL_S, "X-Cache": "HIT", "X-Content-Type-Options": "nosniff" } });
+      }
       // Headers لا تُفرد بالـspread ({...cached.headers} = {})؛ تُنسخ بـnew Headers وإلا ضاعت ETag/Cache-Control عن إصابات الكاش
       const h = new Headers(cached.headers);
       const co = corsHeaders(request, env);
@@ -421,7 +429,7 @@ async function handleInstructionsContent(request, env, user, cards) {
   if (inm && inm.split(",").map(s => s.trim()).includes(etag))
     return new Response(null, { status: 304, headers });
   const res = new Response(body, { status: 200, headers });
-  try { await caches.default.put(cacheKey, new Response(body, { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + INSTR.CACHE_TTL_S, "ETag": etag, "X-Content-Type-Options": "nosniff" } })); } catch (_) {}
+  try { recordCache("put"); await caches.default.put(cacheKey, new Response(body, { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + INSTR.CACHE_TTL_S, "ETag": etag, "X-Content-Type-Options": "nosniff" } })); } catch (_) {}
   return res;
 }
 
@@ -744,6 +752,14 @@ export default {
     }}));
   },
   async fetch(request, env, ctx) {
+    /* غلاف قياس فقط: نفس التنفيذ ونفس الرد، وبيتسجل المسار والحالة */
+    let res;
+    try { res = await this._handle(request, env, ctx); }
+    catch (e) { recordRequest(_routeOf(request), 0); throw e; }
+    recordRequest(_routeOf(request), res ? res.status : 0);
+    return res;
+  },
+  async _handle(request, env, ctx) {
     const url = new URL(request.url);
     // 1) OPTIONS ← 204 للأصول المسموحة فقط
     if (request.method === "OPTIONS") {
@@ -761,7 +777,19 @@ export default {
       return err(request, env, 429, "rate-limited");
 
     // GET /v1/health — سطحي، بلا توكن ولا استعلام قاعدة
-    if (isHealth) return ok(request, env, { ok: true }, { complete: true, count: 0, generatedAt: Date.now() }, { "Cache-Control": "no-store" });
+    if (isHealth) {
+      /* الصحة تفضل كما هي للجميع. أرقام القياس تظهر فقط بتوكن مالك صالح،
+         لأنها بيانات تشغيلية ومش بيانات مستخدم. */
+      const healthData = { ok: true };
+      const hm = /^Bearer (.+)$/.exec(request.headers.get("Authorization") || "");
+      if (hm) {
+        try {
+          const hu = await verifyToken(hm[1], env.FIREBASE_PROJECT_ID);
+          if (hu.sub === env.OWNER_UID) healthData.metrics = metricsSnapshot();
+        } catch (_) { /* توكن غير صالح: صحة عادية بدون أرقام */ }
+      }
+      return ok(request, env, healthData, { complete: true, count: 0, generatedAt: Date.now() }, { "Cache-Control": "no-store" });
+    }
 
     // تسجيل بريد بلا حساب Auth قبل الضغط على الرابط: مسارات عامة (بلا توكن) بحد معدل أضيق لكل IP
     if (url.pathname === "/v1/signup/start" || url.pathname === "/v1/signup/peek" || url.pathname === "/v1/signup/complete" || url.pathname === "/v1/signup/confirm" || url.pathname === "/v1/signup/status") {
