@@ -487,6 +487,7 @@ function _dmsAttachFoldEffect(panelEl, itemSelector) {
   function update() {
     const panelRect = panelEl.getBoundingClientRect();
     if (panelRect.width === 0 && panelRect.height === 0) return; // القائمة مخفية حاليًا (display:none) — لا تحسب ولا تلمس أي عنصر
+    const st = panelEl.scrollTop; // 0 = القائمة في أولها، مفيش صف مختفي فوق
     const items = panelEl.querySelectorAll(itemSelector);
     items.forEach(item => {
       const r = item.getBoundingClientRect();
@@ -496,7 +497,7 @@ function _dmsAttachFoldEffect(panelEl, itemSelector) {
 
       let scale = 1, opacity = 1, translateY = 0, rotate = 0, fold = 0;
 
-      if (distTop < topZone) {
+      if (st > 2 && distTop < topZone) { // الطي من فوق بس لما يكون فيه سكرول فعلاً
         const t = Math.max(0, Math.min(1, distTop / topZone));
         scale = 0.82 + 0.18 * t;
         opacity = Math.max(0.05, t);
@@ -520,8 +521,19 @@ function _dmsAttachFoldEffect(panelEl, itemSelector) {
     ticking = false;
   }
 
+  /* الرجوع للوضع الطبيعي: أول ما السكرول يهدى كل الصفوف ترجع زي ما كانت */
+  function restAll() {
+    panelEl.querySelectorAll(itemSelector).forEach(item => {
+      item.style.transform = "perspective(700px) scale(1) translateY(0) rotateX(0deg)";
+      item.style.opacity = 1;
+      item.style.setProperty("--dms-fold", "0");
+    });
+  }
+  let restTimer = null;
   panelEl.addEventListener("scroll", () => {
     if (!ticking) { requestAnimationFrame(update); ticking = true; }
+    if (restTimer) clearTimeout(restTimer);
+    restTimer = setTimeout(restAll, 150);
   }, { passive: true });
 
   update();
