@@ -2217,16 +2217,19 @@ html.theme-light :is(#page-dms,#page-dms-archive) :is(.dms-conv-item){
 /* ──────────────────────────────────────────────
    56) كارت مصروفاتي (شيت المصروفات) بشاشة كاملة زي الحضور والغياب
    الشيت كان بيطلع من تحت بارتفاع 764px وبزوايا 24px من فوق وفوقه سكريم.
+   والكارت فيه شاشتين ورا بعض بنفس الشاسيه: مصروفات السنة الدراسية
+   (#tuition-app-root) و"احسب فلوسك ومواصلاتك" (#expenses-app-root)،
+   فالاتنين مشمولين بنفس القواعد.
    هنا بقى: الباكدروب شفاف من غير ضبابية، والشيت مالّ الشاشة (inset 0)
    بدون زوايا ولا حدود ولا ظل، والهيدر ثابت والقائمة (.tf-body) هي اللي
    بتسكرول. نفس الشكل في الوضعين، والزجاج بتوكن الموقع زي ما هو.
    ────────────────────────────────────────────── */
-html:is(.theme-light,.theme-dark) #tuition-app-root .tf-overlay{
+html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-overlay{
   background:transparent !important;
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
 }
-#tuition-app-root .tf-sheet{
+html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-sheet{
   position:fixed !important;
   inset:0 !important;
   width:100% !important;
@@ -2242,7 +2245,7 @@ html:is(.theme-light,.theme-dark) #tuition-app-root .tf-overlay{
   display:flex !important;
   flex-direction:column !important;
 }
-#tuition-app-root .tf-sheet .tf-body{
+html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-sheet .tf-body{
   flex:1 1 auto !important;
   min-height:0 !important;
   overflow-y:auto !important;
