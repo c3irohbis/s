@@ -1700,3 +1700,63 @@ html:not(.theme-light) #page-dms :is(.dms-search-inp,.um-search-wrap,.search-box
   background-image:none !important;
   border-color:transparent !important;
 }
+
+/* ──────────────────────────────────────────────
+   37) الحد الشعري واللمعة العلوية: اللي بيخلّوا السطح يتقري كارت
+   عمر قال: «شايف في الأول كروت كانت ظاهرة إزاي، أما الحالي لا يظهر أي كارت،
+   تحسهم مدمجين مع بعض». الزجاج من غير حد = صفحة واحدة مسطحة.
+   نرجع حاجتين بس من الصورة المرجعية، ومفيش غيرهما:
+   (1) حد شعري 1px أبيض 18% على كل سطح زجاجي.
+   (2) لمعة علوية داخلية خفيفة (inset 1px، أبيض 10%) على الكروت والشيتات.
+   لسه: بدون تعبئة، بدون ظل خارجي، بدون لمعة على السطح، blur 26px +
+   saturate 100% زي ما هي، وبدون سكريم. الفاتح ما اتلمسش.
+   ────────────────────────────────────────────── */
+html:not(.theme-light){
+  --bt-edge:rgba(255,255,255,.18);
+  --bt-edge-hi:rgba(255,255,255,.10);
+  --bt-glass-btn-border:var(--bt-edge);
+  --bt-glass-clear-border:var(--bt-edge);
+  --bt-border-card:var(--bt-edge);
+  --bt-glass-line:var(--bt-edge);
+  --bt-glass-field-line:var(--bt-edge);
+}
+
+/* (1) الأسطح الكبيرة: حد شعري + لمعة علوية داخلية */
+html:not(.theme-light) :is(
+  .card,.item-card,.lib-item-card,.lib-subject-card,.news-card,.user-card,.stat-card,
+  .rpt-report-card,.panel-sec,.owner-collapse-item,.owner-collapse-inner,.md-subject-card,
+  .md-item-card,.qn-card,.upd-card,.dc-card,.apk-card,.lp-box,.av-card,.forum-card,.sht-card,
+  .att-card,.grades-card,.sheet,.ins-sheet,.md-sheet,.ss-sheet,.tf-sheet,.sht-sheet,.aa-sheet,
+  .mil-sheet,.grades-sheet,.grades-ref-sheet,.lf-sheet,.nsm-sheet,.lf-modal,.sht-confirm-box,
+  .req-popup,.pic-ctx-menu,.msg-ctx-menu,.chat-header,.um-header,.panel-topbar,.smod-header,
+  .toast,.modal,.att-popup,.att-schedule-modal,.rpt-card,.fwd-card,.fwd-preview-box,
+  .chat-bg-panel,.empty-state,.att-owner-toprow,.owner-hero,.header-pill,.back-arrow,
+  .call-circle,.bar-main,.topbar,.bottom-nav,#settingsSheet,.dms-fab-btn
+){
+  border:1px solid var(--bt-edge) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi) !important;
+}
+
+/* (2) الحقول والأزرار الثانوية: حد شعري بس، من غير لمعة */
+html:not(.theme-light) :is(
+  .btn-dark,.btn.btn-dark,.inp,select.inp,textarea.inp,.chat-input,.chat-bg-tab,
+  .rpt-admin-tab,.rpt-reason-btn,.reaction-btn,.smod-close,.rpt-close-btn,.fwd-close-btn,
+  .pvm-close-btn,.att-modal-close,.notif-bell-btn,.att-switch-track,.um-search-wrap,
+  .search-box,.topbar-search,.dms-search-inp,.poll-inp,.poll-opt-inp
+){
+  border:1px solid var(--bt-edge) !important;
+}
+
+/* (3) صفوف الدردشة والبحث وصف الأرشيف: نفس الحد بنفس أولوية القسم 36 */
+html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(
+  .dms-conv-item,.dm-item,.bch-call-row,.dms-search-bar,#dmsSearchBar,
+  .dms-archive-box,#dmsArchiveBox
+){
+  border:1px solid var(--bt-edge) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi) !important;
+}
+
+/* (4) التوقيتات الغامقة بقت أبيض كامل */
+html:not(.theme-light) :is(#page-dms,#page-dms-archive) .dms-conv-time{
+  color:#fff !important;
+}
