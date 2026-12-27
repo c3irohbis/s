@@ -2224,12 +2224,12 @@ html.theme-light :is(#page-dms,#page-dms-archive) :is(.dms-conv-item){
    بدون زوايا ولا حدود ولا ظل، والهيدر ثابت والقائمة (.tf-body) هي اللي
    بتسكرول. نفس الشكل في الوضعين، والزجاج بتوكن الموقع زي ما هو.
    ────────────────────────────────────────────── */
-html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-overlay{
+html :is(#tuition-app-root,#expenses-app-root) .tf-overlay{
   background:transparent !important;
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
 }
-html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-sheet{
+html :is(#tuition-app-root,#expenses-app-root) .tf-sheet{
   position:fixed !important;
   inset:0 !important;
   width:100vw !important;
@@ -2245,7 +2245,7 @@ html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-
   display:flex !important;
   flex-direction:column !important;
 }
-html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-sheet .tf-body{
+html :is(#tuition-app-root,#expenses-app-root) .tf-sheet .tf-body{
   flex:1 1 auto !important;
   min-height:0 !important;
   overflow-y:auto !important;
@@ -2259,12 +2259,12 @@ html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-
    بدون زوايا ولا حدود ولا ظل، والهيدر ثابت والمحتوى (.ins-body) بيسكرول.
    نفس الشكل في الوضعين، والزجاج بتوكن الموقع زي ما هو.
    ────────────────────────────────────────────── */
-html:is(.theme-light,.theme-dark) #instructions-app-root .ins-overlay{
+html #instructions-app-root .ins-overlay{
   background:transparent !important;
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
 }
-html:is(.theme-light,.theme-dark) #instructions-app-root .ins-sheet{
+html #instructions-app-root .ins-sheet{
   position:fixed !important;
   inset:0 !important;
   width:100vw !important;
@@ -2280,7 +2280,7 @@ html:is(.theme-light,.theme-dark) #instructions-app-root .ins-sheet{
   display:flex !important;
   flex-direction:column !important;
 }
-html:is(.theme-light,.theme-dark) #instructions-app-root .ins-body{
+html #instructions-app-root .ins-body{
   flex:1 1 auto !important;
   min-height:0 !important;
   overflow-y:auto !important;
@@ -2293,12 +2293,12 @@ html:is(.theme-light,.theme-dark) #instructions-app-root .ins-body{
    بدون زوايا ولا حدود ولا ظل، والهيدر ثابت والمحتوى (.sht-body) بيسكرول.
    نفس الشكل في الوضعين، والزجاج بتوكن الموقع زي ما هو.
    ────────────────────────────────────────────── */
-html:is(.theme-light,.theme-dark) #sheetaty-app-root .sht-overlay{
+html #sheetaty-app-root .sht-overlay{
   background:transparent !important;
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
 }
-html:is(.theme-light,.theme-dark) #sheetaty-app-root .sht-sheet{
+html #sheetaty-app-root .sht-sheet{
   position:fixed !important;
   inset:0 !important;
   width:100vw !important;
@@ -2314,7 +2314,7 @@ html:is(.theme-light,.theme-dark) #sheetaty-app-root .sht-sheet{
   display:flex !important;
   flex-direction:column !important;
 }
-html:is(.theme-light,.theme-dark) #sheetaty-app-root .sht-body{
+html #sheetaty-app-root .sht-body{
   flex:1 1 auto !important;
   min-height:0 !important;
   overflow-y:auto !important;
@@ -2332,15 +2332,15 @@ html:is(.theme-light,.theme-dark) #sheetaty-app-root .sht-body{
    بدون زوايا ولا حدود ولا ظل، والهيدر ثابت والمحتوى بيسكرول تحته.
    الشكل واحد في الوضعين، والزجاج بتوكن الموقع زي ما هو.
    ────────────────────────────────────────────── */
-html:is(.theme-light,.theme-dark) #grades-app-root .grades-overlay,
-html:is(.theme-light,.theme-dark) #mydocs-app-root .md-overlay{
+html #grades-app-root .grades-overlay,
+html #mydocs-app-root .md-overlay{
   background:transparent !important;
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
 }
-html:is(.theme-light,.theme-dark) #grades-app-root .grades-sheet,
-html:is(.theme-light,.theme-dark) #grades-app-root .grades-ref-sheet,
-html:is(.theme-light,.theme-dark) #mydocs-app-root .md-sheet{
+html #grades-app-root .grades-sheet,
+html #grades-app-root .grades-ref-sheet,
+html #mydocs-app-root .md-sheet{
   position:fixed !important;
   inset:0 !important;
   width:100vw !important;
@@ -2356,9 +2356,9 @@ html:is(.theme-light,.theme-dark) #mydocs-app-root .md-sheet{
   display:flex !important;
   flex-direction:column !important;
 }
-html:is(.theme-light,.theme-dark) #grades-app-root .grades-sheet-body,
-html:is(.theme-light,.theme-dark) #grades-app-root .grades-ref-body,
-html:is(.theme-light,.theme-dark) #mydocs-app-root .md-body{
+html #grades-app-root .grades-sheet-body,
+html #grades-app-root .grades-ref-body,
+html #mydocs-app-root .md-body{
   flex:1 1 auto !important;
   min-height:0 !important;
   overflow-y:auto !important;
