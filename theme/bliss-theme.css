@@ -2375,3 +2375,36 @@ html .av-screen{
   background: transparent !important;
   transition: none !important;
 }
+
+/* ──────────────────────────────────────────────
+   62) زجاج البروفايل والإعدادات = زجاج لوحة الأونر بالظبط (الوضع الفاتح)
+   لوحة الأونر كارتتها: backdrop blur(26px) saturate(1)، خلفية شفافة تمامًا،
+   إطار 1px rgba(0,0,0,.1)، زاوية 20px. كروت البروفايل كانت rgba(255,255,255,.75)
+   مع blur(6px) saturate(1.6)، فكانت بتبان لبني فاتح مغسول ومختلف عن اللوحة.
+   هنا بقت بنفس القيم بالظبط. والنص بقى غامق في الفاتح بس عشان يبان على الزجاج
+   الفاتح — ده المكان الوحيد المسموح فيه اختلاف الحبر. الوضع الغامق زي ما هو.
+   ────────────────────────────────────────────── */
+html.theme-light #tab-profile .prof-hdr,
+html.theme-light #tab-profile .prof-info-card{
+  background: rgba(0,0,0,0) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(1) !important;
+  backdrop-filter: blur(26px) saturate(1) !important;
+  border: 1px solid rgba(0,0,0,.1) !important;
+  border-radius: 20px !important;
+}
+html.theme-light #tab-profile .prof-name,
+html.theme-light #tab-profile .user-display,
+html.theme-light #tab-profile .user-display-name,
+html.theme-light #tab-profile .prof-bio,
+html.theme-light #tab-profile .pic-label,
+html.theme-light #tab-profile .pic-value,
+html.theme-light #tab-profile .prof-quick-row button{
+  color: #1b2433 !important;
+}
+html.theme-light #settingsSheet .smod-label,
+html.theme-light #settingsSheet .smod-desc,
+html.theme-light #settingsSheet .smod-sec-label,
+html.theme-light #settingsSheet .smod-tabs button,
+html.theme-light #settingsSheet .smod-tabs *{
+  color: #1b2433 !important;
+}
