@@ -1672,14 +1672,14 @@ html:not(.theme-light) body{
 
 /* الصفوف: نفس هندسة الكارت بالحرف */
 html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(.dms-conv-item,.dm-item,.bch-call-row){
-  background:transparent !important;
-  background-image:none !important;
-  border-color:transparent !important;
-  box-shadow:none !important;
+  background:var(--bt-glass-card) !important;
+  border:1.5px solid var(--bt-border-card) !important;
   border-radius:var(--bt-r-card) !important;
+  box-shadow:var(--bt-shadow-card) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
   margin:0 12px 10px !important;
-  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
-  backdrop-filter:var(--bt-glass-filter) !important;
 }
 
 /* البحث وصف الأرشيف: نفس نصف القطر ونفس الهوامش الجانبية */
@@ -1779,4 +1779,19 @@ html:not(.theme-light) .card{
 }
 html:not(.theme-light) .card-icon{
   margin-bottom:4px !important;
+}
+
+/* ──────────────────────────────────────────────
+   39) سبب ضبابية صفوف الدردشة الحقيقي: mask-image على .dms-panel
+   عمر قال إن الصورة حادة جوه الصف زي ما هي. الـ backdrop-filter كان
+   محسوب صح على الصف، بس مكنش بيرسم: .dms-panel في css/dms-page.css
+   عليه mask-image (تدرّج شفافية فوق وتحت للفيد)، وأي عنصر عليه mask
+   بيعمل backdrop root حسب مواصفة Filter Effects، فالصفوف اللي جواه
+   بتضبّب محتوى البانل نفسه (اللي هو فاضي) مش الصورة اللي ورا الصفحة.
+   شيل الـ mask في الوضع الغامق بيرجّع السلسلة كاملة، والصفوف بقت
+   بنفس بلوك كروت الرئيسية بالحرف (نفس المتغيرات ونفس الترتيب).
+   ────────────────────────────────────────────── */
+html:not(.theme-light) :is(.dms-panel,.dms-content){
+  -webkit-mask-image:none !important;
+  mask-image:none !important;
 }
