@@ -1880,3 +1880,55 @@ html.theme-light :is(#page-chat,.chat-page,.chat-shell,.chat-main){
   background:transparent !important;
   background-image:none !important;
 }
+
+/* ──────────────────────────────────────────────
+   42) شيت الإشعارات على كود كروت الشات بالحرف
+   عمر: الشيت («الإشعارات» + تاب الإعدادات + البحث + الحالة الفاضية)
+   بيبان غامق ومن غير ضبابية، وعايزه نفس كود كروت الشات 100%.
+   القياس في الغامق على 143: #notifPanelSheet كان شفاف فعلاً وضبابيته
+   blur(24px) بس مع ظل أسود 0 -4px 40px .55، و#notifPanelBackdrop كان
+   سكريم أسود .5 + blur(18px) saturate(1.8). السكريم والظل هما اللي
+   كانوا بيسوّدوا الشيت، مش تعبئة جواه.
+   الحل: نفس بلوك الكارت (تعبئة شفافة، --bt-glass-filter، حد شعري 1px،
+   لمعة داخلية) على الشيت، والباكدروب زي .modal-backdrop في الغامق
+   (شفاف + blur 18)، والبحث وزر الإغلاق شفافين بحد شعري.
+   ────────────────────────────────────────────── */
+html:not(.theme-light) #notifPanelSheet{
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html:not(.theme-light) #notifPanelBackdrop{
+  background:transparent !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}
+html:not(.theme-light) :is(.np-search-inp,.np-close-btn,.np-empty,.np-header,.np-tabs,.np-panel){
+  background:transparent !important;
+  background-image:none !important;
+}
+html:not(.theme-light) :is(.np-search-inp,.np-close-btn){
+  border:1px solid var(--bt-edge) !important;
+}
+
+/* الوضع الفاتح: نفس الكود، الحد بلون يبان على أرضية فاتحة */
+html.theme-light #notifPanelSheet{
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light #notifPanelBackdrop{
+  background:transparent !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}
+html.theme-light :is(.np-search-inp,.np-close-btn){
+  background:transparent !important;
+  border:1px solid var(--bt-edge-light) !important;
+}
