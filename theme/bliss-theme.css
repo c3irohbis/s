@@ -1795,3 +1795,77 @@ html:not(.theme-light) :is(.dms-panel,.dms-content){
   -webkit-mask-image:none !important;
   mask-image:none !important;
 }
+
+/* ──────────────────────────────────────────────
+   40) الوضع الفاتح نسخة 100% من الغامق
+   عمر: «الوضع الفاتح يكون نسخة 100% من الغامق، نفس الكروت ونفس الضبابية
+   ونفس الحد الشعري ونفس المقاسات، والفرق الوحيد هو صورة الخلفية».
+   اللي كان مختلف فعلاً (قياس computed على 140): كروت الرئيسية حشو 18
+   وارتفاع 129 وتعبئة كريمية وظل ساقط وضبابية 16؛ صفوف البحث والأرشيف
+   نصف قطر 14 وهوامش 20 وضبابية 24؛ الهيدر والناف بار والموال والتوست
+   تعبئة كريمية وظل ساقط وضبابية 30/28/16؛ الإنبت تعبئة بيضاء.
+   القسم ده بيرجّع كل الأسطح لنفس هندسة الغامق ونفس --bt-glass-filter
+   ونفس الحد الشعري ونفس اللمعة. الحاجة الوحيدة اللي بتفضل مختلفة هي
+   لون الحد (أسود 10% بدل أبيض 18%) لأن الحد الأبيض مش بيتشاف على أرضية
+   فاتحة، ولون الحبر، وصورة الخلفية.
+   ────────────────────────────────────────────── */
+html.theme-light{
+  --bt-edge-light:rgba(0,0,0,.10);
+  --bt-edge-hi-light:rgba(255,255,255,.55);
+}
+html.theme-light :is(.card){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  border-radius:var(--bt-r-card) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+  padding:12px !important;
+}
+html.theme-light .card-icon{ margin-bottom:4px !important; }
+
+/* صفوف الدردشة على نفس بلوك الكارت بالحرف */
+html.theme-light :is(#page-dms,#page-dms-archive) :is(.dms-conv-item,.dm-item,.bch-call-row){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  border-radius:var(--bt-r-card) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+  margin:0 12px 10px !important;
+}
+html.theme-light :is(#page-dms,#page-dms-archive) :is(.dms-search-bar,#dmsSearchBar,.dms-archive-box,#dmsArchiveBox){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  border-radius:var(--bt-r-card) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+  margin-left:12px !important;
+  margin-right:12px !important;
+}
+
+/* الهيدر والناف بار والموال والتوست والشيت */
+html.theme-light :is(.topbar,.bottom-nav,.modal,.sheet,.toast,.panel-sec){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light .modal-backdrop{
+  background:transparent !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}
+
+/* الإنبت زي الغامق: بدون تعبئة */
+html.theme-light :is(input,textarea,select,.inp,.dms-search-inp,.search-box,.topbar-search){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+}
