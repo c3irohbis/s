@@ -2192,3 +2192,24 @@ html.theme-light .md-back-btn{ background:rgba(13,13,15,.6) !important; }
 html.theme-light :is(.tf-overlay,.ins-overlay,.mil-overlay,.md-overlay,.sht-overlay,.ss-overlay,#fwdBackdrop,#modalBackdrop){
   background:rgba(0,0,0,.45) !important;
 }
+
+/* ──────────────────────────────────────────────
+   55) صفوف قائمة الدردشات: ضبابية أقل للصف الواقف، وأعلى للصف المطوي
+   عمر شاف الصفوف وافتكر إن فيه مستويين ضبابية معكوسين. القياس قال إن
+   مفيش مستويين: كل صف، واقف أو بيتطوي، كان بنفس الضبابية (26px من
+   --bt-blur-soft في الغامق، و--bt-glass-filter في الفاتح)، والفرق الوحيد
+   إن تأثير الطي (js/dms-page.js) بيصغّر الصف ويخفّي شفافيته ويبعده لفوق
+   أو لتحت — من غير ما يلمس الضبابية.
+   هنا بقى فيه مستويين فعلاً زي ما طلب: الصف الواقف 12px، والصف اللي
+   بيتطوي (بيدخل أو بيخرج من حد القائمة) بيوصل 26px كل ما الطي يزيد.
+   السكربت بيحط --dms-fold من 0 لـ 1 وبس، والأرقام هنا.
+   ────────────────────────────────────────────── */
+:root{ --dms-row-blur-rest:12px; --dms-row-blur-fold:26px; }
+html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(.dms-conv-item){
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(calc(var(--dms-row-blur-rest) + (var(--dms-row-blur-fold) - var(--dms-row-blur-rest)) * var(--dms-fold, 0))) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(calc(var(--dms-row-blur-rest) + (var(--dms-row-blur-fold) - var(--dms-row-blur-rest)) * var(--dms-fold, 0))) !important;
+}
+html.theme-light :is(#page-dms,#page-dms-archive) :is(.dms-conv-item){
+  -webkit-backdrop-filter:blur(calc(var(--dms-row-blur-rest) + (var(--dms-row-blur-fold) - var(--dms-row-blur-rest)) * var(--dms-fold, 0))) saturate(100%) !important;
+  backdrop-filter:blur(calc(var(--dms-row-blur-rest) + (var(--dms-row-blur-fold) - var(--dms-row-blur-rest)) * var(--dms-fold, 0))) saturate(100%) !important;
+}

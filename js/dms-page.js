@@ -494,7 +494,7 @@ function _dmsAttachFoldEffect(panelEl, itemSelector) {
       const distTop = centerY - panelRect.top;
       const distBottom = panelRect.bottom - centerY;
 
-      let scale = 1, opacity = 1, translateY = 0, rotate = 0;
+      let scale = 1, opacity = 1, translateY = 0, rotate = 0, fold = 0;
 
       if (distTop < topZone) {
         const t = Math.max(0, Math.min(1, distTop / topZone));
@@ -502,16 +502,20 @@ function _dmsAttachFoldEffect(panelEl, itemSelector) {
         opacity = Math.max(0.05, t);
         translateY = (1 - t) * -10;
         rotate = (1 - t) * -10;
+        fold = 1 - t;
       } else if (distBottom < bottomZone) {
         const t = Math.max(0, Math.min(1, distBottom / bottomZone));
         scale = 0.82 + 0.18 * t;
         opacity = Math.max(0.05, t);
         translateY = (1 - t) * 10;
         rotate = (1 - t) * 10;
+        fold = 1 - t;
       }
 
       item.style.transform = `perspective(700px) scale(${scale}) translateY(${translateY}px) rotateX(${rotate}deg)`;
       item.style.opacity = opacity;
+      /* مقدار الطي 0..1 — الأرقام نفسها في theme/bliss-theme.css */
+      item.style.setProperty("--dms-fold", fold.toFixed(3));
     });
     ticking = false;
   }
