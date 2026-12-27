@@ -2251,3 +2251,37 @@ html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-
   overflow-y:auto !important;
   -webkit-overflow-scrolling:touch !important;
 }
+
+/* ──────────────────────────────────────────────
+   57) كارت تعليمات بشاشة كاملة زي الحضور والغياب
+   الشيت كان 94dvh من تحت بزوايا 24px وفوقه سكريم غامق وضبابية.
+   هنا بقى: الباكدروب شفاف من غير ضبابية، والشيت مالّ الشاشة (inset 0)
+   بدون زوايا ولا حدود ولا ظل، والهيدر ثابت والمحتوى (.ins-body) بيسكرول.
+   نفس الشكل في الوضعين، والزجاج بتوكن الموقع زي ما هو.
+   ────────────────────────────────────────────── */
+html:is(.theme-light,.theme-dark) #instructions-app-root .ins-overlay{
+  background:transparent !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+html:is(.theme-light,.theme-dark) #instructions-app-root .ins-sheet{
+  position:fixed !important;
+  inset:0 !important;
+  width:100% !important;
+  max-width:none !important;
+  height:100% !important;
+  max-height:none !important;
+  margin:0 !important;
+  border-radius:0 !important;
+  border:0 !important;
+  box-shadow:none !important;
+  transform:none !important;
+  animation:none !important;
+  display:flex !important;
+  flex-direction:column !important;
+}
+html:is(.theme-light,.theme-dark) #instructions-app-root .ins-body{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+}
