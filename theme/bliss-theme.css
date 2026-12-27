@@ -1661,8 +1661,10 @@ html:not(.theme-light) textarea::placeholder{
        فالزجاج بقى بان زي ما هو باين في الكروت.
    (2) الصفوف والبحث وصف الأرشيف خدوا نفس هوامش الكروت (12px من الجناب)
        ونفس المسافة بين السطح واللي بعده (10px) ونفس نصف القطر.
-   (3) content-visibility على كل صف: الصفوف اللي برا الشاشة مش بتترسم،
-       عشان الـ backdrop-filter لكل صف ميتعبش السكرول على الموبايل.
+   (3) [اتشال في 138] كان فيه content-visibility:auto على كل صف كحل أداء،
+       وده اللي كان بيكسر الضبابية على أندرويد: الصف بيعمل containment
+       فـ backdrop-filter مش بيلاقي اللي وراه فيضبّبه، فالصف يبان مسطح
+       والصورة حادة وراه. اتشال خالص، والسكرول قيس تاني بعد الشيل.
    ────────────────────────────────────────────── */
 html:not(.theme-light) body{
   background-position:center top, center center, 100% 30% !important;
@@ -1678,8 +1680,6 @@ html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(.dms-conv-item,.dm-i
   margin:0 12px 10px !important;
   -webkit-backdrop-filter:var(--bt-glass-filter) !important;
   backdrop-filter:var(--bt-glass-filter) !important;
-  content-visibility:auto;
-  contain-intrinsic-size:auto 78px;
 }
 
 /* البحث وصف الأرشيف: نفس نصف القطر ونفس الهوامش الجانبية */
@@ -1759,4 +1759,24 @@ html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(
 /* (4) التوقيتات الغامقة بقت أبيض كامل */
 html:not(.theme-light) :is(#page-dms,#page-dms-archive) .dms-conv-time{
   color:#fff !important;
+}
+
+/* ──────────────────────────────────────────────
+   38) كروت أقصر + إصلاح ضبابية صفوف الدردشة
+   عمر قال: «هي ليه الكروت بقيت طويله اوي كدا» وقال إن صفوف الدردشة
+   من غير ضبابية والصور حادة وراها.
+   الطول: القياس على 390×844 — كارت الرئيسية 129px في 133 وهو 129px في 137،
+   يعني الطول ما اتغيرش في الشغل ده؛ الحد الشعري والصورة خلّوا مساحة
+   الكارت كلها ظاهرة فبقى حسّه أكبر. عشان يبقى أقصر فعلاً من غير ما نلمس
+   الحد أو اللمعة أو الضبابية أو التعبئة أو الصورة: الحشو الداخلي
+   18px → 12px ومسافة الأيقونة 8px → 4px، فالكارت بقى 113px.
+   صفوف الدردشة ما اتلمستش في الطول (84px زي ما هي).
+   الضبابية: شيل content-visibility من القسم 36 رجّع سلسلة الـ backdrop-filter
+   كاملة، فالصف بيضبّب الصورة اللي وراه زي الكروت.
+   ────────────────────────────────────────────── */
+html:not(.theme-light) .card{
+  padding:12px !important;
+}
+html:not(.theme-light) .card-icon{
+  margin-bottom:4px !important;
 }
