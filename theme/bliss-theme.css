@@ -2532,3 +2532,11 @@ html.theme-light .modal-backdrop.show .modal .mascot-dialog-slot ~ h3{ color:var
 html.theme-light .modal-backdrop.show .modal .mascot-dialog-slot ~ p{ color:var(--muted) !important; opacity:1 !important; }
 html.theme-light .modal-backdrop.show .modal .modal-actions .btn{ color:var(--text) !important; border-color:transparent !important; }
 html.theme-light .modal-backdrop.show .modal .modal-actions .btn-danger{ background:transparent !important; border-color:transparent !important; color:var(--text) !important; }
+
+/* 67) الفاتح بياخد قيم الغامق في الحدود والذهبي كمان (كان فاضل لون ذهبي في الحدود) */
+html.theme-light{
+  --bt-border-card:rgba(255,255,255,.18) !important;
+  --bt-border-card-hover:rgba(201,169,110,.45) !important;
+  --gold:#c9a96e !important;
+  --bt-gold:#c9a96e !important;
+}
