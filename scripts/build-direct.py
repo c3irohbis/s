@@ -37,7 +37,9 @@ resources=[]
 for old in json.loads((root/'manifests'/(parent+'.json')).read_text())['resources']:
  key=old['requestKey']
  if key.split('?')[0] in ['index.html','js/gateway-app-bridge.js','css/splash.css','js/splash.js','js/mascot-splash-adapter.js']:continue
- p=root/prefix/key.split('?')[0];resources.append({'url':prefix+key,'size':p.stat().st_size,'sha256':h(p.read_bytes())})
+ p=root/prefix/key.split('?')[0]
+ if not p.exists():continue
+ resources.append({'url':prefix+key,'size':p.stat().st_size,'sha256':h(p.read_bytes())})
 for name in ['lazy-sections.js','library-feed.js','notification-permission.js']:
  data=(root/name).read_bytes();resources.append({'url':name+'?v='+h(data)[:12],'size':len(data),'sha256':h(data)})
 forum=(root/'forum-feed.js').read_bytes();resources.append({'url':'forum-feed.js?v='+h(forum)[:12],'size':len(forum),'sha256':h(forum)})

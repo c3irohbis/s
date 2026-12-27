@@ -59,7 +59,7 @@
   --bt-muted:var(--muted);
 
   /* خلفية الصفحة */
-  --bt-page-photo:url("../images/backgrounds/bg-dark.webp");
+  --bt-page-photo:url("/s/backgrounds/dark.webp");
   --bt-page-scrim:rgba(10,10,12,.46);
   --bt-topfade:rgba(10,10,12,.92);
   --bt-topfade-h:170px;
@@ -76,7 +76,7 @@ html.theme-light{
   --bt-border-card-hover:rgba(201,169,110,.55);
   --bt-shadow-bar:0 8px 32px rgba(60,45,10,.10), inset 0 1px 0 rgba(255,255,255,.65);
   --bt-shadow-card:0 10px 30px rgba(60,45,10,.12), inset 0 1px 0 rgba(255,255,255,.55);
-  --bt-page-photo:url("../images/backgrounds/bg-light.webp");
+  --bt-page-photo:url("/s/backgrounds/light.webp");
   --bt-page-scrim:rgba(245,236,212,.34);
   --bt-topfade:rgba(245,236,212,0);
   --bt-topfade-h:170px;
@@ -306,8 +306,6 @@ body{
    ────────────────────────────────────────────── */
 html.theme-light .chat-back-btn{color:var(--text)}
 html.theme-light #page-ai-chat .bubble.me{color:var(--text)}
-html.theme-light .chat-bg-tab.active{color:var(--text)}
-html.theme-light .chat-bg-remove-btn{color:var(--text)}
 html.theme-light .act-btn.chatban{color:var(--text)}
 html.theme-light .act-btn.chatunban{color:var(--text)}
 html.theme-light .chatban-locked-note{color:var(--text)}
@@ -1529,7 +1527,6 @@ textarea.inp{
    ────────────────────────────────────────────── */
 html:not(.theme-light){
   /* الخلفية: صورة عمر، بدون سكريم ولا تلاشي */
-  --bt-page-photo:url("../images/backgrounds/bg-night.webp");
   --bt-page-scrim:transparent;
   --bt-topfade:transparent;
 
@@ -1589,7 +1586,7 @@ html:not(.theme-light) :is(
   .mil-sheet,.grades-sheet,.grades-ref-sheet,.lf-sheet,.nsm-sheet,.lf-modal,.sht-confirm-box,
   .req-popup,.pic-ctx-menu,.msg-ctx-menu,.chat-header,.um-header,.panel-topbar,.smod-header,
   .toast,.modal,.att-popup,.att-schedule-modal,.rpt-card,.fwd-card,.fwd-preview-box,
-  .chat-bg-panel,.empty-state,.dms-search-bar,.dms-archive-box,.dms-conv-item,.att-owner-toprow,
+  .empty-state,.dms-search-bar,.dms-archive-box,.dms-conv-item,.att-owner-toprow,
   .owner-hero,.header-pill,.back-arrow,.call-circle,.bar-main,.topbar,.bottom-nav,#settingsSheet,
   .dms-fab-btn
 ){
@@ -1603,7 +1600,7 @@ html:not(.theme-light) :is(
 
 /* (ب) الحقول والأزرار الثانوية والشرائح الصغيرة: شفافة بدون ضبابية إضافية */
 html:not(.theme-light) :is(
-  .btn-dark,.btn.btn-dark,.inp,select.inp,textarea.inp,.chat-input,.chat-bg-tab,
+  .btn-dark,.btn.btn-dark,.inp,select.inp,textarea.inp,.chat-input,
   .rpt-admin-tab,.rpt-reason-btn,.reaction-btn,.smod-close,.rpt-close-btn,.fwd-close-btn,
   .pvm-close-btn,.att-modal-close,.notif-bell-btn,.att-switch-track,.um-search-wrap,
   .search-box,.topbar-search,.dms-search-inp,.poll-inp,.poll-opt-inp
@@ -1730,7 +1727,7 @@ html:not(.theme-light) :is(
   .mil-sheet,.grades-sheet,.grades-ref-sheet,.lf-sheet,.nsm-sheet,.lf-modal,.sht-confirm-box,
   .req-popup,.pic-ctx-menu,.msg-ctx-menu,.chat-header,.um-header,.panel-topbar,.smod-header,
   .toast,.modal,.att-popup,.att-schedule-modal,.rpt-card,.fwd-card,.fwd-preview-box,
-  .chat-bg-panel,.empty-state,.att-owner-toprow,.owner-hero,.header-pill,.back-arrow,
+  .empty-state,.att-owner-toprow,.owner-hero,.header-pill,.back-arrow,
   .call-circle,.bar-main,.topbar,.bottom-nav,#settingsSheet,.dms-fab-btn
 ){
   border:1px solid var(--bt-edge) !important;
@@ -1739,7 +1736,7 @@ html:not(.theme-light) :is(
 
 /* (2) الحقول والأزرار الثانوية: حد شعري بس، من غير لمعة */
 html:not(.theme-light) :is(
-  .btn-dark,.btn.btn-dark,.inp,select.inp,textarea.inp,.chat-input,.chat-bg-tab,
+  .btn-dark,.btn.btn-dark,.inp,select.inp,textarea.inp,.chat-input,
   .rpt-admin-tab,.rpt-reason-btn,.reaction-btn,.smod-close,.rpt-close-btn,.fwd-close-btn,
   .pvm-close-btn,.att-modal-close,.notif-bell-btn,.att-switch-track,.um-search-wrap,
   .search-box,.topbar-search,.dms-search-inp,.poll-inp,.poll-opt-inp

@@ -63,8 +63,6 @@ function _normalize(raw) {
   cfg.lightLocked = !!(raw && raw.lightLocked === true);
   /* خلفية الموقع (js/site-backgrounds.js): رابط https فقط، وأي حاجة تانية = مفيش خلفية مخصصة */
   const _bgUrl = (v) => (typeof v === "string" && /^https:\/\/[^\s"'<>]{8,500}$/i.test(v)) ? v : "";
-  cfg.bgDark = _bgUrl(raw && raw.bgDark);
-  cfg.bgLight = _bgUrl(raw && raw.bgLight);
   const v = Number(raw && raw.v);
   if (Number.isFinite(v) && v > 0) cfg.v = v;
   const a = Number(raw && raw.glassA);
@@ -606,8 +604,7 @@ async function _save() {
       const cur = await tx.get(_ref());
       const docV = cur && cur.exists() ? Number(cur.data() && cur.data().v) || 0 : 0;
       nextV = Math.max(docV, _appliedV, _cacheVersion()) + 1;
-      /* bgDark/bgLight بتتحفظ زي ما هي: المستند ده هو نفسه مصدر خلفية الموقع */
-      tx.set(_ref(), { colors: colors, glassA: _draft.glassA, glassALight: _draft.glassALight, light: light, lightLocked: !!_current.lightLocked, bgDark: _current.bgDark || "", bgLight: _current.bgLight || "", v: nextV, updatedBy: uid, updatedAt: serverTimestamp() });
+      tx.set(_ref(), { colors: colors, glassA: _draft.glassA, glassALight: _draft.glassALight, light: light, lightLocked: !!_current.lightLocked, v: nextV, updatedBy: uid, updatedAt: serverTimestamp() });
     });
     /* النسخة المحلية لازم تحمل نفس الإصدار اللي اتحفظ فعلًا، وإلا الكاش يفضل
        على إصدار قديم والنشر اللي بعده ياخد نفس الرقم. لكن لو وصل أثناء انتظار
@@ -645,38 +642,6 @@ function _watchOwnerPage() {
 }
 _watchOwnerPage();
 
-/* ── 5) خلفية الموقع كله (المالك فقط): نفس المستند، نفس الإصدار، نفس القراءة ──
-/* رفع/إزالة خلفية وضع واحد. الكتابة بترفع v جوه معاملة زي حفظ التصميم،
-   فالنسخة الأقدم بتترفض عند أي جهاز. مفيش قراءة زيادة على المستخدمين. */
-async function saveSiteBg(theme, url) {
-  if (!(window.isOwner && window.isOwner())) { _toast("غير مصرح", "error"); return false; }
-  const field = theme === "light" ? "bgLight" : "bgDark";
-  const value = typeof url === "string" ? url : "";
-  const uid = (window.currentUser && window.currentUser.uid) || null;
-  let nextV = 0;
-  try {
-    await runTransaction(window.db, async (tx) => {
-      const cur = await tx.get(_ref());
-      const docV = cur && cur.exists() ? Number(cur.data() && cur.data().v) || 0 : 0;
-      nextV = Math.max(docV, _appliedV, _cacheVersion()) + 1;
-      tx.set(_ref(), { [field]: value, v: nextV, updatedBy: uid, updatedAt: serverTimestamp() }, { merge: true });
-    });
-  } catch (e) {
-    _toast("تعذّر الحفظ — تأكد من صلاحية الكتابة", "error");
-    return false;
-  }
-  const next = _normalize(Object.assign({}, _current, { [field]: value, v: nextV }));
-  if (nextV >= _appliedV) {
-    _current = next;
-    _appliedV = nextV;
-    _cacheSet(_current, true);
-    applyThemeColors(_current);
-  }
-  _notifyDesignPublish(nextV);
-  return true;
-}
-
 window.applyThemeColors = applyThemeColors;
 window.openSiteDesign = openSiteDesign;
 window.closeSiteDesign = closeSiteDesign;
-window.__blissSaveSiteBg = saveSiteBg;
