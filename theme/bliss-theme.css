@@ -2736,3 +2736,7 @@ html.theme-light :is(#settingsModal,#fwdBackdrop,#modalBackdrop,.att-popup-backd
   -webkit-backdrop-filter:blur(18px) !important;
   backdrop-filter:blur(18px) !important;
 }
+
+/* إيبوك 182: عنوان «الدردشات المؤرشفة» في الفاتح ياخد قيمة الغامق (--muted)
+   زي باقي سطور القائمة، مش --text. القاعدة دي مقصورة على الصندوق نفسه. */
+html.theme-light #dmsArchiveBox span{color:rgba(255,255,255,.92) !important;border-color:rgba(255,255,255,.92) !important;border-top-color:rgba(255,255,255,.92) !important}
