@@ -2453,3 +2453,82 @@ html.theme-light{
   --text:#1b2433 !important;
   --muted:#4a5568 !important;
 }
+
+/* ──────────────────────────────────────────────
+   66) الوضع الفاتح = نفس قيم الوضع الغامق بالحرف
+   عمر طلب إن الثيمين يبقوا متطابقين تمامًا، الفرق الوحيد هو ملف الصورة.
+   فمفيش قيم جديدة هنا: كل اللي تحت منقول حرفيًا من بلوك الغامق
+   (القسم 35 والقسم 1)، وبنفس ضبابية 26px ونفس الحدود والزوايا.
+   الوضع الغامق ما بيتغيّرش لأنه مش داخل تحت أي سيلكتور هنا.
+   ────────────────────────────────────────────── */
+html.theme-light{
+  /* النص: نفس حبر الغامق */
+  --text:#e8edf5 !important;
+  --muted:rgba(255,255,255,.92) !important;
+  --bt-muted:rgba(255,255,255,.92) !important;
+  --av-sub:rgba(255,255,255,.9) !important;
+  --av-ph:rgba(255,255,255,.85) !important;
+
+  /* الخلفية: بدون سكريم ولا تلاشي زي الغامق */
+  --bt-page-scrim:transparent !important;
+  --bt-topfade:transparent !important;
+
+  /* الزجاج: نفس ضبابية الغامق وتعبئة شفافة تمامًا */
+  --bt-glass-fill:transparent !important;
+  --bt-glass-filter:blur(26px) saturate(100%) !important;
+  --bt-glass-sat:100% !important;
+  --bt-sat:100% !important;
+  --bt-blur:26px !important; --bt-blur-soft:26px !important; --bt-blur-card:26px !important; --bt-blur-sheet:26px !important;
+
+  --bt-glass-card:transparent !important;
+  --bt-glass-card2:transparent !important;
+  --bt-glass-sheet:transparent !important;
+  --bt-glass-bar:transparent !important;
+  --bt-glass-field:transparent !important;
+  --bt-glass-field-line:transparent !important;
+  --bt-glass-line:transparent !important;
+  --bt-glass-hi:transparent !important;
+  --bt-glass-scrim:transparent !important;
+  --bt-glass-btn:transparent !important;
+  --bt-glass-btn-border:transparent !important;
+  --bt-glass-clear:transparent !important;
+  --bt-glass-clear-border:transparent !important;
+  --bt-shadow-card:none !important;
+  --bt-shadow-sheet:none !important;
+  --bt-shadow-bar:none !important;
+  --glass-a:0 !important;
+}
+
+/* نفس أسطح الغامق بالحرف */
+html.theme-light :is(
+  .card,.item-card,.lib-item-card,.lib-subject-card,.news-card,.user-card,.stat-card,
+  .rpt-report-card,.panel-sec,.owner-collapse-item,.owner-collapse-inner,.md-subject-card,
+  .md-item-card,.qn-card,.upd-card,.dc-card,.apk-card,.lp-box,.av-card,.forum-card,.sht-card,
+  .att-card,.grades-card,.sheet,.ins-sheet,.md-sheet,.ss-sheet,.tf-sheet,.sht-sheet,.aa-sheet,
+  .mil-sheet,.grades-sheet,.grades-ref-sheet,.lf-sheet,.nsm-sheet,.lf-modal,.sht-confirm-box,
+  .req-popup,.pic-ctx-menu,.msg-ctx-menu,.chat-header,.um-header,.panel-topbar,.smod-header,
+  .toast,.modal,.att-popup,.att-schedule-modal,.rpt-card,.fwd-card,.fwd-preview-box,
+  .empty-state,.dms-search-bar,.dms-archive-box,.dms-conv-item,.att-owner-toprow,
+  .owner-hero,.header-pill,.back-arrow,.call-circle,.bar-main,.topbar,.bottom-nav,#settingsSheet,
+  .dms-fab-btn
+){
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+
+html.theme-light body{
+  background-color:transparent !important;
+}
+
+/* خلفية الصفحة في الفاتح: نفس إطار الغامق، الصورة بس مختلفة */
+html.theme-light, html.theme-light body{ background-color:transparent !important; }
+
+/* نوافذ الماسكوت: في الغامق مفيش ألوان بني، فالتوست بتاعها هنا بيتشال */
+html.theme-light .modal-backdrop.show .modal .mascot-dialog-slot ~ h3{ color:var(--text) !important; }
+html.theme-light .modal-backdrop.show .modal .mascot-dialog-slot ~ p{ color:var(--muted) !important; opacity:1 !important; }
+html.theme-light .modal-backdrop.show .modal .modal-actions .btn{ color:var(--text) !important; border-color:transparent !important; }
+html.theme-light .modal-backdrop.show .modal .modal-actions .btn-danger{ background:transparent !important; border-color:transparent !important; color:var(--text) !important; }
