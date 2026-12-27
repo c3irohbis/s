@@ -2420,3 +2420,14 @@ html.theme-light #tab-profile .prof-name .user-display-name{
   -webkit-text-fill-color: #1b2433 !important;
   color: #1b2433 !important;
 }
+
+/* ──────────────────────────────────────────────
+   63) الخانة الفاضية تولّع أحمر في شاشة الدخول
+   ستايل is-invalid كان مكتوب لـ .lp-box و .av-screen بس، فخانات #page-login
+   كانت بتاخد الكلاس من غير أي لون. هنا بقى الخانة الفاضية إطارها أحمر
+   وهالة حمراء خفيفة، من غير أي رسالة ولا تنقل.
+   ────────────────────────────────────────────── */
+html #page-login .inp.is-invalid{
+  border-color: var(--bt-danger-700) !important;
+  box-shadow: 0 0 0 3px var(--bt-danger-120) !important;
+}
