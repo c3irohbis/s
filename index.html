@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/92a503fa0f79cb9d819bf8b1aa8b55935a3ec308518c3126887590c7765f35c1/"/>
+<head><base href="/s/release/732bb7071ae8ee7589947c39088176826baeeaa05e92ad4b6b3a8bf40b436df6/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=1af4d1342952",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=7fda00333f6a",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=654504e59530"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=60e20f8d557a"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -120,7 +120,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<meta content="1c012b440cda5c1b23fc41c951a84fe370afa8242e3788d19d17a8c87f60d1e4" name="bis-release"/></head>
+<meta content="d1babb5043245bb44906344d4d6026ac0119fc2ad48f804a533e90b548f58235" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -1396,41 +1396,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 </div>
 </div>
 </div>
-<!-- ══ قسم 13: خلفيات الشات ══ -->
-<div class="owner-collapse-item">
-<div class="owner-collapse-header" onclick="ownerToggleSection(this)">
-<div class="owner-collapse-icon-wrap"><i class="fa-solid fa-image"></i></div>
-<div class="owner-collapse-body-text">
-<div class="owner-collapse-title">خلفيات الشات</div>
-<div class="owner-collapse-sub">رفع وإدارة خلفيات الشات العام والخاص</div>
-</div>
-<i class="fa-solid fa-chevron-down owner-collapse-arrow"></i>
-</div>
-<div class="owner-collapse-panel">
-<div class="owner-collapse-inner">
-<!-- ══ Chat Background Manager ══ -->
-<div class="panel-sec" id="chatBgSec">
-<div class="panel-sec-title"><i class="fa-solid fa-image"></i> خلفيات الشات</div>
-<div class="chat-bg-panel">
-<div class="label">اختر نوع الشات</div>
-<div class="chat-bg-tabs">
-<button class="chat-bg-tab active" data-bgtype="public" onclick="selectBgTab(this)">العام</button>
-<button class="chat-bg-tab" data-bgtype="private" onclick="selectBgTab(this)">الخاص</button>
-</div>
-<div class="label">الوضع (خلفية مستقلة لكل وضع)</div>
-<div class="chat-bg-tabs">
-<button class="chat-bg-tab" data-bgtheme="light" onclick="selectBgTheme(this)">☀️ فاتح</button>
-<button class="chat-bg-tab" data-bgtheme="dark" onclick="selectBgTheme(this)">🌙 داكن</button>
-</div>
-<div class="label">رفع خلفية جديدة</div>
-<input accept="image/*" class="inp" id="chatBgFileInput" style="color:var(--muted);padding:9px;" type="file"/>
-<button class="btn" id="chatBgUploadBtn" onclick="uploadChatBg()"><i class="fa-solid fa-upload"></i> رفع وتطبيق</button>
-<button class="chat-bg-remove-btn" id="chatBgRemoveBtn" onclick="removeChatBg()"><i class="fa-solid fa-trash"></i> إزالة الخلفية الحالية</button>
-</div>
-</div>
-</div>
-</div>
-</div>
 <!-- ══ قسم: خلفيات الموقع ══ -->
 <div class="owner-collapse-item" id="siteBgItem" style="display:none">
 <div class="owner-collapse-header" onclick="ownerToggleSection(this)">
@@ -1790,7 +1755,6 @@ function ownerToggleSection(headerEl) {
      بينده مباشرة على window._listenPinnedMsg() وwindow._listenChatBg() المعرّفين فيهم — نقلهم لبعده
      هيكسر الاستدعاء ده بصمت. باقي الملفات المستقلة اتنقلت لبعد السكريبت الرئيسي (تحت). -->
 <script src="js/pin-message.js?v=profanity-1" type="module"></script>
-<script src="js/chat-backgrounds.js?v=2" type="module"></script>
 <!-- Phase 1 / 5.1 — World Model: تعريف فقط، لا يغيّر أي سلوك حالي -->
 <script src="js/world-model.js"></script>
 <script src="js/app-main.js?v=profanity-2" type="module"></script>

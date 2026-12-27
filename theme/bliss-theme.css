@@ -1869,3 +1869,14 @@ html.theme-light :is(input,textarea,select,.inp,.dms-search-inp,.search-box,.top
   background-image:none !important;
   border:1px solid var(--bt-edge-light) !important;
 }
+
+/* 41) تكميل تكافؤ الوضع الفاتح: توكن الضبابية معرّف في الغامق بس،
+   فكان backdrop-filter بيتحسب none في الفاتح. وكمان صفحة الشات كانت
+   بترسم سطح كريمي فوق خلفية الموقع. */
+html.theme-light{
+  --bt-glass-filter:blur(26px) saturate(100%);
+}
+html.theme-light :is(#page-chat,.chat-page,.chat-shell,.chat-main){
+  background:transparent !important;
+  background-image:none !important;
+}
