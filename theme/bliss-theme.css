@@ -2680,7 +2680,8 @@ html.theme-light input#dmsSearchInp{color:rgb(232, 237, 245) !important;border-c
 html.theme-light div#dmsArchiveBox.dms-archive-box{border-color:rgba(255, 255, 255, 0.18) !important;box-shadow:rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset !important;border-top-color:rgba(255, 255, 255, 0.18) !important}
 html.theme-light div#dms-item-public.dms-conv-item{border-color:rgba(255, 255, 255, 0.18) !important;box-shadow:rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset !important;backdrop-filter:saturate(1) blur(12px) !important;border-top-color:rgba(255, 255, 255, 0.18) !important}
 html.theme-light div.dms-conv-avatar.dms-conv-avatar-public{color:rgb(201, 169, 110) !important}
-html.theme-light i.fa-solid.fa-graduation-cap{color:rgb(255, 255, 255) !important;border-color:rgb(255, 255, 255) !important;border-top-color:rgb(255, 255, 255) !important}
+html.theme-light .forum-card-icon i.fa-solid.fa-graduation-cap{color:rgb(255, 255, 255) !important;border-color:rgb(255, 255, 255) !important;border-top-color:rgb(255, 255, 255) !important}
+html.theme-light .dms-conv-avatar-public i.fa-solid.fa-graduation-cap{color:rgb(201,169,110) !important;border-color:rgb(201,169,110) !important;border-top-color:rgb(201,169,110) !important}
 html.theme-light span.dms-conv-name{color:rgb(232, 237, 245) !important;border-color:rgb(232, 237, 245) !important;border-top-color:rgb(232, 237, 245) !important}
 html.theme-light span.dms-conv-time{color:rgb(255, 255, 255) !important;border-color:rgb(255, 255, 255) !important;border-top-color:rgb(255, 255, 255) !important}
 html.theme-light div#dms-item-w5XpQA9HDYTMCo9wLE9BNCub3092.dms-conv-item{border-color:rgba(255, 255, 255, 0.18) !important;box-shadow:rgba(255, 255, 255, 0.1) 0px 1px 0px 0px inset !important;backdrop-filter:saturate(1) blur(12px) !important;border-top-color:rgba(255, 255, 255, 0.18) !important}
@@ -2721,3 +2722,17 @@ html.theme-light{
   --bt-edge-hi-light:rgba(255,255,255,.1) !important;
 }
 html.theme-light .fa-graduation-cap{ color:rgb(201,169,110) !important; }
+
+/* ──────────────────────────────────────────────
+   إيبوك 181 (أ): طبقات النوافذ في الفاتح تاخد قيمة الغامق بالحرف.
+   الغامق بيستخدم خلفية شفافة + blur(18px) على #settingsModal و#fwdBackdrop
+   و#modalBackdrop وباقي الطبقات (قاعدة html:not(.theme-light) في السطر
+   اللي فوق)، والفاتح كان ليه blur مختلف أو من غير blur خالص، فشيت
+   الإعدادات كان بيبان من غير عزل. هنا الفاتح بقى نفس القيمة بالحرف.
+   ────────────────────────────────────────────── */
+html.theme-light :is(#settingsModal,#fwdBackdrop,#modalBackdrop,.att-popup-backdrop,.pvm-backdrop,.rpt-backdrop){
+  background:transparent !important;
+  background-image:none !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}

@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib,json,subprocess,re
 root=Path(__file__).resolve().parent.parent
 sha=lambda b:hashlib.sha256(b).hexdigest()
-parent='2de65a6043be07a7c1682185da85d1668a370fc86be2271411de279bfe80a86d'
+parent='03bef7514c203b96d631d1f0c8874c4f24b9707796d112fa42943cfde2ee9cdd'
 patches=['theme/bliss-theme.css']
 identity={'kind':'grades-mydocs-fullscreen','parent':parent,'patches':{p:sha((root/p).read_bytes())for p in patches}}
 generation=sha(json.dumps(identity,sort_keys=True).encode())
@@ -46,7 +46,7 @@ for r in manifest['resources']:
  r['backing']=r['backing'].replace('/'+parent+'/', '/'+generation+'/')
  p=root/r['backing'];r.update(size=p.stat().st_size,sha256=sha(p.read_bytes()))
 raw=(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode();(root/'manifests'/f'{generation}.json').write_bytes(raw)
-channel=json.loads((root/'release-channel.json').read_text());channel.update(epoch=179,generation=generation,manifest=f'manifests/{generation}.json',manifestSHA256=sha(raw),rollback=False);(root/'release-channel.json').write_text(json.dumps(channel,indent=2)+'\n')
+channel=json.loads((root/'release-channel.json').read_text());channel.update(epoch=181,generation=generation,manifest=f'manifests/{generation}.json',manifestSHA256=sha(raw),rollback=False);(root/'release-channel.json').write_text(json.dumps(channel,indent=2)+'\n')
 for name in ['forum-feed.js','notification-permission.js']:
  p=root/name;s=p.read_text();s=re.sub(r'/s/release/[a-f0-9]{64}/', '/s/release/'+generation+'/',s);p.write_text(s)
 subprocess.run(['python3',str(root/'scripts/build-direct.py')],check=True,cwd=root)
