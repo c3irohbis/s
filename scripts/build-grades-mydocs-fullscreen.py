@@ -46,7 +46,7 @@ for r in manifest['resources']:
  r['backing']=r['backing'].replace('/'+parent+'/', '/'+generation+'/')
  p=root/r['backing'];r.update(size=p.stat().st_size,sha256=sha(p.read_bytes()))
 raw=(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode();(root/'manifests'/f'{generation}.json').write_bytes(raw)
-channel=json.loads((root/'release-channel.json').read_text());channel.update(epoch=172,generation=generation,manifest=f'manifests/{generation}.json',manifestSHA256=sha(raw),rollback=False);(root/'release-channel.json').write_text(json.dumps(channel,indent=2)+'\n')
+channel=json.loads((root/'release-channel.json').read_text());channel.update(epoch=173,generation=generation,manifest=f'manifests/{generation}.json',manifestSHA256=sha(raw),rollback=False);(root/'release-channel.json').write_text(json.dumps(channel,indent=2)+'\n')
 for name in ['forum-feed.js','notification-permission.js']:
  p=root/name;s=p.read_text();s=re.sub(r'/s/release/[a-f0-9]{64}/', '/s/release/'+generation+'/',s);p.write_text(s)
 subprocess.run(['python3',str(root/'scripts/build-direct.py')],check=True,cwd=root)
