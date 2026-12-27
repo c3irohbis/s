@@ -1,0 +1,2250 @@
+/* ══════════════════════════════════════════════════════════════════
+   theme/bliss-theme.css — بوابة الثيم (Bliss Theme Gateway)
+   ──────────────────────────────────────────────────────────────────
+   ملف واحد مسؤول عن تصميم الموقع كله: الألوان، الشفافية، الضبابية
+   (glassmorphism)، الزوايا، الظلال، الخط، والخلفيات.
+   أي جزء في الموقع بياخد قيمه من هنا. مفيش قيمة تصميم تتكتب برّه الملف ده،
+   وأي قيمة قديمة موجودة في ملف تاني بتتنقل هنا بدل ما تفضل مكانها.
+
+   بيحمّل آخر ملف ستايل في index.html، فقواعده بتغلب كل اللي قبله.
+
+   المرحلة 1 (الملف ده): كل المتغيرات + الشريط العلوي + الشريط السفلي
+                        + كرتي الرئيسية + خلفية الصفحة.
+   المرحلة 2: الدردشات، المكالمات، الحالات، الأعضاء.
+   المرحلة 3: البروفايل (الكارت العلوي والسفلي والعدادات)، لوحة الأونر،
+              لوحة الأدمن، كروت المنتدى ونوافذها، خلفية الإعدادات وما بداخلها.
+
+   الوضع الغامق هو الافتراضي في :root، والفاتح بيتغيّر تحت html.theme-light.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────
+   1) القيم — الوضع الغامق
+   ────────────────────────────────────────────── */
+:root{
+  /* الهوية */
+  --bt-gold:#c9a96e;
+  --bt-gold-l:#dfc090;
+  --bt-gold-soft:rgba(201,169,110,.16);
+  --bt-danger:#ef4444;
+  --bt-success:#22c55e;
+  --bt-warn:#f59e0b;
+
+  /* الخط */
+  --bt-font:'Cairo', system-ui, sans-serif;
+  --bt-fs-title:15px;
+  --bt-fs-sub:13px;
+  --bt-fs-bar:14px;
+  --bt-fs-bar-sub:11px;
+
+  /* الزوايا */
+  --bt-r-card:20px;
+  --bt-r-pill:999px;
+  --bt-r-chip:14px;
+  --bt-r-icon:12px;
+
+  /* الزجاج (glassmorphism) */
+  --bt-blur:30px;
+  --bt-blur-soft:24px;
+  --bt-sat:200%;
+  --bt-glass-bar:rgba(255,255,255,.07);
+  --bt-glass-card:rgba(28,28,30,.82);
+  --bt-border-bar:rgba(255,255,255,.12);
+  --bt-border-card:rgba(255,255,255,.10);
+  --bt-border-card-hover:rgba(201,169,110,.45);
+  --bt-shadow-bar:0 8px 32px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.10);
+  --bt-shadow-card:0 10px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
+
+  /* النص */
+  --bt-text:var(--text);
+  --bt-muted:var(--muted);
+
+  /* خلفية الصفحة */
+  --bt-page-photo:url("../images/backgrounds/bg-dark.webp");
+  --bt-page-scrim:rgba(10,10,12,.46);
+  --bt-topfade:rgba(10,10,12,.92);
+  --bt-topfade-h:170px;
+}
+
+/* ──────────────────────────────────────────────
+   2) القيم — الوضع الفاتح
+   ────────────────────────────────────────────── */
+html.theme-light{
+  --bt-glass-bar:rgba(255,250,240,.55);
+  --bt-glass-card:rgba(255,250,240,.52);
+  --bt-border-bar:rgba(0,0,0,.08);
+  --bt-border-card:rgba(0,0,0,.08);
+  --bt-border-card-hover:rgba(201,169,110,.55);
+  --bt-shadow-bar:0 8px 32px rgba(60,45,10,.10), inset 0 1px 0 rgba(255,255,255,.65);
+  --bt-shadow-card:0 10px 30px rgba(60,45,10,.12), inset 0 1px 0 rgba(255,255,255,.55);
+  --bt-page-photo:url("../images/backgrounds/bg-light.webp");
+  --bt-page-scrim:rgba(245,236,212,.34);
+  --bt-topfade:rgba(245,236,212,0);
+  --bt-topfade-h:170px;
+}
+
+/* ──────────────────────────────────────────────
+   3) خلفية الصفحة
+   طبقة تعتيم علوي ناعمة في الغامق بتقفل الشرايط اللي كانت بتبان
+   في الفراغات الضيقة بين الهيدر والكروت (الشرائح الرأسية للصورة).
+   في الفاتح الطبقة دي شفافة تمامًا فالشكل ما بيتغيّرش.
+   ────────────────────────────────────────────── */
+body{
+  font-family:var(--bt-font) !important;
+  background-image:
+    linear-gradient(to bottom, var(--bt-topfade) 0, transparent var(--bt-topfade-h)),
+    linear-gradient(var(--bt-page-scrim), var(--bt-page-scrim)),
+    var(--bt-page-photo) !important;
+  background-size:100% var(--bt-topfade-h), cover, cover !important;
+  background-position:center top, center center, center center !important;
+  background-repeat:no-repeat !important;
+  background-attachment:scroll, fixed, fixed !important;
+}
+
+/* ──────────────────────────────────────────────
+   4) الشريط العلوي
+   ────────────────────────────────────────────── */
+.topbar{
+  background:var(--bt-glass-bar) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  border-bottom:1px solid var(--bt-border-bar) !important;
+  box-shadow:var(--bt-shadow-bar) !important;
+  transition:background .3s ease, box-shadow .3s ease, border-color .3s ease !important;
+}
+.topbar-name{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-bar) !important;
+  color:var(--bt-text) !important;
+}
+.topbar-hello{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-bar-sub) !important;
+  color:var(--bt-muted) !important;
+}
+
+/* ──────────────────────────────────────────────
+   5) الشريط السفلي
+   ────────────────────────────────────────────── */
+.bottom-nav{
+  background:var(--bt-glass-bar) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur)) !important;
+  border:1px solid var(--bt-border-bar) !important;
+  border-radius:var(--bt-r-pill) !important;
+  box-shadow:var(--bt-shadow-bar) !important;
+  transition:background .3s ease, box-shadow .3s ease, border-color .3s ease !important;
+}
+.nav-item{
+  color:var(--bt-muted) !important;
+  font-family:var(--bt-font) !important;
+  transition:background .2s ease, color .2s ease !important;
+}
+.nav-item.active{
+  color:var(--bt-gold) !important;
+  background:var(--bt-gold-soft) !important;
+}
+
+/* ──────────────────────────────────────────────
+   6) كرتي الرئيسية
+   ────────────────────────────────────────────── */
+.card{
+  background:var(--bt-glass-card) !important;
+  border:1.5px solid var(--bt-border-card) !important;
+  border-radius:var(--bt-r-card) !important;
+  box-shadow:var(--bt-shadow-card) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
+}
+.card:hover{
+  border-color:var(--bt-border-card-hover) !important;
+}
+.card-icon{
+  color:var(--bt-gold) !important;
+}
+.card-title{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-title) !important;
+  color:var(--bt-text) !important;
+}
+.card-sub{
+  font-family:var(--bt-font) !important;
+  font-size:var(--bt-fs-sub) !important;
+  color:var(--bt-muted) !important;
+}
+
+/* ──────────────────────────────────────────────
+   7) احتياطي: أجهزة من غير backdrop-filter
+   ────────────────────────────────────────────── */
+@supports not (backdrop-filter: blur(1px)){
+  .topbar, .bottom-nav{ background:var(--bt-glass-bar) !important; }
+  .card{ background:var(--bt-glass-card) !important; }
+}
+
+/* ──────────────────────────────────────────────
+   8) المرحلة 2: الدردشات، المكالمات، الحالات، الأعضاء
+   كل قيمة تصميم كانت مكتوبة جوه ملفات الأربع أجزاء اتنقلت هنا بنفس قيمتها،
+   والملفات نفسها بقت من غير أي لون أو خط أو ضبابية مكتوبة جواها.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-b10:10px;
+  --bt-b12:12px;
+  --bt-b14:14px;
+  --bt-b16:16px;
+  --bt-b6:6px;
+  --bt-b8:8px;
+  --bt-bg-solid-40:rgba(20,20,22,0.04);
+  --bt-black:#000;
+  --bt-blue:#3b82f6;
+  --bt-blue-2:#4a90e2;
+  --bt-blush:#caa79a;
+  --bt-blush-deep:#a9756a;
+  --bt-bronze-120:rgba(176,138,62,.12);
+  --bt-bronze-40:rgba(176,138,62,.04);
+  --bt-card-solid-180:rgba(28,28,30,0.18);
+  --bt-danger-100:rgba(239,68,68,.1);
+  --bt-danger-140:rgba(239,68,68,.14);
+  --bt-danger-200:rgba(239,68,68,.2);
+  --bt-danger-220:rgba(239,68,68,.22);
+  --bt-danger-350:rgba(239,68,68,.35);
+  --bt-danger-650:rgba(239,68,68,.65);
+  --bt-danger-deep-100:rgba(180,20,20,.1);
+  --bt-danger-deep-250:rgba(180,20,20,.25);
+  --bt-danger-soft:#fca5a5;
+  --bt-font:'Cairo', system-ui, sans-serif;
+  --bt-gold-100:rgba(201,169,110,.1);
+  --bt-gold-120:rgba(201,169,110,.12);
+  --bt-gold-130:rgba(201,169,110,.13);
+  --bt-gold-150:rgba(201,169,110,.15);
+  --bt-gold-160:rgba(201,169,110,.16);
+  --bt-gold-180:rgba(201,169,110,.18);
+  --bt-gold-2-140:rgba(224,178,60,.14);
+  --bt-gold-2-180:rgba(224,178,60,.18);
+  --bt-gold-2-300:rgba(224,178,60,.3);
+  --bt-gold-2-700:rgba(224,178,60,.7);
+  --bt-gold-2-80:rgba(224,178,60,0.08);
+  --bt-gold-200:rgba(201,169,110,.2);
+  --bt-gold-220:rgba(201,169,110,.22);
+  --bt-gold-30:rgba(201,169,110,.03);
+  --bt-gold-300:rgba(201,169,110,.3);
+  --bt-gold-350:rgba(201,169,110,.35);
+  --bt-gold-40:rgba(201,169,110,.04);
+  --bt-gold-400:rgba(201,169,110,.4);
+  --bt-gold-450:rgba(201,169,110,.45);
+  --bt-gold-50:rgba(201,169,110,.05);
+  --bt-gold-500:rgba(201,169,110,.5);
+  --bt-gold-550:rgba(201,169,110,.55);
+  --bt-gold-700:rgba(201,169,110,.7);
+  --bt-gold-80:rgba(201,169,110,.08);
+  --bt-gold-800:rgba(201,169,110,.8);
+  --bt-graphite:#1a1a1a;
+  --bt-graphite-deep:#0d1117;
+  --bt-grey:#5a5a5e;
+  --bt-indigo:#818cf8;
+  --bt-indigo-2:#6577f6;
+  --bt-ink-deep:#060d1a;
+  --bt-k-100:rgba(0,0,0,.1);
+  --bt-k-120:rgba(0,0,0,.12);
+  --bt-k-220:rgba(0,0,0,0.22);
+  --bt-k-250:rgba(0,0,0,.25);
+  --bt-k-280:rgba(0,0,0,.28);
+  --bt-k-30:rgba(0,0,0,.03);
+  --bt-k-300:rgba(0,0,0,.3);
+  --bt-k-350:rgba(0,0,0,.35);
+  --bt-k-40:rgba(0,0,0,.04);
+  --bt-k-400:rgba(0,0,0,.4);
+  --bt-k-450:rgba(0,0,0,.45);
+  --bt-k-50:rgba(0,0,0,.05);
+  --bt-k-500:rgba(0,0,0,.5);
+  --bt-k-60:rgba(0,0,0,.06);
+  --bt-k-650:rgba(0,0,0,.65);
+  --bt-k-80:rgba(0,0,0,.08);
+  --bt-navy-600:rgba(13,31,60,.6);
+  --bt-navy-650:rgba(13,31,60,.65);
+  --bt-navy-850:rgba(13,31,60,.85);
+  --bt-navy-deep:#0d1f3c;
+  --bt-online:#3ecf6e;
+  --bt-red:#ff5a5f;
+  --bt-sky:#29b6f6;
+  --bt-sky-soft:#9fc3f0;
+  --bt-steel-2-600:rgba(120,155,200,.6);
+  --bt-steel-3-720:rgba(160,195,235,.72);
+  --bt-steel-780:rgba(130,165,205,.78);
+  --bt-violet:#8b5cf6;
+  --bt-violet-a-350:rgba(167,139,250,0.35);
+  --bt-violet-l:#a78bfa;
+  --bt-w-100:rgba(255,255,255,0.1);
+  --bt-w-110:rgba(255,255,255,.11);
+  --bt-w-120:rgba(255,255,255,0.12);
+  --bt-w-140:rgba(255,255,255,0.14);
+  --bt-w-150:rgba(255,255,255,.15);
+  --bt-w-160:rgba(255,255,255,0.16);
+  --bt-w-200:rgba(255,255,255,.2);
+  --bt-w-240:rgba(255,255,255,0.24);
+  --bt-w-35:rgba(255,255,255,0.035);
+  --bt-w-40:rgba(255,255,255,.04);
+  --bt-w-45:rgba(255,255,255,.045);
+  --bt-w-450:rgba(255,255,255,0.45);
+  --bt-w-50:rgba(255,255,255,.05);
+  --bt-w-500:rgba(255,255,255,.5);
+  --bt-w-60:rgba(255,255,255,0.06);
+  --bt-w-600:rgba(255,255,255,.6);
+  --bt-w-650:rgba(255,255,255,0.65);
+  --bt-w-70:rgba(255,255,255,.07);
+  --bt-w-700:rgba(255,255,255,0.7);
+  --bt-w-750:rgba(255,255,255,0.75);
+  --bt-w-80:rgba(255,255,255,0.08);
+  --bt-w-800:rgba(255,255,255,.8);
+  --bt-w-850:rgba(255,255,255,0.85);
+  --bt-w-900:rgba(255,255,255,0.9);
+  --bt-white:#fff;
+}
+
+/* ──────────────────────────────────────────────
+   9) المرحلة 2 — تكملة: أوفررايد الوضع الفاتح للدردشات
+   القواعد دي كانت في css/theme-light-fix.css واتنقلت هنا بقيمها.
+   ────────────────────────────────────────────── */
+html.theme-light .chat-back-btn{color:var(--text)}
+html.theme-light #page-ai-chat .bubble.me{color:var(--text)}
+html.theme-light .chat-bg-tab.active{color:var(--text)}
+html.theme-light .chat-bg-remove-btn{color:var(--text)}
+html.theme-light .act-btn.chatban{color:var(--text)}
+html.theme-light .act-btn.chatunban{color:var(--text)}
+html.theme-light .chatban-locked-note{color:var(--text)}
+html.theme-light .bubble.me .fwd-label{color:var(--text)}
+html.theme-light .dm-preview.has-draft::before{color:var(--text)}
+html.theme-light .dm-item.active .dm-name{color:var(--text)}
+html.theme-light .dm-item.active .dm-time{color:var(--text)}
+html.theme-light .chat-banned-bar{color:var(--text)}
+html.theme-light .bubble.system-msg{color:var(--text)}
+html.theme-light .bubble-time-in.on-image .bubble-status,
+html.theme-light .bubble-time-in.on-image .bubble-status.seen{color:var(--text)}
+html.theme-light .dms-conv-avatar-public,
+html.theme-light .dms-conv-avatar-letter,
+html.theme-light .ai-avatar{color:var(--text)}
+html.theme-light .newchat-shell .call-circle{color:var(--text)}
+html.theme-light .newchat-shell .bubble-meta{color:var(--muted)}
+html.theme-light .dms-ex-badge.dms-ex-fav{color:var(--text)}
+html.theme-light .dmex-pill i{color:var(--text)}
+html.theme-light .dmex-pill.active{color:var(--text)}
+html.theme-light .dmex-pill.active i{color:var(--text)}
+html.theme-light .dmex-unmute{color:var(--text)}
+html.theme-light .dm-extras-unread-divider{color:var(--text)}
+html.theme-light .dm-name{color:var(--text)}
+html.theme-light .bubble.other .bubble-text{color:var(--text)}
+html.theme-light .dms-conv-last{color:var(--muted)}
+html.theme-light .dms-conv-time{color:var(--muted)}
+html.theme-light .dms-tab{color:var(--muted)}
+html.theme-light .dms-tab.active{color:var(--text)}
+
+/* توكنز إضافية ظهرت في أسطر الدردشات جوه css/style.css */
+:root{
+  --bt-hex-5eead4:#5eead4;
+  --bt-hex-fcd34d:#fcd34d;
+  --bt-x-20-184-166-150:rgba(20,184,166,.15);
+  --bt-x-20-184-166-300:rgba(20,184,166,.3);
+  --bt-x-245-158-11-150:rgba(245,158,11,.15);
+  --bt-x-245-158-11-300:rgba(245,158,11,.3);
+  --bt-x-6-13-26-450:rgba(6,13,26,.45);
+  --bt-x-62-207-110-700:rgba(62,207,110,0.7);
+}
+
+/* ──────────────────────────────────────────────
+   10) المرحلة 3 — قيم البروفايل واللوحات وكروت المنتدى والإعدادات
+   اتنقلت من ملفات المناطق دي بنفس قيمها بالحرف.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-danger-120:rgba(239,68,68,.12);
+  --bt-danger-60:rgba(239,68,68,.06);
+  --bt-gold-60:rgba(201,169,110,.06);
+  --bt-gold-70:rgba(201,169,110,.07);
+  --bt-hex-00f:#00f;
+  --bt-hex-0891b2:#0891b2;
+  --bt-hex-0c1528:#0c1528;
+  --bt-hex-0f0:#0f0;
+  --bt-hex-0ff:#0ff;
+  --bt-hex-1b1440:#1b1440;
+  --bt-hex-1f7fe0:#1f7fe0;
+  --bt-hex-1fa85b:#1fa85b;
+  --bt-hex-22c55e:#22c55e;
+  --bt-hex-2a2560:#2a2560;
+  --bt-hex-2e1065:#2e1065;
+  --bt-hex-4338ca:#4338ca;
+  --bt-hex-5aa9ff:#5aa9ff;
+  --bt-hex-5ec8ff:#5ec8ff;
+  --bt-hex-64748b:#64748b;
+  --bt-hex-65a30d:#65a30d;
+  --bt-hex-67e8f9:#67e8f9;
+  --bt-hex-6ee89a:#6ee89a;
+  --bt-hex-7c3aed:#7c3aed;
+  --bt-hex-7ec8f2:#7ec8f2;
+  --bt-hex-8a4fe0:#8a4fe0;
+  --bt-hex-a21caf:#a21caf;
+  --bt-hex-a5b4fc:#a5b4fc;
+  --bt-hex-bef264:#bef264;
+  --bt-hex-bfe3fb:#bfe3fb;
+  --bt-hex-c084fc:#c084fc;
+  --bt-hex-c298ff:#c298ff;
+  --bt-hex-c9a6ff:#c9a6ff;
+  --bt-hex-c9a96e:#c9a96e;
+  --bt-hex-d8d8e0:#d8d8e0;
+  --bt-hex-d8e4f2:#d8e4f2;
+  --bt-hex-db2777:#db2777;
+  --bt-hex-dfc090:#dfc090;
+  --bt-hex-e0293f:#e0293f;
+  --bt-hex-e2e8f0:#e2e8f0;
+  --bt-hex-e4572e:#e4572e;
+  --bt-hex-e8edf5:#e8edf5;
+  --bt-hex-ef4444:#ef4444;
+  --bt-hex-f00:#f00;
+  --bt-hex-f0abfc:#f0abfc;
+  --bt-hex-f0b90b:#f0b90b;
+  --bt-hex-f0f:#f0f;
+  --bt-hex-f5811f:#f5811f;
+  --bt-hex-f9a8d4:#f9a8d4;
+  --bt-hex-fefefe:#fefefe;
+  --bt-hex-ff0:#ff0;
+  --bt-hex-ff7b7b:#ff7b7b;
+  --bt-hex-ff9b85:#ff9b85;
+  --bt-hex-ffb454:#ffb454;
+  --bt-hex-ffd75e:#ffd75e;
+  --bt-hex-ffe173:#ffe173;
+  --bt-hex-fff6d8:#fff6d8;
+  --bt-k-140:rgba(0,0,0,.14);
+  --bt-w-0:rgba(255,255,255,0);
+  --bt-w-180:rgba(255,255,255,.18);
+  --bt-w-220:rgba(255,255,255,.22);
+  --bt-w-250:rgba(255,255,255,.25);
+  --bt-w-30:rgba(255,255,255,.03);
+  --bt-w-350:rgba(255,255,255,.35);
+  --bt-w-550:rgba(255,255,255,0.55);
+  --bt-w-90:rgba(255,255,255,.09);
+  --bt-x-101-163-13-160:rgba(101,163,13,.16);
+  --bt-x-124-58-237-160:rgba(124,58,237,.16);
+  --bt-x-124-58-237-180:rgba(124,58,237,.18);
+  --bt-x-124-58-237-350:rgba(124,58,237,.35);
+  --bt-x-138-79-224-160:rgba(138,79,224,.16);
+  --bt-x-140-175-215-800:rgba(140,175,215,.80);
+  --bt-x-148-163-184-160:rgba(148,163,184,.16);
+  --bt-x-150-150-165-350:rgba(150,150,165,.35);
+  --bt-x-168-85-247-120:rgba(168,85,247,.12);
+  --bt-x-168-85-247-200:rgba(168,85,247,.20);
+  --bt-x-168-85-247-350:rgba(168,85,247,.35);
+  --bt-x-168-85-247-60:rgba(168,85,247,.06);
+  --bt-x-192-38-211-160:rgba(192,38,211,.16);
+  --bt-x-20-184-166-120:rgba(20,184,166,.12);
+  --bt-x-20-184-166-200:rgba(20,184,166,.20);
+  --bt-x-20-184-166-350:rgba(20,184,166,.35);
+  --bt-x-20-184-166-60:rgba(20,184,166,.06);
+  --bt-x-219-39-119-160:rgba(219,39,119,.16);
+  --bt-x-224-41-63-160:rgba(224,41,63,.16);
+  --bt-x-228-87-46-160:rgba(228,87,46,.16);
+  --bt-x-232-237-245-550:rgba(232,237,245,.55);
+  --bt-x-240-185-11-160:rgba(240,185,11,.16);
+  --bt-x-245-129-31-160:rgba(245,129,31,.16);
+  --bt-x-249-115-22-100:rgba(249,115,22,.10);
+  --bt-x-249-115-22-120:rgba(249,115,22,.12);
+  --bt-x-249-115-22-140:rgba(249,115,22,.14);
+  --bt-x-249-115-22-150:rgba(249,115,22,.15);
+  --bt-x-249-115-22-180:rgba(249,115,22,.18);
+  --bt-x-249-115-22-200:rgba(249,115,22,.20);
+  --bt-x-249-115-22-220:rgba(249,115,22,.22);
+  --bt-x-249-115-22-250:rgba(249,115,22,.25);
+  --bt-x-249-115-22-280:rgba(249,115,22,.28);
+  --bt-x-249-115-22-300:rgba(249,115,22,.3);
+  --bt-x-249-115-22-350:rgba(249,115,22,.35);
+  --bt-x-249-115-22-400:rgba(249,115,22,.4);
+  --bt-x-249-115-22-500:rgba(249,115,22,.5);
+  --bt-x-249-115-22-550:rgba(249,115,22,.55);
+  --bt-x-249-115-22-60:rgba(249,115,22,.06);
+  --bt-x-249-115-22-80:rgba(249,115,22,.08);
+  --bt-x-255-200-90-400:rgba(255,200,90,.4);
+  --bt-x-255-215-94-750:rgba(255,215,94,.75);
+  --bt-x-31-127-224-160:rgba(31,127,224,.16);
+  --bt-x-31-168-91-160:rgba(31,168,91,.16);
+  --bt-x-59-130-246-100:rgba(59,130,246,.1);
+  --bt-x-59-130-246-120:rgba(59,130,246,.12);
+  --bt-x-59-130-246-160:rgba(59,130,246,.16);
+  --bt-x-59-130-246-200:rgba(59,130,246,.20);
+  --bt-x-59-130-246-250:rgba(59,130,246,.25);
+  --bt-x-59-130-246-350:rgba(59,130,246,.35);
+  --bt-x-59-130-246-60:rgba(59,130,246,.06);
+  --bt-x-79-70-229-160:rgba(79,70,229,.16);
+  --bt-x-8-145-178-160:rgba(8,145,178,.16);
+  --bt-x-8-145-178-350:rgba(8,145,178,.35);
+  --bt-x-90-169-255-160:rgba(90,169,255,0.16);
+  --bt-x-96-165-250-150:rgba(96,165,250,.15);
+  --bt-x-96-165-250-350:rgba(96,165,250,.35);
+}
+
+/* ──────────────────────────────────────────────
+   11) المرحلة 3 — نوافذ الماسكوت في الوضع الفاتح
+   النص كان لونه دهبي فاتح على كريمي فمش مقروء (زي كارت «تفعيل الإشعارات»).
+   هنا النص والزراير بياخدوا ألوان مقروءة من البوابة، والشكل نفسه ما بيتغيّرش.
+   ────────────────────────────────────────────── */
+html.theme-light .modal-backdrop.show .modal .mascot-dialog-slot ~ h3{
+  color:#7a5b1e !important;
+}
+html.theme-light .modal-backdrop.show .modal .mascot-dialog-slot ~ p{
+  color:#4a3d22 !important;
+  opacity:1 !important;
+}
+html.theme-light .modal-backdrop.show .modal .modal-actions .btn{
+  color:#3a2f14 !important;
+  border:1px solid rgba(122,91,30,.28) !important;
+}
+html.theme-light .modal-backdrop.show .modal .modal-actions .btn-danger{
+  background:rgba(180,20,20,.10) !important;
+  border-color:rgba(180,20,20,.30) !important;
+  color:#7a1f1f !important;
+}
+
+/* ──────────────────────────────────────────────
+   12) كنس باقي ملفات الستايل
+   كل قيمة لون كانت مكتوبة في أي ملف css تاني اتنقلت هنا بنفس قيمتها.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-danger-0:rgba(239,68,68,0);
+  --bt-danger-150:rgba(239, 68, 68, 0.15);
+  --bt-danger-180:rgba(239,68,68,.18);
+  --bt-danger-250:rgba(239,68,68,.25);
+  --bt-danger-300:rgba(239,68,68,.3);
+  --bt-danger-320:rgba(239,68,68,.32);
+  --bt-danger-400:rgba(239,68,68,.4);
+  --bt-danger-550:rgba(239,68,68,.55);
+  --bt-danger-700:rgba(239,68,68,.7);
+  --bt-danger-80:rgba(239,68,68,.08);
+  --bt-danger-800:rgba(239,68,68,.8);
+  --bt-danger-850:rgba(239,68,68,.85);
+  --bt-gold-250:rgba(201,169,110,.25);
+  --bt-gold-280:rgba(201,169,110,.28);
+  --bt-gold-320:rgba(201,169,110,.32);
+  --bt-gold-600:rgba(201,169,110,.6);
+  --bt-gold-650:rgba(201,169,110,.65);
+  --bt-gold-720:rgba(201,169,110,.72);
+  --bt-gold-90:rgba(201,169,110,.09);
+  --bt-hex-04140d:#04140d;
+  --bt-hex-059669:#059669;
+  --bt-hex-06101e:#06101e;
+  --bt-hex-081428:#081428;
+  --bt-hex-0e1e38:#0e1e38;
+  --bt-hex-141416:#141416;
+  --bt-hex-15803d:#15803d;
+  --bt-hex-16a34a:#16a34a;
+  --bt-hex-18181a:#18181a;
+  --bt-hex-1a1408:#1a1408;
+  --bt-hex-1b2433:#1b2433;
+  --bt-hex-1c1c1e:#1c1c1e;
+  --bt-hex-1c2530:#1c2530;
+  --bt-hex-1c3050:#1c3050;
+  --bt-hex-242426:#242426;
+  --bt-hex-2563eb:#2563eb;
+  --bt-hex-34d399:#34d399;
+  --bt-hex-38bdf8:#38bdf8;
+  --bt-hex-3f0a14:#3F0A14;
+  --bt-hex-4a0b16:#4A0B16;
+  --bt-hex-4ade80:#4ade80;
+  --bt-hex-4b6283:#4b6283;
+  --bt-hex-4f3507:#4f3507;
+  --bt-hex-5a7499:#5a7499;
+  --bt-hex-5c0f20:#5C0F20;
+  --bt-hex-5f7898:#5f7898;
+  --bt-hex-60a5fa:#60a5fa;
+  --bt-hex-6b7280:#6b7280;
+  --bt-hex-6e1224:#6E1224;
+  --bt-hex-7a5a1c:#7a5a1c;
+  --bt-hex-7a5c1f:#7a5c1f;
+  --bt-hex-7f93b3:#7f93b3;
+  --bt-hex-8396b4:#8396b4;
+  --bt-hex-84182f:#84182F;
+  --bt-hex-86efac:#86efac;
+  --bt-hex-8a6835:#8a6835;
+  --bt-hex-8a6a18:#8A6A18;
+  --bt-hex-8a6a28:#8a6a28;
+  --bt-hex-8a6a30:#8a6a30;
+  --bt-hex-8fa3c4:#8fa3c4;
+  --bt-hex-93c5fd:#93c5fd;
+  --bt-hex-9a7840:#9a7840;
+  --bt-hex-9fb0c8:#9fb0c8;
+  --bt-hex-a88440:#a88440;
+  --bt-hex-b45309:#b45309;
+  --bt-hex-b91c1c:#b91c1c;
+  --bt-hex-c2530a:#c2530a;
+  --bt-hex-c9a227:#C9A227;
+  --bt-hex-cdd7e6:#cdd7e6;
+  --bt-hex-d4af37:#d4af37;
+  --bt-hex-d9dce3:#d9dce3;
+  --bt-hex-ecd9a8:#ecd9a8;
+  --bt-hex-eef2f9:#eef2f9;
+  --bt-hex-f4f1ea:#f4f1ea;
+  --bt-hex-f59e0b:#f59e0b;
+  --bt-hex-f6dcab:#f6dcab;
+  --bt-hex-f87171:#f87171;
+  --bt-hex-f97316:#f97316;
+  --bt-hex-fb923c:#fb923c;
+  --bt-hex-fbbf24:#fbbf24;
+  --bt-hex-fecaca:#fecaca;
+  --bt-k-180:rgba(0,0,0,.18);
+  --bt-k-20:rgba(0,0,0,.02);
+  --bt-k-25:rgba(0,0,0,.025);
+  --bt-k-550:rgba(0,0,0,.55);
+  --bt-k-600:rgba(0,0,0,.6);
+  --bt-k-620:rgba(0,0,0,.62);
+  --bt-k-70:rgba(0,0,0,.07);
+  --bt-navy-400:rgba(13,31,60,.4);
+  --bt-w-130:rgba(255,255,255,.13);
+  --bt-w-20:rgba(255,255,255,.02);
+  --bt-w-65:rgba(255,255,255,.065);
+  --bt-w-920:rgba(255,255,255,.92);
+  --bt-w-950:rgba(255,255,255,.95);
+  --bt-x-131-24-67-180:rgba(131,24,67,.18);
+  --bt-x-147-197-253-200:rgba(147,197,253,.2);
+  --bt-x-15-23-42-450:rgba(15,23,42,.45);
+  --bt-x-168-132-64-600:rgba(168,132,64,.6);
+  --bt-x-190-24-93-280:rgba(190,24,93,.28);
+  --bt-x-20-20-30-920:rgba(20,20,30,.92);
+  --bt-x-217-119-6-140:rgba(217,119,6,.14);
+  --bt-x-217-119-6-400:rgba(217,119,6,.4);
+  --bt-x-22-163-74-100:rgba(22,163,74,.1);
+  --bt-x-22-163-74-140:rgba(22,163,74,.14);
+  --bt-x-22-163-74-300:rgba(22,163,74,.3);
+  --bt-x-22-163-74-400:rgba(22,163,74,.4);
+  --bt-x-22-163-74-80:rgba(22,163,74,.08);
+  --bt-x-220-38-38-100:rgba(220,38,38,.1);
+  --bt-x-220-38-38-140:rgba(220,38,38,.14);
+  --bt-x-220-38-38-300:rgba(220,38,38,.3);
+  --bt-x-220-38-38-400:rgba(220,38,38,.4);
+  --bt-x-220-38-38-70:rgba(220,38,38,.07);
+  --bt-x-232-237-245-400:rgba(232,237,245,.4);
+  --bt-x-232-237-245-450:rgba(232,237,245,.45);
+  --bt-x-232-237-245-600:rgba(232,237,245,.6);
+  --bt-x-232-237-245-700:rgba(232,237,245,.7);
+  --bt-x-236-72-153-300:rgba(236,72,153,.3);
+  --bt-x-236-72-153-350:rgba(236,72,153,.35);
+  --bt-x-236-72-153-400:rgba(236,72,153,.4);
+  --bt-x-236-72-153-700:rgba(236,72,153,.7);
+  --bt-x-245-158-11-180:rgba(245,158,11,.18);
+  --bt-x-245-158-11-400:rgba(245,158,11,.4);
+  --bt-x-249-168-212-200:rgba(249,168,212,.2);
+  --bt-x-251-191-36-120:rgba(251,191,36,.12);
+  --bt-x-251-191-36-300:rgba(251,191,36,.3);
+  --bt-x-255-150-60-220:rgba(255,150,60,.22);
+  --bt-x-255-170-80-100:rgba(255,170,80,.10);
+  --bt-x-255-176-84-380:rgba(255,176,84,.38);
+  --bt-x-255-190-100-240:rgba(255,190,100,.24);
+  --bt-x-255-198-118-280:rgba(255,198,118,.28);
+  --bt-x-255-201-120-600:rgba(255,201,120,.6);
+  --bt-x-255-208-130-600:rgba(255,208,130,.6);
+  --bt-x-30-58-138-200:rgba(30,58,138,.2);
+  --bt-x-34-197-94-100:rgba(34,197,94,.1);
+  --bt-x-34-197-94-120:rgba(34,197,94,.12);
+  --bt-x-34-197-94-180:rgba(34,197,94,.18);
+  --bt-x-34-197-94-250:rgba(34,197,94,.25);
+  --bt-x-34-197-94-300:rgba(34,197,94,.3);
+  --bt-x-34-197-94-320:rgba(34,197,94,.32);
+  --bt-x-34-197-94-400:rgba(34,197,94,.4);
+  --bt-x-34-197-94-80:rgba(34,197,94,.08);
+  --bt-x-37-99-235-100:rgba(37,99,235,.1);
+  --bt-x-37-99-235-150:rgba(37,99,235,.15);
+  --bt-x-37-99-235-200:rgba(37,99,235,.2);
+  --bt-x-37-99-235-250:rgba(37,99,235,.25);
+  --bt-x-37-99-235-300:rgba(37,99,235,.3);
+  --bt-x-5-150-105-100:rgba(5,150,105,.1);
+  --bt-x-5-150-105-150:rgba(5,150,105,.15);
+  --bt-x-5-150-105-200:rgba(5,150,105,.2);
+  --bt-x-5-150-105-250:rgba(5,150,105,.25);
+  --bt-x-5-150-105-300:rgba(5,150,105,.3);
+  --bt-x-5-150-105-350:rgba(5,150,105,.35);
+  --bt-x-5-150-105-500:rgba(5,150,105,.5);
+  --bt-x-52-211-153-180:rgba(52,211,153,.18);
+  --bt-x-52-211-153-350:rgba(52,211,153,.35);
+  --bt-x-52-211-153-60:rgba(52,211,153,.06);
+  --bt-x-56-189-248-250:rgba(56,189,248,.25);
+  --bt-x-56-189-248-80:rgba(56,189,248,.08);
+  --bt-x-59-130-246-300:rgba(59,130,246,.3);
+  --bt-x-59-130-246-400:rgba(59,130,246,.4);
+  --bt-x-59-130-246-700:rgba(59,130,246,.7);
+  --bt-x-6-13-26-180:rgba(6,13,26,.18);
+  --bt-x-6-13-26-700:rgba(6,13,26,.7);
+  --bt-x-96-165-250-110:rgba(96,165,250,.11);
+  --bt-x-96-165-250-220:rgba(96,165,250,.22);
+  --bt-x-96-165-250-250:rgba(96,165,250,.25);
+  --bt-x-96-165-250-400:rgba(96,165,250,.4);
+  --bt-x-96-165-250-50:rgba(96,165,250,.05);
+  --bt-x-96-165-250-80:rgba(96,165,250,.08);
+}
+
+/* ──────────────────────────────────────────────
+   13) آخر خطوة: style.css و theme-light-fix.css
+   كل قيمة لون كانت في الملفين اتنقلت هنا بنفس قيمتها. مفيش قيمة
+   تصميم باقية خارج البوابة بعد كده.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-bronze-150:rgba(176,138,62,.15);
+  --bt-bronze-300:rgba(176,138,62,.3);
+  --bt-danger-280:rgba(239,68,68,.28);
+  --bt-danger-70:rgba(239,68,68,.07);
+  --bt-gold-0:rgba(201,169,110,.0);
+  --bt-gold-2-350:rgba(224,178,60,0.35);
+  --bt-gold-25:rgba(201,169,110,.025);
+  --bt-gold-380:rgba(201,169,110,.38);
+  --bt-gold-850:rgba(201,169,110,.85);
+  --bt-hex-06b6d4:#06b6d4;
+  --bt-hex-0d0d0f:#0d0d0f;
+  --bt-hex-0d9488:#0d9488;
+  --bt-hex-14b8a6:#14b8a6;
+  --bt-hex-1a1405:#1a1405;
+  --bt-hex-1a1a1c:#1a1a1c;
+  --bt-hex-1a2d47:#1a2d47;
+  --bt-hex-1d9bf0:#1D9BF0;
+  --bt-hex-212123:#212123;
+  --bt-hex-2a2a2e:#2a2a2e;
+  --bt-hex-2c2c2e:#2c2c2e;
+  --bt-hex-2dd4bf:#2dd4bf;
+  --bt-hex-3a5272:#3a5272;
+  --bt-hex-6b83a3:#6b83a3;
+  --bt-hex-94a3b8:#94a3b8;
+  --bt-hex-a97a2c:#a97a2c;
+  --bt-hex-b08a3e:#b08a3e;
+  --bt-hex-c4a96a:#c4a96a;
+  --bt-hex-c9a55a:#c9a55a;
+  --bt-hex-d0daea:#d0daea;
+  --bt-hex-d0dff0:#d0dff0;
+  --bt-hex-d4bd85:#d4bd85;
+  --bt-hex-d97706:#d97706;
+  --bt-hex-d9b36a:#d9b36a;
+  --bt-hex-dab87a:#dab87a;
+  --bt-hex-dc2626:#dc2626;
+  --bt-hex-dfc09a:#dfc09a;
+  --bt-hex-e0cf9c:#e0cf9c;
+  --bt-hex-e2d5b8:#e2d5b8;
+  --bt-hex-e4eaf4:#e4eaf4;
+  --bt-hex-e6d7aa:#e6d7aa;
+  --bt-hex-e86310:#e86310;
+  --bt-hex-eaf4ff:#eaf4ff;
+  --bt-hex-ecdfbd:#ecdfbd;
+  --bt-hex-f07830:#f07830;
+  --bt-hex-f0f4fa:#f0f4fa;
+  --bt-hex-f5ecd4:#f5ecd4;
+  --bt-hex-f5f8ff:#f5f8ff;
+  --bt-hex-faf1da:#faf1da;
+  --bt-hex-fc8f8f:#fc8f8f;
+  --bt-hex-fff9f0:#fff9f0;
+  --bt-hex-fffaf0:#fffaf0;
+  --bt-k-150:rgba(0,0,0,.15);
+  --bt-k-160:rgba(0,0,0,.16);
+  --bt-k-200:rgba(0,0,0,.2);
+  --bt-k-240:rgba(0,0,0,.24);
+  --bt-k-380:rgba(0,0,0,.38);
+  --bt-k-700:rgba(0,0,0,.7);
+  --bt-k-720:rgba(0,0,0,.72);
+  --bt-k-750:rgba(0,0,0,.75);
+  --bt-k-800:rgba(0,0,0,.8);
+  --bt-k-900:rgba(0,0,0,.9);
+  --bt-navy-750:rgba(13,31,60,.75);
+  --bt-w-25:rgba(255,255,255,.025);
+  --bt-w-400:rgba(255,255,255,.4);
+  --bt-w-52:rgba(255,255,255,.052);
+  --bt-w-55:rgba(255,255,255,.055);
+  --bt-x-108-188-255-350:rgba(108,188,255,0.35);
+  --bt-x-130-165-210-800:rgba(130,165,210,.80);
+  --bt-x-130-165-210-820:rgba(130,165,210,.82);
+  --bt-x-139-92-246-150:rgba(139,92,246,.15);
+  --bt-x-140-170-210-900:rgba(140,170,210,.9);
+  --bt-x-148-163-184-120:rgba(148,163,184,.12);
+  --bt-x-160-185-220-850:rgba(160,185,220,.85);
+  --bt-x-160-185-220-880:rgba(160,185,220,.88);
+  --bt-x-180-205-238-720:rgba(180,205,238,.72);
+  --bt-x-20-184-166-400:rgba(20,184,166,.4);
+  --bt-x-200-218-242-820:rgba(200,218,242,.82);
+  --bt-x-226-213-184-350:rgba(226,213,184,.35);
+  --bt-x-226-213-184-400:rgba(226,213,184,.4);
+  --bt-x-232-237-245-500:rgba(232,237,245,.5);
+  --bt-x-232-237-245-650:rgba(232,237,245,.65);
+  --bt-x-232-237-245-750:rgba(232,237,245,.75);
+  --bt-x-232-237-245-850:rgba(232,237,245,.85);
+  --bt-x-232-237-245-920:rgba(232,237,245,.92);
+  --bt-x-236-72-153-100:rgba(236,72,153,.1);
+  --bt-x-236-72-153-200:rgba(236,72,153,.2);
+  --bt-x-236-72-153-250:rgba(236,72,153,.25);
+  --bt-x-236-72-153-550:rgba(236,72,153,.55);
+  --bt-x-240-244-250-850:rgba(240,244,250,.85);
+  --bt-x-240-244-250-920:rgba(240,244,250,0.92);
+  --bt-x-245-158-11-100:rgba(245,158,11,.1);
+  --bt-x-245-158-11-120:rgba(245,158,11,.12);
+  --bt-x-245-158-11-140:rgba(245,158,11,.14);
+  --bt-x-245-158-11-200:rgba(245,158,11,.2);
+  --bt-x-248-113-113-700:rgba(248,113,113,.7);
+  --bt-x-248-252-255-970:rgba(248,252,255,.97);
+  --bt-x-249-115-22-450:rgba(249,115,22,.45);
+  --bt-x-29-155-240-120:rgba(29,155,240,.12);
+  --bt-x-29-155-240-350:rgba(29,155,240,.35);
+  --bt-x-34-197-94-140:rgba(34,197,94,.14);
+  --bt-x-34-197-94-150:rgba(34,197,94,.15);
+  --bt-x-34-197-94-200:rgba(34,197,94,.2);
+  --bt-x-34-197-94-340:rgba(34,197,94,.34);
+  --bt-x-34-197-94-350:rgba(34,197,94,.35);
+  --bt-x-34-197-94-500:rgba(34,197,94,.5);
+  --bt-x-45-212-191-850:rgba(45,212,191,.85);
+  --bt-x-59-130-246-140:rgba(59,130,246,.14);
+  --bt-x-59-130-246-150:rgba(59,130,246,.15);
+  --bt-x-59-130-246-240:rgba(59,130,246,.24);
+  --bt-x-59-130-246-45:rgba(59,130,246,.045);
+  --bt-x-59-130-246-450:rgba(59,130,246,.45);
+  --bt-x-59-130-246-500:rgba(59,130,246,.5);
+  --bt-x-59-130-246-550:rgba(59,130,246,.55);
+  --bt-x-61-156-240-180:rgba(61,156,240,0.18);
+  --bt-x-8-102-255-500:rgba(8,102,255,.5);
+  --bt-x-80-100-130-500:rgba(80,100,130,.5);
+  --bt-x-90-116-153-120:rgba(90,116,153,.12);
+  --bt-x-90-116-153-200:rgba(90,116,153,.2);
+  --bt-x-90-116-153-550:rgba(90,116,153,.55);
+  --bt-x-90-116-153-850:rgba(90,116,153,.85);
+  --bt-x-90-116-153-900:rgba(90,116,153,.9);
+}
+
+/* ──────────────────────────────────────────────
+   14) الوضع الفاتح — عناوين حقول البروفايل والقيمة الفاضية
+   الأصل كان --muted (ذهبي فاتح على كريمي، تباين 2.13:1).
+   المالك طلب تغميق خفيف جدًا يفضل في عيلة الذهبي، فالتوكن بقى ذهبي أغمق
+   درجة واحدة (تباين 2.57:1). القيم المليانة لسه بلون --text اللي اختاره.
+   ────────────────────────────────────────────── */
+html.theme-light{
+  --bt-light-ink:#b09a5e;
+}
+html.theme-light #profInfoCard .pic-label,
+html.theme-light #profInfoCard .pic-value.empty{
+  color:var(--bt-light-ink);
+}
+
+/* ──────────────────────────────────────────────
+   15) كنس ملفات الميزات (grades / lost-found / signup-help / ai)
+   كل لون كان مكتوب في ملفات الميزات دي اتنقل هنا بنفس قيمته بالحرف.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-bg-solid-100:rgba(20,20,22,0.10);
+  --bt-card2:#2c2c2e;
+  --bt-danger-160:rgba(239,68,68,.16);
+  --bt-gold-140:rgba(201,169,110,.14);
+  --bt-gold-420:rgba(201, 169, 110, .42);
+  --bt-graphite-2:#242426;
+  --bt-hex-0a1628:#0a1628;
+  --bt-hex-191713:#191713;
+  --bt-hex-1a6b3c:#1a6b3c;
+  --bt-hex-3a5070:#3a5070;
+  --bt-hex-6366f1:#6366f1;
+  --bt-hex-725e38:#725e38;
+  --bt-hex-75561d:#75561d;
+  --bt-hex-8a6a25:#8a6a25;
+  --bt-hex-a8b8cf:#a8b8cf;
+  --bt-hex-b7a179:#b7a179;
+  --bt-hex-c5a565:#c5a565;
+  --bt-hex-ccb176:#ccb176;
+  --bt-hex-d8bf80:#d8bf80;
+  --bt-hex-dfc58c:#dfc58c;
+  --bt-hex-f2f2f4:#f2f2f4;
+  --bt-k-420:rgba(0, 0, 0, .42);
+  --bt-teal:#0d9488;
+  --bt-teal-soft:#5eead4;
+  --bt-x-107-114-128-250:rgba(107,114,128,.25);
+  --bt-x-107-114-128-80:rgba(107,114,128,.08);
+  --bt-x-128-128-128-200:rgba(128,128,128,.2);
+  --bt-x-128-128-128-250:rgba(128,128,128,.25);
+  --bt-x-13-148-136-160:rgba(13,148,136,.16);
+  --bt-x-138-106-37-100:rgba(138, 106, 37, .10);
+  --bt-x-138-106-37-180:rgba(138, 106, 37, .18);
+  --bt-x-138-106-37-420:rgba(138, 106, 37, .42);
+  --bt-x-139-92-246-250:rgba(139,92,246,.25);
+  --bt-x-139-92-246-80:rgba(139,92,246,.08);
+  --bt-x-145-145-145-120:rgba(145,145,145,.12);
+  --bt-x-145-145-145-140:rgba(145,145,145,.14);
+  --bt-x-145-145-145-150:rgba(145,145,145,.15);
+  --bt-x-145-145-145-250:rgba(145,145,145,.25);
+  --bt-x-160-160-160-150:rgba(160,160,160,.15);
+  --bt-x-160-160-160-170:rgba(160,160,160,.17);
+  --bt-x-168-132-64-120:rgba(168, 132, 64, .12);
+  --bt-x-168-132-64-450:rgba(168, 132, 64, .45);
+  --bt-x-208-177-111-280:rgba(208,177,111,.28);
+  --bt-x-208-177-111-35:rgba(208,177,111,.035);
+  --bt-x-208-177-111-70:rgba(208,177,111,.07);
+  --bt-x-34-197-94-60:rgba(34,197,94,.06);
+  --bt-x-59-130-246-220:rgba(59,130,246,.22);
+  --bt-x-99-102-241-100:rgba(99,102,241,.1);
+  --bt-x-99-102-241-200:rgba(99,102,241,.2);
+  --bt-x-99-102-241-300:rgba(99,102,241,.3);
+}
+
+/* ──────────────────────────────────────────────
+   16) صفحة الـ gateway الستاتيك (gateway-shell.css)
+   ملف ستايل لصفحة مستقلة، مفيش أي صفحة في الريبو بتستدعيه دلوقتي.
+   قيمه اتنقلت هنا زي أي حاجة تانية.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-font-shell:Tahoma,Arial,sans-serif;
+  --bt-hex-0004:#0004;
+  --bt-shell-accent:#b6a7ff;
+  --bt-shell-bg:#141416;
+  --bt-shell-border:#3b3b43;
+  --bt-shell-card:#202024;
+  --bt-shell-chip:#2c2c35;
+  --bt-shell-muted:#c6c5ce;
+  --bt-shell-text:#f4f4f7;
+  --bt-shell-warn:#ffd6d6;
+}
+
+/* ──────────────────────────────────────────────
+   17) كروت البروفايل التلاتة (تعيين صورة / تعديل بيانات / إعدادات)
+   المالك طلب: سطح البوابة الزجاجي نفسه (نفس لون الشفافية والضبابية)،
+   والأيقونات بلون أيقونات الموقع القياسي (--gold) من غير أي لون خاص بيها،
+   ولمسة خفيفة جدًا تبرز الكروت التلاتة: شعرة حدود ذهبية + ظل البوابة.
+   ────────────────────────────────────────────── */
+.prof-quick-btn{
+  background:var(--bt-glass-card);
+  border:1px solid var(--bt-gold-140);
+  border-radius:var(--bt-r-card);
+  box-shadow:var(--bt-shadow-card);
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft));
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft));
+  transition:transform .15s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.prof-quick-btn:active{
+  background:var(--bt-gold-soft);
+  border-color:var(--bt-gold-l);
+}
+html.theme-light .prof-quick-btn{
+  border-color:var(--bt-gold-140);
+  box-shadow:var(--bt-shadow-card);
+}
+
+/* ──────────────────────────────────────────────
+   18) قيم الضبابية (blur)
+   كل blur(Npx) كان مكتوب في أي ملف ستايل بقى blur(var(--bt-blur-N)) بنفس القيمة.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-blur-1:1px;
+  --bt-blur-10:10px;
+  --bt-blur-12:12px;
+  --bt-blur-14:14px;
+  --bt-blur-16:16px;
+  --bt-blur-18:18px;
+  --bt-blur-2:2px;
+  --bt-blur-20:20px;
+  --bt-blur-22:22px;
+  --bt-blur-24:24px;
+  --bt-blur-28:28px;
+  --bt-blur-3:3px;
+  --bt-blur-30:30px;
+  --bt-blur-36:36px;
+  --bt-blur-4:4px;
+  --bt-blur-40:40px;
+  --bt-blur-5:5px;
+  --bt-blur-6:6px;
+  --bt-blur-8:8px;
+  --bt-blur-9:9px;
+}
+
+/* ──────────────────────────────────────────────
+   19) خلفية اللوحات (لوحة الأونر ولوحة الأدمن) من البوابة
+   كانت الاتنين بيرسموا لون صريح var(--bg) فوق خلفية الموقع، فالخلفية
+   الموحّدة بتاعة البوابة كانت بتختفي وراهم. بقوا شفافين فبيبان نفس سطح
+   الموقع اللي في كل الشاشات التانية. الاستثناء الوحيد: خلفيات الشات.
+   ────────────────────────────────────────────── */
+#page-owner, #page-admin{
+  background:transparent !important;
+}
+
+/* ──────────────────────────────────────────────
+   20) خلفية بوابة على الشاشات اللي كانت بترسم لون صريح
+   - «بريق» (#page-ai-chat) كانت بتاخد --chat-bg؛ الاستثناء عند المالك للشات
+     العام والخاص بس، فبقت تاخد خلفية الموقع.
+   - نافذة الإعدادات وشيت الإعدادات ونافذة إدارة المستخدمين: جرّبت أخلّيهم
+     يعرضوا طبقات خلفية البوابة، لكن في الداكن النتيجة طلعت فاتحة والنصوص
+     الدهبية بقت على كريمي (مش مقروءة)، فرجعتهم لحالتهم اللي كانت شغالة.
+     محتاجين معالجة خاصة بيهم (سطح غامق + شفافية) قبل ما يتغيّروا.
+   ────────────────────────────────────────────── */
+#page-ai-chat{
+  background:transparent !important;
+}
+
+/* ──────────────────────────────────────────────
+   21) سطح الإعدادات وإدارة المستخدمين من البوابة
+   الشاشتين دول كانوا بيرسموا لون صريح var(--bg) فوق الخلفية. جرّبنا قبل كده
+   نحطّ صور الخلفية فطلعت فاتحة في الداكن والنصوص الدهبية بقت باهتة.
+   الحل الصح: سطح زجاجي من البوابة نفسها (--bt-glass-card) بنفس ضبابية
+   البوابة، فالنص الدهبي في الداكن يقعد على غامق، والنص الغامق في الفاتح
+   يقعد على كريمي — والاتنين من نفس توكنز البوابة.
+   ────────────────────────────────────────────── */
+#settingsModal{
+  background:transparent !important;
+}
+#settingsSheet, .um-backdrop{
+  background:var(--bt-glass-card) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+}
+
+/* ──────────────────────────────────────────────
+   22) ألوان الستايلات المضمّنة في index.html
+   color المضمّن: في الغامق القيمة الأصلية، وفي الفاتح var(--text) —
+   نفس سلوك قواعد [style^="color:#..."] القديمة بالحرف.
+   أي لون في خاصية تانية: توكن ثابت بنفس القيمة.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-gold-deep:#b08a3e;
+  --bt-green:#22c55e;
+  --bt-steel:#d0daea;
+  --bt-x-139-92-246-120:rgba(139,92,246,.12);
+  --bt-x-201-169-110-120:rgba(201,169,110,.12);
+  --bt-x-201-169-110-150:rgba(201,169,110,.15);
+  --bt-x-239-68-68-120:rgba(239,68,68,.12);
+  --bt-x-239-68-68-150:rgba(239,68,68,.15);
+  --bt-x-255-255-255-20:rgba(255,255,255,.02);
+  --bt-x-255-255-255-50:rgba(255,255,255,.05);
+  --bt-x-6-182-212-150:rgba(6,182,212,.15);
+  --bt-accent-amber:#f59e0b;
+  --bt-accent-blue:#3b82f6;
+  --bt-accent-cyan:#22d3ee;
+  --bt-accent-green:#22c55e;
+  --bt-accent-green-l:#4ade80;
+  --bt-accent-red-soft:#fca5a5;
+  --bt-accent-teal:#14b8a6;
+  --bt-accent-violet:#a78bfa;
+  --bt-accent-white:#fff;
+  --bt-accent-x-139-92-246-250:rgba(139,92,246,.25);
+  --bt-accent-x-20-184-166-250:rgba(20,184,166,.25);
+  --bt-accent-x-201-169-110-250:rgba(201,169,110,.25);
+  --bt-accent-x-201-169-110-300:rgba(201,169,110,.3);
+  --bt-accent-x-239-68-68-250:rgba(239,68,68,.25);
+  --bt-accent-x-34-197-94-250:rgba(34,197,94,.25);
+  --bt-accent-x-59-130-246-250:rgba(59,130,246,.25);
+  --bt-accent-x-90-116-153-850:rgba(90,116,153,.85);
+}
+html.theme-light{
+  --bt-accent-amber:var(--text);
+  --bt-accent-blue:var(--text);
+  --bt-accent-cyan:var(--text);
+  --bt-accent-green:var(--text);
+  --bt-accent-green-l:var(--text);
+  --bt-accent-red-soft:var(--text);
+  --bt-accent-teal:var(--text);
+  --bt-accent-violet:var(--text);
+  --bt-accent-white:var(--text);
+  --bt-accent-x-139-92-246-250:var(--text);
+  --bt-accent-x-20-184-166-250:var(--text);
+  --bt-accent-x-201-169-110-250:var(--text);
+  --bt-accent-x-201-169-110-300:var(--text);
+  --bt-accent-x-239-68-68-250:var(--text);
+  --bt-accent-x-34-197-94-250:var(--text);
+  --bt-accent-x-59-130-246-250:var(--text);
+  --bt-accent-x-90-116-153-850:var(--text);
+}
+
+/* ── 22-ب) باقي ألوان الستايلات المضمّنة (تدرّجات) ── */
+:root{
+  --bt-ink:#e8edf5;
+}
+
+/* ──────────────────────────────────────────────
+   23) ألوان التصميم المكتوبة جوه الجافاسكريبت
+   الستايلات والـHTML اللي بيتولّدوا جوه الكود بقوا بيشاوروا على توكنز البوابة.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-grey-2:#8d8d94;
+  --bt-hex-e07b7b:#e07b7b;
+  --bt-hex-e0b23c:#e0b23c;
+  --bt-ink-2:#f2f2f4;
+  --bt-x-20-20-22-100:rgba(20,20,22,0.10);
+  --bt-x-224-178-60-180:rgba(224,178,60,.18);
+  --bt-x-224-178-60-350:rgba(224,178,60,.35);
+  --bt-x-224-178-60-550:rgba(224,178,60,.55);
+  --bt-x-224-178-60-750:rgba(224,178,60,.75);
+  --bt-x-224-178-60-80:rgba(224,178,60,.08);
+  --bt-x-255-255-255-40:rgba(255,255,255,0.04);
+  --bt-x-255-255-255-60:rgba(255,255,255,.06);
+  --bt-x-255-255-255-70:rgba(255,255,255,.07);
+  --bt-yellow:#ffc94d;
+}
+
+/* ── 23-ب) توكن لوني إضافي من members-list.js ── */
+:root{
+  --bt-orange-l:#fb923c;
+}
+
+/* ──────────────────────────────────────────────
+   24) سطح الإشعارات = نفس زجاج زر الخروج بالحرف
+   المالك بصّ على زر «تسجيل الخروج» وقال: عايز الإشعارات زي كده —
+   زجاج أبيض شفاف جدًا، ومن غير إيموجي خالص.
+   عشان الاتنين يفضلوا متطابقين لو أي واحد اتغيّر، الاتنين بيقروا نفس
+   التوكن: --bt-glass-btn و--bt-glass-btn-border (أبيض في الغامق، أسود
+   شفاف في الفاتح، زي زر الخروج بالظبط) + نفس blur-24.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-glass-btn:var(--bt-w-60);
+  --bt-glass-btn-border:var(--bt-w-180);
+}
+html.theme-light{
+  --bt-glass-btn:var(--bt-k-60);
+  --bt-glass-btn-border:var(--bt-k-150);
+}
+#logoutBtnProfile,
+#notifPanelSheet, .np-sheet-inner, .qn-card, .toast{
+  background:var(--bt-glass-btn) !important;
+  -webkit-backdrop-filter:blur(var(--bt-blur-24)) !important;
+  backdrop-filter:blur(var(--bt-blur-24)) !important;
+}
+#logoutBtnProfile,
+#notifPanelSheet, .np-sheet-inner, .qn-card{
+  border:1px solid var(--bt-glass-btn-border) !important;
+}
+.np-item-icon:empty, .ian-icon:empty{ display:none !important; }
+/* البانر المحلي اللي بيطلع للطالب (سكشن/خبر/محاضرة/امتحان): كان inline style كريمي
+   خارج البوابة — بقى كلاس هنا بنفس توكن زجاج الإشعارات */
+.ian-local-banner{
+  padding:16px; text-align:right; display:block; color:var(--text);
+  background:var(--bt-glass-btn) !important;
+  border:1px solid var(--bt-glass-btn-border) !important;
+  border-radius:16px; pointer-events:auto; width:100%;
+  -webkit-backdrop-filter:blur(var(--bt-blur-24)) !important;
+  backdrop-filter:blur(var(--bt-blur-24)) !important;
+}
+
+/* ──────────────────────────────────────────────
+   25) زر الإشعارات في الشريط العلوي
+   المالك قال: «عايز أقدر افتح دا» — البانل ماكانش ليه أي زر.
+   الزر جنب الصورة الشخصية، وبيقرا نفس توكن زجاج الإشعارات/زر الخروج
+   (--bt-glass-btn + --bt-glass-btn-border + blur-24) عشان يفضل متطابق معاهم.
+   ────────────────────────────────────────────── */
+.notif-bell-btn{
+  width:40px; height:40px; border-radius:14px;
+  display:flex !important; align-items:center; justify-content:center;
+  background:var(--bt-glass-btn) !important;
+  border:1px solid var(--bt-glass-btn-border) !important;
+  -webkit-backdrop-filter:blur(var(--bt-blur-24)) !important;
+  backdrop-filter:blur(var(--bt-blur-24)) !important;
+  color:var(--text); font-size:15px; line-height:1; cursor:pointer;
+  flex:0 0 auto; padding:0;
+  transition:transform .15s ease;
+}
+.notif-bell-btn:hover{ transform:translateY(-1px); }
+.notif-bell-btn:active{ transform:scale(.94); }
+
+/* ──────────────────────────────────────────────
+   26) ألوان الأكسنت المستخدمة في إصلاحات الوضع الفاتح
+   كانت hex مكتوبة جوه css/theme-light-fix.css — بقت توكنات هنا
+   بنفس القيم بالحرف، عشان ما يفضلش لون خارج البوابة.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-hex-22d3ee:#22d3ee;
+  --bt-hex-3b82f6:#3b82f6;
+  --bt-hex-8b5cf6:#8b5cf6;
+  --bt-hex-a78bfa:#a78bfa;
+  --bt-hex-fca5a5:#fca5a5;
+}
+
+/* ──────────────────────────────────────────────
+   27) الشاشات الأربع (الدردشات / المكالمات / الحالات / الأعضاء) على البوابة
+   المالك قال: «دي برا مكالمات برا الدردشات برا الحالات الاعضاء لازم يكونو
+   مرتبطين بي بوابة». الصفحة كانت بتدهن لون مصمت (--t-bg: كريمي في الفاتح،
+   #141416 في الغامق) فالصورة بتاعة البوابة مكانتش بتبان خالص تحتها.
+   هنا: الصفحة شفافة (الصورة والتعتيم بتوع البوابة بيبانوا)، وصفوف
+   الدردشات/المكالمات/الأعضاء بقت على نفس زجاج زر الخروج
+   (--bt-glass-btn + --bt-glass-btn-border + blur) بدل ما تكون لازقة في لون.
+   خلفيات غرف الدردشة نفسها (public/private) ما اتلمستش — دي استثناء المالك.
+   ────────────────────────────────────────────── */
+#page-dms, #page-dms-archive{ background:transparent !important; }
+html.theme-light #page-dms, html.theme-light #page-dms-archive{ background:transparent !important; }
+
+#page-dms .dms-conv-item, #page-dms-archive .dms-conv-item,
+#page-dms .dm-item, #page-dms .bch-call-row{
+  background:var(--bt-glass-btn) !important;
+  border:1px solid var(--bt-glass-btn-border) !important;
+  border-radius:var(--bt-r-card) !important;
+  margin:0 12px 8px !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  transition:background .2s ease, transform .15s ease !important;
+}
+#page-dms .dms-conv-item:active, #page-dms-archive .dms-conv-item:active,
+#page-dms .dm-item:active, #page-dms .bch-call-row:active{
+  background:var(--bt-glass-bar) !important;
+  transform:scale(.985) !important;
+}
+#page-dms .dms-search-bar, #page-dms .dms-tabs, #page-dms .dms-archive-box{
+  background:var(--bt-glass-btn) !important;
+  border:1px solid var(--bt-glass-btn-border) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
+}
+
+/* ──────────────────────────────────────────────
+   28) زجاج شفاف خالص لصندوق البحث والدائرة العائمة في الدردشات
+   المالك: «علامه بحث صندوق دردشات عايزه شفاف مش اسود غامق او كريمي» و
+   «الدائره البيضاء نفس الشي». الاتنين كانوا بياخدوا لون مصمت
+   (rgba(--g-bg2-rgb, --glass-a) للدائرة، و--bt-w-60/--bt-k-50 للبحث)،
+   فبقوا على توكن زجاج شفاف جديد في البوابة: نفس الـblur-24 بتاع زر
+   الخروج لكن بتعبئة أخف بكتير عشان الصورة تبان من وراها.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-glass-clear:rgba(255,255,255,.055);
+  --bt-glass-clear-border:rgba(255,255,255,.16);
+}
+html.theme-light{
+  --bt-glass-clear:rgba(255,255,255,.30);
+  --bt-glass-clear-border:rgba(0,0,0,.12);
+}
+#page-dms .dms-search-bar, #page-dms .dms-archive-box,
+#page-dms .dms-fab-btn, #page-dms .dms-fab-item{
+  background:var(--bt-glass-clear) !important;
+  border:1px solid var(--bt-glass-clear-border) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-24)) !important;
+}
+#page-dms .dms-fab-item.active{ background:var(--bt-gold-2-140) !important; }
+
+/* ──────────────────────────────────────────────
+   29) نافذة "تصميم الموقع" في لوحة المالك على البوابة
+   كانت النافذة بتدهن نفسها بـ --t-* (لون مصمت: كريمي في الفاتح، أسود في
+   الغامق) فكانت كاسرة على باقي الموقع الزجاجي. دلوقتي كل كروم النافذة
+   (الهيدر/الفوتر/الأزرار/خانات الهيكس/التابات/المنتقي) بياخد قيمه من هنا:
+   زجاج غامق شفاف في الغامق، زجاج فاتح شفاف في الفاتح، وحد رفيع فاتح.
+   معاينة التصميم نفسها (sd-preview وsd-card وsd-set...) سايبينها على
+   --t-* لأنها المفروض تعرض الألوان المختارة فعلًا.
+   ────────────────────────────────────────────── */
+:root{
+  --sdp-panel:rgba(20,20,22,.62);
+  --sdp-head:rgba(20,20,22,.72);
+  --sdp-tile:rgba(255,255,255,.06);
+  --sdp-border:rgba(255,255,255,.16);
+  --sdp-text:#f2f4f7;
+  --sdp-muted:rgba(242,244,247,.65);
+  --sdp-blur:24px;
+}
+html.theme-light{
+  --sdp-panel:rgba(255,255,255,.58);
+  --sdp-head:rgba(255,255,255,.70);
+  --sdp-tile:rgba(255,255,255,.55);
+  --sdp-border:rgba(20,20,22,.14);
+  --sdp-text:#1a1a1c;
+  --sdp-muted:rgba(26,26,28,.62);
+}
+
+/* نتيجة الحفظ تبان: كارت الموقع بياخد لون "الكروت" اللي بيتحفظ من نافذة
+   تصميم الموقع، لكن الشفافية والضبابية تفضل ملك البوابة، فأي لون يتحفظ
+   يطلع زجاج ومش ممكن يطلع مصمت. لو المتصفح مابيدعمش color-mix القيمة
+   القديمة هي اللي بتشتغل. */
+@supports (color:color-mix(in srgb, red 50%, transparent)){
+  :root{ --bt-glass-card:color-mix(in srgb, var(--t-card,#1c1c1e) 82%, transparent); }
+  html.theme-light{ --bt-glass-card:color-mix(in srgb, var(--t-card,#fffaf0) 80%, transparent); }
+}
+
+/* ──────────────────────────────────────────────
+   30) مفاتيح نافذة "تصميم الموقع" → توكنات البوابة
+   كل مفتاح في النافذة بقى بيغذي سطح في البوابة، بنفس قاعدة الكروت:
+   اللون المحفوظ بيحدد الصبغة بس، والبوابة بتحتفظ بالشفافية والضبابية
+   والحد الأدنى للإضاءة، فمستحيل يطلع من قيمة محفوظة سطح مصمت أو كريمي.
+     الخلفية   → طبقة خلفية الصفحة (--bt-page-scrim)
+     الطبقة الغامقة → تلاشي أعلى الصفحة (--bt-topfade) في الغامق
+     الحقول   → زجاج الحقول وصندوق البحث (--bt-glass-clear)
+     كروت العناصر → زجاج الصفوف والأزرار (--bt-glass-btn)
+     الحدود   → حدود الكروت (--bt-border-card)
+     النص     → --text في الوضع الفاتح (من _applyLight أصلًا)
+   hover وhover-border مالهمش سطح في البوابة لسه، فسايبينهم زي ما هم.
+   ────────────────────────────────────────────── */
+@supports (color:color-mix(in srgb, red 50%, transparent)){
+  :root{
+    --bt-page-scrim:color-mix(in srgb, var(--t-bg,#0a0a0c) 46%, transparent);
+    --bt-topfade:color-mix(in srgb, var(--t-deep,#0a0a0c) 92%, transparent);
+    --bt-glass-btn:color-mix(in srgb, var(--t-card2,#1c1c1e) 14%, var(--bt-w-60));
+    --bt-glass-clear:color-mix(in srgb, var(--t-bg2,#18181a) 12%, var(--bt-w-60));
+    --bt-border-card:color-mix(in srgb, var(--t-border,#3a3a3c) 18%, var(--bt-w-100));
+  }
+  html.theme-light{
+    --bt-page-scrim:color-mix(in srgb, var(--t-bg,#f5ecd4) 34%, transparent);
+    --bt-glass-btn:color-mix(in srgb, var(--t-card2,#faf1da) 14%, rgba(0,0,0,.06));
+    --bt-glass-clear:color-mix(in srgb, var(--t-bg2,#ecdfbd) 10%, rgba(255,255,255,.30));
+    --bt-border-card:color-mix(in srgb, var(--t-border,#d4bd85) 18%, rgba(0,0,0,.10));
+  }
+}
+
+/* ──────────────────────────────────────────────
+   31) hover وhover-border → البوابة
+   نفس قاعدة باقي المفاتيح: اللون المحفوظ بيحدد الصبغة، والبوابة بتحتفظ
+   بالشفافية وحد أدنى للإضاءة (خلط مع أبيض/أسود) فمستحيل يطلع hover مصمت
+   أو كريمي. hover الحدود بيغذي حدود الكروت عند المرور، وhover الأزرار
+   بيغذي خلفية الصفوف وأزرار النافذة.
+   ────────────────────────────────────────────── */
+@supports (color:color-mix(in srgb, red 50%, transparent)){
+  :root{
+    /* أرضية الهوفر = دهبي الموقع، واللون المحفوظ بيصبغها بس (٣٥٪ للحدود و١٨٪ للخلفية)،
+       فمهما حفظ المالك لون غامق اللمسة الدهبي بتفضل ظاهرة. */
+    --bt-hover-fill:color-mix(in srgb, var(--t-hover,#212123) 18%, var(--bt-gold-soft));
+    --bt-border-card-hover:color-mix(in srgb, var(--t-hover-border,#c4a96a) 35%, var(--bt-gold));
+  }
+  html.theme-light{
+    --bt-hover-fill:color-mix(in srgb, var(--t-hover,#e6d7aa) 18%, var(--bt-gold-soft));
+    --bt-border-card-hover:color-mix(in srgb, var(--t-hover-border,#c4a96a) 35%, var(--bt-gold));
+  }
+}
+@media (hover:hover){
+  .dms-conv-item:hover,.dm-item:hover,.bch-call-row:hover{ background:var(--bt-hover-fill,var(--bt-glass-btn)) !important; }
+  #siteDesignModal .sd-b:hover,#siteDesignModal .sd-mode:hover,#siteDesignModal .sd-x:hover,#siteDesignModal .sd-swatch:hover{ background:var(--bt-hover-fill,var(--bt-glass-btn)) !important; border-color:var(--bt-border-card-hover,var(--sdp-border)) !important; }
+}
+
+/* ──────────────────────────────────────────────
+   32) ألوان البيانات (الدرجات / الشارات / الماسكوت / الأفاتار)
+   نفس القيم بالحرف، بس ملك البوابة بدل ما تكون مكتوبة في ملفات الميزات.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-hex-000000:#000000;
+  --bt-hex-060d1a:#060d1a;
+  --bt-hex-0d0618:#0d0618;
+  --bt-hex-0f2044:#0f2044;
+  --bt-hex-1a0a0a:#1a0a0a;
+  --bt-hex-1a0a2e:#1a0a2e;
+  --bt-hex-1a0e00:#1a0e00;
+  --bt-hex-1d4ed8:#1d4ed8;
+  --bt-hex-1e3a8a:#1e3a8a;
+  --bt-hex-2d1810:#2d1810;
+  --bt-hex-3d1a1a:#3d1a1a;
+  --bt-hex-831843:#831843;
+  --bt-hex-8a7a5c:#8a7a5c;
+  --bt-hex-8b5e24:#8b5e24;
+  --bt-hex-9ca3af:#9ca3af;
+  --bt-hex-b8883d:#b8883d;
+  --bt-hex-be185d:#be185d;
+  --bt-hex-bfdbfe:#bfdbfe;
+  --bt-hex-c2185b:#c2185b;
+  --bt-hex-c9a557:#c9a557;
+  --bt-hex-cccccc:#cccccc;
+  --bt-hex-d4a055:#d4a055;
+  --bt-hex-dddddd:#dddddd;
+  --bt-hex-e8c97a:#e8c97a;
+  --bt-hex-e91e8c:#e91e8c;
+  --bt-hex-ec4899:#ec4899;
+  --bt-hex-f0c987:#f0c987;
+  --bt-hex-f4b400:#f4b400;
+  --bt-hex-fb7185:#fb7185;
+  --bt-hex-ffffff:#ffffff;
+}
+
+:root{
+  --bt-av-pink-140:rgba(236,72,153,0.14);
+  --bt-av-pink-200:rgba(236,72,153,0.2);
+  --bt-av-gold-150:rgba(255,200,100,0.15);
+  --bt-av-blue-180:rgba(59,130,246,0.18);
+}
+
+/* ──────────────────────────────────────────────
+   33) الزجاج الحقيقي (real glassmorphism)
+   خلفية الصفحة بقت صورة غنية، والأسطح بقت زجاج فعلي:
+   تعبئة شفافة من لون الكارت + blur + saturate + حد رفيع + هايلايت علوي.
+   كل التعبئات بتتكوّن من --t-card / --t-card2 / --t-bg2، فمفتاح
+   «الخلفية/الكروت» في لوحة تصميم الموقع بيلوّنها زي ما هو.
+   ────────────────────────────────────────────── */
+:root{
+  --bt-glass-card:color-mix(in srgb, var(--t-card,#1c1c1e) 46%, transparent);
+  --bt-glass-card2:color-mix(in srgb, var(--t-card2,#1a1a1c) 42%, transparent);
+  --bt-glass-sheet:color-mix(in srgb, var(--t-bg2,#18181a) 64%, transparent);
+  --bt-glass-hi:rgba(255,255,255,.14);
+  --bt-glass-line:rgba(255,255,255,.13);
+  --bt-glass-sat:180%;
+  --bt-blur-card:16px;
+  --bt-blur-sheet:26px;
+  --bt-glass-scrim:rgba(8,8,12,.45);
+  --bt-shadow-sheet:0 24px 60px rgba(0,0,0,.45), inset 0 1px 0 var(--bt-glass-hi);
+}
+html.theme-light{
+  --bt-glass-card:color-mix(in srgb, var(--t-card,#fffaf0) 46%, transparent);
+  --bt-glass-card2:color-mix(in srgb, var(--t-card2,#faf1da) 42%, transparent);
+  --bt-glass-sheet:color-mix(in srgb, var(--t-bg2,#ecdfbd) 62%, transparent);
+  --bt-glass-hi:rgba(255,255,255,.70);
+  --bt-glass-line:rgba(0,0,0,.10);
+  --bt-glass-sat:140%;
+  --bt-glass-scrim:rgba(255,255,255,.32);
+  --bt-shadow-sheet:0 24px 60px rgba(60,45,10,.18), inset 0 1px 0 var(--bt-glass-hi);
+}
+
+/* (أ) الكروت والصفوف — زجاج بضبابية خفيفة */
+.card,
+.item-card,
+.lib-item-card,
+.lib-subject-card,
+.news-card,
+.user-card,
+.stat-card,
+.rpt-report-card,
+.panel-sec,
+.owner-collapse-item,
+.owner-collapse-inner .panel-sec,
+.md-subject-card,
+.md-item-card,
+.qn-card,
+.upd-card,
+.dc-card,
+.apk-card,
+.lp-box,
+.av-card,
+.forum-card,
+.sht-card,
+.att-card,
+.grades-card{
+  background:var(--bt-glass-card) !important;
+  border:1px solid var(--bt-glass-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+  box-shadow:var(--bt-shadow-card) !important;
+}
+
+/* (ب) الشيتات والنوافذ — زجاج أتقل شوية */
+.sheet,
+.ins-sheet,
+.md-sheet,
+.ss-sheet,
+.tf-sheet,
+.sht-sheet,
+.aa-sheet,
+.mil-sheet,
+.grades-sheet,
+.grades-ref-sheet,
+.lf-sheet,
+.nsm-sheet,
+.lf-modal,
+.sht-confirm-box,
+.req-popup,
+.pic-ctx-menu,
+.msg-ctx-menu,
+.um-search-wrap{
+  background:var(--bt-glass-sheet) !important;
+  border:1px solid var(--bt-glass-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-sheet)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-sheet)) !important;
+  box-shadow:var(--bt-shadow-sheet) !important;
+}
+
+/* (ج) الأشرطة — نفس نظام الزجاج */
+.chat-header,
+.um-header,
+.panel-topbar,
+.smod-header{
+  background:var(--bt-glass-bar) !important;
+  border-bottom:1px solid var(--bt-glass-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-soft)) !important;
+}
+
+/* (د) صفحة الإعدادات بقت زجاج فوق الخلفية بدل لون مصمت */
+#settingsModal{
+  background:var(--bt-glass-scrim) !important;
+}
+#settingsSheet{
+  background:var(--bt-glass-sheet) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-sheet)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-sheet)) !important;
+}
+
+/* (هـ) حقول البحث والمدخلات — شفافة عشان الخلفية تبان وراها */
+.um-search-wrap,
+.search-box,
+.topbar-search{
+  background:var(--bt-glass-clear) !important;
+  border:1px solid var(--bt-glass-clear-border) !important;
+}
+
+/* (و) احتياطي: أجهزة من غير backdrop-filter */
+@supports not (backdrop-filter: blur(1px)){
+  .card,.item-card,.lib-item-card,.news-card,.user-card,.stat-card,.panel-sec{ background:var(--bt-glass-card2) !important; }
+  .sheet,.ins-sheet,.md-sheet,.ss-sheet,.tf-sheet,.sht-sheet,.aa-sheet,.mil-sheet,.grades-sheet,.lf-sheet,#settingsSheet{ background:var(--bt-glass-sheet) !important; }
+}
+
+/* ──────────────────────────────────────────────
+   34) إكمال الزجاج — الوضع الفاتح + الأسطح اللي كانت مصمتة
+   أهم حاجة هنا: css/theme-light-fix.css كان بيخلّي --glass-a = .72 في الفاتح،
+   ودي القيمة اللي كانت بتخلّي كل الأسطح اللي بتستخدم rgba(--g-*-rgb, --glass-a)
+   تطلع كريمي مصمت في الوضع الفاتح. البوابة بتحطها .34 فالسطح يفضل شفاف.
+   ────────────────────────────────────────────── */
+html.theme-light{ --glass-a:.34; }
+
+:root{
+  --bt-glass-field:rgba(255,255,255,.055);
+  --bt-glass-field-line:rgba(255,255,255,.10);
+}
+html.theme-light{
+  --bt-glass-field:rgba(255,255,255,.42);
+  --bt-glass-field-line:rgba(0,0,0,.08);
+}
+
+/* التوست */
+.toast{
+  background:var(--bt-glass-sheet) !important;
+  border:1px solid var(--bt-glass-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+  box-shadow:var(--bt-shadow-sheet) !important;
+}
+
+/* جرس الإشعارات في الشريط العلوي */
+.notif-bell-btn{
+  background:var(--bt-glass-field) !important;
+  border:1px solid var(--bt-glass-field-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-card)) !important;
+}
+
+/* حقول الكتابة والاختيار */
+.inp,
+.inp:focus,
+select.inp,
+textarea.inp{
+  background:var(--bt-glass-field) !important;
+  border-color:var(--bt-glass-field-line) !important;
+}
+
+/* أزرار ثانوية */
+.btn-dark{
+  background:var(--bt-glass-btn) !important;
+  border:1px solid var(--bt-glass-btn-border) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-12)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-12)) !important;
+}
+
+/* شريط كتابة الدردشة */
+.chat-input{
+  background:var(--bt-glass-bar) !important;
+  border-top:1px solid var(--bt-glass-line) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-glass-sat)) blur(var(--bt-blur-soft)) !important;
+}
+
+/* النوافذ المنبثقة العامة */
+.modal{
+  background:var(--bt-glass-sheet) !important;
+  border-color:var(--bt-glass-line) !important;
+}
+
+/* ──────────────────────────────────────────────
+   35) زجاج بلا لون — الوضع الغامق (تصميم عمر النهائي)
+   ضبابية فقط فوق صورة عمر: صفر تعبئة، صفر حدود، صفر لمعان، صفر ظل،
+   والنص كله أبيض عشان يفضل مقروء من غير أي طبقة لون.
+   الوضع الفاتح زي ما هو بالحرف.
+   ────────────────────────────────────────────── */
+html:not(.theme-light){
+  /* الخلفية: صورة عمر، بدون سكريم ولا تلاشي */
+  --bt-page-photo:url("../images/backgrounds/bg-night.webp");
+  --bt-page-scrim:transparent;
+  --bt-topfade:transparent;
+
+  /* الزجاج: ضبابية واحدة مشتركة (26px + 100%) وتعبئة شفافة تمامًا */
+  --bt-glass-fill:transparent;
+  --bt-glass-filter:blur(26px) saturate(100%);
+  --bt-glass-sat:100%;
+  --bt-sat:100%;
+  --bt-blur:26px; --bt-blur-soft:26px; --bt-blur-card:26px; --bt-blur-sheet:26px;
+
+  --bt-glass-card:transparent;
+  --bt-glass-card2:transparent;
+  --bt-glass-sheet:transparent;
+  --bt-glass-bar:transparent;
+  --bt-glass-field:transparent;
+  --bt-glass-field-line:transparent;
+  --bt-glass-line:transparent;
+  --bt-glass-hi:transparent;
+  --bt-glass-scrim:transparent;
+  --bt-glass-btn:transparent;
+  --bt-glass-btn-border:transparent;
+  --bt-glass-clear:transparent;
+  --bt-glass-clear-border:transparent;
+  --bt-shadow-card:none;
+  --bt-shadow-sheet:none;
+  --bt-shadow-bar:none;
+
+  /* تعبئات الموقع القديمة — نفس الأسطح بس من غير لون */
+  --glass-a:0;
+
+  /* النص: كله أبيض على الزجاج */
+  --muted:rgba(255,255,255,.92);
+  --bt-muted:rgba(255,255,255,.92);
+  --av-sub:rgba(255,255,255,.9);
+  --av-ph:rgba(255,255,255,.85);
+}
+
+/* الخلفية: الصورة على الصفحة نفسها كمان، وإلا لون html المصمت بيغطيها */
+html:not(.theme-light),
+html:not(.theme-light) body{
+  background-color:transparent !important;
+}
+html:not(.theme-light) body{
+  /* الصورة متعلّقة بالشاشة (fixed) فمقاسها ونقطتها بيتحسبوا على قد الشاشة،
+     ومكبّرة 150% عشان النص يقع على السما الغامقة مش على قمة التلج البيضا */
+  background-size:100% var(--bt-topfade-h), cover, 150% auto !important;
+  background-position:center top, center center, center 12% !important;
+  background-attachment:fixed, fixed, fixed !important;
+}
+
+/* (أ) الأسطح الكبيرة: شفافة بالكامل + الضبابية المشتركة */
+html:not(.theme-light) :is(
+  .card,.item-card,.lib-item-card,.lib-subject-card,.news-card,.user-card,.stat-card,
+  .rpt-report-card,.panel-sec,.owner-collapse-item,.owner-collapse-inner,.md-subject-card,
+  .md-item-card,.qn-card,.upd-card,.dc-card,.apk-card,.lp-box,.av-card,.forum-card,.sht-card,
+  .att-card,.grades-card,.sheet,.ins-sheet,.md-sheet,.ss-sheet,.tf-sheet,.sht-sheet,.aa-sheet,
+  .mil-sheet,.grades-sheet,.grades-ref-sheet,.lf-sheet,.nsm-sheet,.lf-modal,.sht-confirm-box,
+  .req-popup,.pic-ctx-menu,.msg-ctx-menu,.chat-header,.um-header,.panel-topbar,.smod-header,
+  .toast,.modal,.att-popup,.att-schedule-modal,.rpt-card,.fwd-card,.fwd-preview-box,
+  .chat-bg-panel,.empty-state,.dms-search-bar,.dms-archive-box,.dms-conv-item,.att-owner-toprow,
+  .owner-hero,.header-pill,.back-arrow,.call-circle,.bar-main,.topbar,.bottom-nav,#settingsSheet,
+  .dms-fab-btn
+){
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+
+/* (ب) الحقول والأزرار الثانوية والشرائح الصغيرة: شفافة بدون ضبابية إضافية */
+html:not(.theme-light) :is(
+  .btn-dark,.btn.btn-dark,.inp,select.inp,textarea.inp,.chat-input,.chat-bg-tab,
+  .rpt-admin-tab,.rpt-reason-btn,.reaction-btn,.smod-close,.rpt-close-btn,.fwd-close-btn,
+  .pvm-close-btn,.att-modal-close,.notif-bell-btn,.att-switch-track,.um-search-wrap,
+  .search-box,.topbar-search,.dms-search-inp,.poll-inp,.poll-opt-inp
+){
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+
+/* (ج) الطبقات الخلفية للنوافذ: بدون لون، والضبابية هي اللي بتعزل النافذة */
+html:not(.theme-light) :is(#modalBackdrop,#fwdBackdrop,.att-popup-backdrop,.pvm-backdrop,.rpt-backdrop,#settingsModal){
+  background:transparent !important;
+  background-image:none !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}
+
+/* (د) حاويات الصفحات: شفافة عشان الصورة تبان من أول يوم */
+html:not(.theme-light) :is(.page,#page-chat,#page-login,.phone,.phone.has-bg){
+  background:transparent !important;
+  background-image:none !important;
+}
+
+/* (هـ) قوائم النقر اليمين — كانت تدرّج غامق */
+html:not(.theme-light) #userContextMenu.ucm{
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+
+/* (و) نص رفيع كان بيفضل غامق فوق الصورة */
+html:not(.theme-light) :is(
+  .att-popup-sub,.att-days-selected-count,#attSelectedCount,.label,
+  #apkPromptStatusText,#updNextNum,.att-owner-toprow-label
+){
+  color:rgba(255,255,255,.9) !important;
+}
+html:not(.theme-light) input::placeholder,
+html:not(.theme-light) textarea::placeholder{
+  color:rgba(255,255,255,.85) !important;
+}
+
+/* ──────────────────────────────────────────────
+   36) صفوف الدردشة على نفس كود كروت الرئيسية بالحرف
+   عمر سأل: «ليه كروت الدردشة مختلفة ومش على نفس الكود؟»
+   الكود كان واحد بالفعل: نفس --bt-glass-filter، نفس نصف القطر 20px،
+   بدون تعبئة وبدون حدود. اللي كان مختلف هو اللي ورا الصف: الصفوف كانت
+   واقعة على السما الغامقة الناعمة، والضبابية مش لاقية حاجة تضبّبها،
+   فالصف بيتقري كنص مسطح على الصورة. الحل بدون أي لون وبدون تعبئة:
+   (1) الصورة اتزحزحت لفوق وشمال (100% 30%) فالقمة والتلج بقوا ورا الصفوف،
+       فالزجاج بقى بان زي ما هو باين في الكروت.
+   (2) الصفوف والبحث وصف الأرشيف خدوا نفس هوامش الكروت (12px من الجناب)
+       ونفس المسافة بين السطح واللي بعده (10px) ونفس نصف القطر.
+   (3) [اتشال في 138] كان فيه content-visibility:auto على كل صف كحل أداء،
+       وده اللي كان بيكسر الضبابية على أندرويد: الصف بيعمل containment
+       فـ backdrop-filter مش بيلاقي اللي وراه فيضبّبه، فالصف يبان مسطح
+       والصورة حادة وراه. اتشال خالص، والسكرول قيس تاني بعد الشيل.
+   ────────────────────────────────────────────── */
+html:not(.theme-light) body{
+  background-position:center top, center center, 100% 30% !important;
+}
+
+/* الصفوف: نفس هندسة الكارت بالحرف */
+html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(.dms-conv-item,.dm-item,.bch-call-row){
+  background:var(--bt-glass-card) !important;
+  border:1.5px solid var(--bt-border-card) !important;
+  border-radius:var(--bt-r-card) !important;
+  box-shadow:var(--bt-shadow-card) !important;
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(var(--bt-blur-soft)) !important;
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
+  margin:0 12px 10px !important;
+}
+
+/* البحث وصف الأرشيف: نفس نصف القطر ونفس الهوامش الجانبية */
+html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(.dms-search-bar,#dmsSearchBar,.dms-archive-box,#dmsArchiveBox){
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  border-radius:var(--bt-r-card) !important;
+  margin-left:12px !important;
+  margin-right:12px !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html:not(.theme-light) #page-dms :is(.dms-search-inp,.um-search-wrap,.search-box,.topbar-search){
+  border-radius:var(--bt-r-card) !important;
+  background:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+}
+
+/* ──────────────────────────────────────────────
+   37) الحد الشعري واللمعة العلوية: اللي بيخلّوا السطح يتقري كارت
+   عمر قال: «شايف في الأول كروت كانت ظاهرة إزاي، أما الحالي لا يظهر أي كارت،
+   تحسهم مدمجين مع بعض». الزجاج من غير حد = صفحة واحدة مسطحة.
+   نرجع حاجتين بس من الصورة المرجعية، ومفيش غيرهما:
+   (1) حد شعري 1px أبيض 18% على كل سطح زجاجي.
+   (2) لمعة علوية داخلية خفيفة (inset 1px، أبيض 10%) على الكروت والشيتات.
+   لسه: بدون تعبئة، بدون ظل خارجي، بدون لمعة على السطح، blur 26px +
+   saturate 100% زي ما هي، وبدون سكريم. الفاتح ما اتلمسش.
+   ────────────────────────────────────────────── */
+html:not(.theme-light){
+  --bt-edge:rgba(255,255,255,.18);
+  --bt-edge-hi:rgba(255,255,255,.10);
+  --bt-glass-btn-border:var(--bt-edge);
+  --bt-glass-clear-border:var(--bt-edge);
+  --bt-border-card:var(--bt-edge);
+  --bt-glass-line:var(--bt-edge);
+  --bt-glass-field-line:var(--bt-edge);
+}
+
+/* (1) الأسطح الكبيرة: حد شعري + لمعة علوية داخلية */
+html:not(.theme-light) :is(
+  .card,.item-card,.lib-item-card,.lib-subject-card,.news-card,.user-card,.stat-card,
+  .rpt-report-card,.panel-sec,.owner-collapse-item,.owner-collapse-inner,.md-subject-card,
+  .md-item-card,.qn-card,.upd-card,.dc-card,.apk-card,.lp-box,.av-card,.forum-card,.sht-card,
+  .att-card,.grades-card,.sheet,.ins-sheet,.md-sheet,.ss-sheet,.tf-sheet,.sht-sheet,.aa-sheet,
+  .mil-sheet,.grades-sheet,.grades-ref-sheet,.lf-sheet,.nsm-sheet,.lf-modal,.sht-confirm-box,
+  .req-popup,.pic-ctx-menu,.msg-ctx-menu,.chat-header,.um-header,.panel-topbar,.smod-header,
+  .toast,.modal,.att-popup,.att-schedule-modal,.rpt-card,.fwd-card,.fwd-preview-box,
+  .chat-bg-panel,.empty-state,.att-owner-toprow,.owner-hero,.header-pill,.back-arrow,
+  .call-circle,.bar-main,.topbar,.bottom-nav,#settingsSheet,.dms-fab-btn
+){
+  border:1px solid var(--bt-edge) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi) !important;
+}
+
+/* (2) الحقول والأزرار الثانوية: حد شعري بس، من غير لمعة */
+html:not(.theme-light) :is(
+  .btn-dark,.btn.btn-dark,.inp,select.inp,textarea.inp,.chat-input,.chat-bg-tab,
+  .rpt-admin-tab,.rpt-reason-btn,.reaction-btn,.smod-close,.rpt-close-btn,.fwd-close-btn,
+  .pvm-close-btn,.att-modal-close,.notif-bell-btn,.att-switch-track,.um-search-wrap,
+  .search-box,.topbar-search,.dms-search-inp,.poll-inp,.poll-opt-inp
+){
+  border:1px solid var(--bt-edge) !important;
+}
+
+/* (3) صفوف الدردشة والبحث وصف الأرشيف: نفس الحد بنفس أولوية القسم 36 */
+html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(
+  .dms-conv-item,.dm-item,.bch-call-row,.dms-search-bar,#dmsSearchBar,
+  .dms-archive-box,#dmsArchiveBox
+){
+  border:1px solid var(--bt-edge) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi) !important;
+}
+
+/* (4) التوقيتات الغامقة بقت أبيض كامل */
+html:not(.theme-light) :is(#page-dms,#page-dms-archive) .dms-conv-time{
+  color:#fff !important;
+}
+
+/* ──────────────────────────────────────────────
+   38) كروت أقصر + إصلاح ضبابية صفوف الدردشة
+   عمر قال: «هي ليه الكروت بقيت طويله اوي كدا» وقال إن صفوف الدردشة
+   من غير ضبابية والصور حادة وراها.
+   الطول: القياس على 390×844 — كارت الرئيسية 129px في 133 وهو 129px في 137،
+   يعني الطول ما اتغيرش في الشغل ده؛ الحد الشعري والصورة خلّوا مساحة
+   الكارت كلها ظاهرة فبقى حسّه أكبر. عشان يبقى أقصر فعلاً من غير ما نلمس
+   الحد أو اللمعة أو الضبابية أو التعبئة أو الصورة: الحشو الداخلي
+   18px → 12px ومسافة الأيقونة 8px → 4px، فالكارت بقى 113px.
+   صفوف الدردشة ما اتلمستش في الطول (84px زي ما هي).
+   الضبابية: شيل content-visibility من القسم 36 رجّع سلسلة الـ backdrop-filter
+   كاملة، فالصف بيضبّب الصورة اللي وراه زي الكروت.
+   ────────────────────────────────────────────── */
+html:not(.theme-light) .card{
+  padding:12px !important;
+}
+html:not(.theme-light) .card-icon{
+  margin-bottom:4px !important;
+}
+
+/* ──────────────────────────────────────────────
+   39) سبب ضبابية صفوف الدردشة الحقيقي: mask-image على .dms-panel
+   عمر قال إن الصورة حادة جوه الصف زي ما هي. الـ backdrop-filter كان
+   محسوب صح على الصف، بس مكنش بيرسم: .dms-panel في css/dms-page.css
+   عليه mask-image (تدرّج شفافية فوق وتحت للفيد)، وأي عنصر عليه mask
+   بيعمل backdrop root حسب مواصفة Filter Effects، فالصفوف اللي جواه
+   بتضبّب محتوى البانل نفسه (اللي هو فاضي) مش الصورة اللي ورا الصفحة.
+   شيل الـ mask في الوضع الغامق بيرجّع السلسلة كاملة، والصفوف بقت
+   بنفس بلوك كروت الرئيسية بالحرف (نفس المتغيرات ونفس الترتيب).
+   ────────────────────────────────────────────── */
+html:not(.theme-light) :is(.dms-panel,.dms-content){
+  -webkit-mask-image:none !important;
+  mask-image:none !important;
+}
+
+/* ──────────────────────────────────────────────
+   40) الوضع الفاتح نسخة 100% من الغامق
+   عمر: «الوضع الفاتح يكون نسخة 100% من الغامق، نفس الكروت ونفس الضبابية
+   ونفس الحد الشعري ونفس المقاسات، والفرق الوحيد هو صورة الخلفية».
+   اللي كان مختلف فعلاً (قياس computed على 140): كروت الرئيسية حشو 18
+   وارتفاع 129 وتعبئة كريمية وظل ساقط وضبابية 16؛ صفوف البحث والأرشيف
+   نصف قطر 14 وهوامش 20 وضبابية 24؛ الهيدر والناف بار والموال والتوست
+   تعبئة كريمية وظل ساقط وضبابية 30/28/16؛ الإنبت تعبئة بيضاء.
+   القسم ده بيرجّع كل الأسطح لنفس هندسة الغامق ونفس --bt-glass-filter
+   ونفس الحد الشعري ونفس اللمعة. الحاجة الوحيدة اللي بتفضل مختلفة هي
+   لون الحد (أسود 10% بدل أبيض 18%) لأن الحد الأبيض مش بيتشاف على أرضية
+   فاتحة، ولون الحبر، وصورة الخلفية.
+   ────────────────────────────────────────────── */
+html.theme-light{
+  --bt-edge-light:rgba(0,0,0,.10);
+  --bt-edge-hi-light:rgba(255,255,255,.55);
+}
+html.theme-light :is(.card){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  border-radius:var(--bt-r-card) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+  padding:12px !important;
+}
+html.theme-light .card-icon{ margin-bottom:4px !important; }
+
+/* صفوف الدردشة على نفس بلوك الكارت بالحرف */
+html.theme-light :is(#page-dms,#page-dms-archive) :is(.dms-conv-item,.dm-item,.bch-call-row){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  border-radius:var(--bt-r-card) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+  margin:0 12px 10px !important;
+}
+html.theme-light :is(#page-dms,#page-dms-archive) :is(.dms-search-bar,#dmsSearchBar,.dms-archive-box,#dmsArchiveBox){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  border-radius:var(--bt-r-card) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+  margin-left:12px !important;
+  margin-right:12px !important;
+}
+
+/* الهيدر والناف بار والموال والتوست والشيت */
+html.theme-light :is(.topbar,.bottom-nav,.modal,.sheet,.toast,.panel-sec){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light .modal-backdrop{
+  background:transparent !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}
+
+/* الإنبت زي الغامق: بدون تعبئة */
+html.theme-light :is(input,textarea,select,.inp,.dms-search-inp,.search-box,.topbar-search){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+}
+
+/* 41) تكميل تكافؤ الوضع الفاتح: توكن الضبابية معرّف في الغامق بس،
+   فكان backdrop-filter بيتحسب none في الفاتح. وكمان صفحة الشات كانت
+   بترسم سطح كريمي فوق خلفية الموقع. */
+html.theme-light{
+  --bt-glass-filter:blur(26px) saturate(100%);
+}
+html.theme-light :is(#page-chat,.chat-page,.chat-shell,.chat-main){
+  background:transparent !important;
+  background-image:none !important;
+}
+
+/* ──────────────────────────────────────────────
+   42) شيت الإشعارات على كود كروت الشات بالحرف
+   عمر: الشيت («الإشعارات» + تاب الإعدادات + البحث + الحالة الفاضية)
+   بيبان غامق ومن غير ضبابية، وعايزه نفس كود كروت الشات 100%.
+   القياس في الغامق على 143: #notifPanelSheet كان شفاف فعلاً وضبابيته
+   blur(24px) بس مع ظل أسود 0 -4px 40px .55، و#notifPanelBackdrop كان
+   سكريم أسود .5 + blur(18px) saturate(1.8). السكريم والظل هما اللي
+   كانوا بيسوّدوا الشيت، مش تعبئة جواه.
+   الحل: نفس بلوك الكارت (تعبئة شفافة، --bt-glass-filter، حد شعري 1px،
+   لمعة داخلية) على الشيت، والباكدروب زي .modal-backdrop في الغامق
+   (شفاف + blur 18)، والبحث وزر الإغلاق شفافين بحد شعري.
+   ────────────────────────────────────────────── */
+html:not(.theme-light) #notifPanelSheet{
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html:not(.theme-light) #notifPanelBackdrop{
+  background:transparent !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}
+html:not(.theme-light) :is(.np-search-inp,.np-close-btn,.np-empty,.np-header,.np-tabs,.np-panel){
+  background:transparent !important;
+  background-image:none !important;
+}
+html:not(.theme-light) :is(.np-search-inp,.np-close-btn){
+  border:1px solid var(--bt-edge) !important;
+}
+
+/* الوضع الفاتح: نفس الكود، الحد بلون يبان على أرضية فاتحة */
+html.theme-light #notifPanelSheet{
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 var(--bt-edge-hi-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light #notifPanelBackdrop{
+  background:transparent !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}
+html.theme-light :is(.np-search-inp,.np-close-btn){
+  background:transparent !important;
+  border:1px solid var(--bt-edge-light) !important;
+}
+
+/* ──────────────────────────────────────────────
+   43) تكافؤ الوضع الفاتح — الجولة الميكانيكية
+   مسح كل عنصر في الصفحة (113 عنصر ظاهر) ومقارنة computed في الوضعين
+   طلع 24 فرق. اللي اتصلح هنا:
+   • اللمعة الداخلية: الفاتح كان أبيض 55% والغامق 10% → بقت 10% زي الغامق.
+   • زر الجرس .notif-bell-btn: تعبئة بيضاء 42% وضبابية 16/1.4 → شفاف
+     ونفس التوكن.
+   • قوائم وبطاقات .ucm .pvm-card .att-popup .att-schedule-modal
+     .msg-ctx-menu .rpt-card: تعبئة بيضاء 92% وظل ساقط → شفاف + حد شعري
+     + لمعة 10% + نفس التوكن.
+   • .pvm-backdrop .att-popup-backdrop .rpt-backdrop: سكريم أسود 72%/55%
+     → شفاف + blur 18 زي .modal-backdrop في الغامق.
+   • أزرار الإغلاق .pvm-close-btn .rpt-close-btn .att-modal-close
+     .reaction-btn: شفاف + حد شعري.
+   • .btn-orange: نفس البرتقالي في الوضعين.
+   ────────────────────────────────────────────── */
+html.theme-light :is(.card,.topbar,.bottom-nav,.toast){
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+}
+html.theme-light :is(.ucm,.pvm-card,.att-popup,.att-schedule-modal,.msg-ctx-menu,.rpt-card){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light :is(.pvm-backdrop,.att-popup-backdrop,.rpt-backdrop){
+  background:transparent !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+}
+html.theme-light :is(.notif-bell-btn,.pvm-close-btn,.rpt-close-btn,.att-modal-close,.reaction-btn){
+  background:transparent !important;
+  border:1px solid var(--bt-edge-light) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light .btn-orange{ background:rgb(249,115,22) !important; }
+
+/* ──────────────────────────────────────────────
+   44) تكافؤ الوضع الفاتح — شاشة الدردشات
+   نفس المسح الميكانيكي على #page-dms طلع 30 فرق. اللي زاد على
+   إصلاحات القسم 43:
+   • .dms-fab-btn و.dms-fab-item: تعبئة كريمية وضبابية 24/2 → شفاف +
+     نفس التوكن + حد شعري + لمعة 10%.
+   • .dms-unread-badge: الذهبي كان أغمق (176,138,62) → نفس ذهبي الغامق
+     (201,169,110).
+   • .dms-search-inp: الفاتح كان بيضيف حد 1px فيكبر الشريط 53→55px
+     والإنبت 29→31px → اتشال الحد، فالمقاس رجع زي الغامق بالظبط.
+   ────────────────────────────────────────────── */
+html.theme-light :is(.dms-fab-btn,.dms-fab-item){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light .dms-unread-badge{ background:rgb(201,169,110) !important; }
+html.theme-light .dms-search-inp{ border:0 !important; }
+
+/* ──────────────────────────────────────────────
+   45) تكافؤ الفاتح — الجولة الثالثة
+   بعد 146 فضل 11 فرق على الرئيسية و18 على الدردشات. اللي اتصلح هنا:
+   • .newchat-shell .phone: كان بيرسم كريمي (245,236,212) + radial
+     gradient في الفاتح، وشفاف في الغامق → بقى شفاف، فخلفية الموقع
+     بقت بتبان جوه الشات في الوضعين.
+   • .dms-fab-btn / .dms-fab-item: التعبئة الكريمية لسه موجودة → شفاف.
+   • .dms-search-bar: الفاتح كان بيزود حد على الإنبت فيكبر الشريط 2px
+     → الحد اتشال والمقاس اتثبّت.
+   • .ucm: لمعة داخلية زيادة في الفاتح → اتشالت (الغامق من غيرها).
+   • أزرار الإغلاق: الفاتح كان بيضيف blur مش موجود في الغامق → اتشال.
+   ────────────────────────────────────────────── */
+html.theme-light .newchat-shell .phone{
+  background:transparent !important;
+  background-image:none !important;
+}
+html.theme-light :is(.dms-fab-btn,.dms-fab-item){
+  background:transparent !important;
+  background-image:none !important;
+}
+html.theme-light :is(.dms-search-bar input,.dms-search-inp){
+  border:0 !important;
+  height:29px !important;
+}
+html.theme-light .ucm{ box-shadow:none !important; }
+html.theme-light :is(.pvm-close-btn,.att-modal-close,.reaction-btn,.rpt-close-btn){
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+
+/* ──────────────────────────────────────────────
+   46) تكافؤ الفاتح — لوحة الأدمن ولوحة المالك
+   المسح الميكانيكي: page-admin 22 فرق، page-owner 32. الأنماط المتكررة:
+   • .owner-collapse-item و.user-card و.stat-card: تعبئة كريمية
+     (255,250,240) وضبابية 1.4/16 في الفاتح → شفاف + توكن الغامق.
+   • .panel-topbar: تعبئة كريمية وضبابية 1.8/20-24 → شفاف + التوكن.
+   • .owner-collapse-inner: تعبئة سوداء .14 وبدون ضبابية → شفاف +
+     التوكن + الحد الشعري + اللمعة زي الغامق.
+   • .owner-hero: الفاتح من غير ضبابية → نفس التوكن.
+   • أزرار .btn الذهبية: 176,138,62 في الفاتح مقابل 201,169,110 في
+     الغامق → نفس الذهبي. و.btn-orange في الغامق شفاف → شفاف.
+   • .rpt-admin-tab: تعبئة بيضاء في الفاتح → شفاف + حد شعري.
+   • .back-btn: كان كريمي في الفاتح و(20,20,22) في الغامق → نفس الغامق.
+   ────────────────────────────────────────────── */
+html.theme-light :is(.owner-collapse-item,.user-card,.stat-card,.panel-topbar,.owner-hero,.owner-collapse-inner){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light .btn:not(.btn-orange):not(.btn-dark){ background:rgb(201,169,110) !important; }
+html.theme-light .btn-orange{ background:transparent !important; }
+html.theme-light .rpt-admin-tab{
+  background:transparent !important;
+  border:1px solid var(--bt-edge-light) !important;
+}
+html.theme-light .back-btn{ background:rgb(20,20,22) !important; }
+
+/* ──────────────────────────────────────────────
+   47) تكافؤ الفاتح — شريط الكتابة وهيدر الشات
+   عمر شاف الكومبوزر كريمي في الشات. القياس: .bar-main كان
+   rgba(212,189,133,.45) + blur(14px) saturate(1.6)، و.header-pill نفس
+   التعبئة + blur(14px) saturate(1.8)، والغامق شفاف بتوكن الزجاج.
+   الاتنين بقوا شفاف + نفس التوكن + حد شعري + لمعة 10%.
+   ────────────────────────────────────────────── */
+html.theme-light :is(.bar-main,.header-pill){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+
+/* ──────────────────────────────────────────────
+   50) تكافؤ الفاتح — الشيتات وكروت المنتدى وأزرار
+   • .tf-sheet (شيت مصروفاتي وغيره): تعبئة كريمية وضبابية 1.4/26 في
+     الفاتح → شفاف + نفس التوكن + حد شعري + لمعة.
+   • .btn-orange: كان اتصلح بالعكس في 148 (شفاف في الفاتح والغامق
+     برتقالي) → رجع برتقالي rgb(249,115,22) زي الغامق.
+   • .btn-dark: تعبئة كريمية في الفاتح → شفاف + حد شعري.
+   • .forum-section-card: تعبئة بيضاء في الفاتح → نفس بلوك الزجاج.
+   • .forum-card-icon--mydocs: (250,241,218) في الفاتح مقابل
+     (20,20,22) في الغامق → نفس الغامق.
+   • .rpt-reason-btn: تعبئة بيضاء → شفاف + حد شعري.
+   ────────────────────────────────────────────── */
+html.theme-light :is(.tf-sheet,.sheet,.forum-section-card){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light .btn-orange{ background:rgb(249,115,22) !important; }
+html.theme-light .btn-dark{
+  background:transparent !important;
+  border:1px solid var(--bt-edge-light) !important;
+}
+html.theme-light .forum-card-icon--mydocs{ background:rgb(20,20,22) !important; }
+html.theme-light .rpt-reason-btn{
+  background:transparent !important;
+  border:1px solid var(--bt-edge-light) !important;
+}
+
+/* ──────────────────────────────────────────────
+   51) تكافؤ الفاتح — زر الرجوع في اللوحات + شيت الإعدادات
+   • .back-btn: بعد ما اتوحّد مع الغامق بقى خلفية (20,20,22) وحبر
+     (26,20,5) في الفاتح = مربع أسود من غير أي أيقونة ظاهرة. الحبر
+     بقى أبيض في الفاتح (قاعدة الحبر)، والخلفية فضلت زي الغامق.
+   • شيت الإعدادات (#settingsModal): الحاوية الداخلية و.smod-header
+     كانوا كريمي بضبابية 1.4/24-26 → بلوك الزجاج الغامق.
+     .smod-close كان أبيض وبدون حد → شفاف + حد شعري.
+   ────────────────────────────────────────────── */
+html.theme-light .back-btn{ color:#fff !important; }
+html.theme-light :is(#settingsModal > div, .smod-header){
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light .smod-close{
+  background:transparent !important;
+  border:1px solid var(--bt-edge-light) !important;
+}
+
+/* ──────────────────────────────────────────────
+   52) تكافؤ الفاتح — مستنداتي (.md-sheet)
+   القياس جوه الشيت: .md-sheet كريمي بضبابية 1.4، والتابات وأيقونة
+   الحالة الفاضية وزر الرجوع كلهم فاتحين في الفاتح مقابل (20,20,22)
+   و(13,13,15) في الغامق. اتوحّدوا مع الغامق.
+   ────────────────────────────────────────────── */
+html.theme-light .md-sheet{
+  background:transparent !important;
+  background-image:none !important;
+  border:1px solid var(--bt-edge-light) !important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.10) !important;
+  -webkit-backdrop-filter:var(--bt-glass-filter) !important;
+  backdrop-filter:var(--bt-glass-filter) !important;
+}
+html.theme-light :is(.md-tab,.md-empty-icon){ background:rgb(20,20,22) !important; }
+html.theme-light .md-tab.on{ background:rgb(13,13,15) !important; }
+html.theme-light .md-back-btn{ background:rgba(13,13,15,.6) !important; }
+
+/* ──────────────────────────────────────────────
+   53) شيت الإشعارات بشاشة كاملة زي الحضور والغياب
+   عمر طلب إن أي كارت يفتح شاشة كاملة زي الحضور والغياب، بنفس
+   التصميم والضبابية. الشيت كان بيطلع نص الشاشة من تحت بسكريم أسود.
+   هنا بقى: الباكدروب شفاف من غير ضبابية (مش طبقة غامقة)، والشيت نفسه
+   مالّ الشاشة (inset 0) بدون زوايا ولا ظل، وفضل زجاج شفاف بتوكن
+   الموقع فخلفية الموقع بتبان وراه. المحتوى جواه بياخد ارتفاع الشاشة
+   والقائمة بتسكرول.
+   ────────────────────────────────────────────── */
+#notifPanelBackdrop{
+  background:transparent !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  align-items:stretch !important;
+  justify-content:stretch !important;
+}
+#notifPanelSheet{
+  position:fixed !important;
+  inset:0 !important;
+  width:100% !important;
+  max-width:none !important;
+  height:100% !important;
+  max-height:none !important;
+  margin:0 !important;
+  border-radius:0 !important;
+  border:0 !important;
+  box-shadow:none !important;
+  transform:none !important;
+  animation:none !important;
+  display:flex !important;
+  flex-direction:column !important;
+}
+#notifPanelSheet .np-panel{ flex:1 1 auto !important; min-height:0 !important; }
+#notifPanelSheet .np-notif-list{ overflow-y:auto !important; }
+
+/* ──────────────────────────────────────────────
+   54) تخفيف السكريم في الوضع الفاتح بس (اختيار عمر)
+   الغامق بيفضل rgba(0,0,0,.6) زي ما هو. في الفاتح السكريم بقى
+   rgba(0,0,0,.45) على كل الشيتات بنفس القيمة، مش لكل شيت قيمة:
+   .tf-overlay (مصروفاتي وتوابعه) و.ins-overlay و.mil-overlay
+   و.md-overlay و.sht-overlay و.ss-overlay و#fwdBackdrop
+   و#modalBackdrop.
+   القيمة اتجربت بالعين على شيت مصروفاتي في الفاتح: .25 و.35 الصفحة
+   اللي ورا كانت لسه واضحة، و.45 الصفحة بتتراجع بوضوح وحد الشيت
+   الشعري بيبان.
+   ────────────────────────────────────────────── */
+html.theme-light :is(.tf-overlay,.ins-overlay,.mil-overlay,.md-overlay,.sht-overlay,.ss-overlay,#fwdBackdrop,#modalBackdrop){
+  background:rgba(0,0,0,.45) !important;
+}
+
+/* ──────────────────────────────────────────────
+   55) صفوف قائمة الدردشات: ضبابية أقل للصف الواقف، وأعلى للصف المطوي
+   عمر شاف الصفوف وافتكر إن فيه مستويين ضبابية معكوسين. القياس قال إن
+   مفيش مستويين: كل صف، واقف أو بيتطوي، كان بنفس الضبابية (26px من
+   --bt-blur-soft في الغامق، و--bt-glass-filter في الفاتح)، والفرق الوحيد
+   إن تأثير الطي (js/dms-page.js) بيصغّر الصف ويخفّي شفافيته ويبعده لفوق
+   أو لتحت — من غير ما يلمس الضبابية.
+   هنا بقى فيه مستويين فعلاً زي ما طلب: الصف الواقف 12px، والصف اللي
+   بيتطوي (بيدخل أو بيخرج من حد القائمة) بيوصل 26px كل ما الطي يزيد.
+   السكربت بيحط --dms-fold من 0 لـ 1 وبس، والأرقام هنا.
+   ────────────────────────────────────────────── */
+:root{ --dms-row-blur-rest:12px; --dms-row-blur-fold:26px; }
+html:not(.theme-light) :is(#page-dms,#page-dms-archive) :is(.dms-conv-item){
+  -webkit-backdrop-filter:saturate(var(--bt-sat)) blur(calc(var(--dms-row-blur-rest) + (var(--dms-row-blur-fold) - var(--dms-row-blur-rest)) * var(--dms-fold, 0))) !important;
+  backdrop-filter:saturate(var(--bt-sat)) blur(calc(var(--dms-row-blur-rest) + (var(--dms-row-blur-fold) - var(--dms-row-blur-rest)) * var(--dms-fold, 0))) !important;
+}
+html.theme-light :is(#page-dms,#page-dms-archive) :is(.dms-conv-item){
+  -webkit-backdrop-filter:blur(calc(var(--dms-row-blur-rest) + (var(--dms-row-blur-fold) - var(--dms-row-blur-rest)) * var(--dms-fold, 0))) saturate(100%) !important;
+  backdrop-filter:blur(calc(var(--dms-row-blur-rest) + (var(--dms-row-blur-fold) - var(--dms-row-blur-rest)) * var(--dms-fold, 0))) saturate(100%) !important;
+}
+
+/* ──────────────────────────────────────────────
+   56) كارت مصروفاتي (شيت المصروفات) بشاشة كاملة زي الحضور والغياب
+   الشيت كان بيطلع من تحت بارتفاع 764px وبزوايا 24px من فوق وفوقه سكريم.
+   هنا بقى: الباكدروب شفاف من غير ضبابية، والشيت مالّ الشاشة (inset 0)
+   بدون زوايا ولا حدود ولا ظل، والهيدر ثابت والقائمة (.tf-body) هي اللي
+   بتسكرول. نفس الشكل في الوضعين، والزجاج بتوكن الموقع زي ما هو.
+   ────────────────────────────────────────────── */
+html:is(.theme-light,.theme-dark) #tuition-app-root .tf-overlay{
+  background:transparent !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+#tuition-app-root .tf-sheet{
+  position:fixed !important;
+  inset:0 !important;
+  width:100% !important;
+  max-width:none !important;
+  height:100% !important;
+  max-height:none !important;
+  margin:0 !important;
+  border-radius:0 !important;
+  border:0 !important;
+  box-shadow:none !important;
+  transform:none !important;
+  animation:none !important;
+  display:flex !important;
+  flex-direction:column !important;
+}
+#tuition-app-root .tf-sheet .tf-body{
+  flex:1 1 auto !important;
+  min-height:0 !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+}

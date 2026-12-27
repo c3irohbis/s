@@ -2221,7 +2221,7 @@ html.theme-light :is(#page-dms,#page-dms-archive) :is(.dms-conv-item){
    بدون زوايا ولا حدود ولا ظل، والهيدر ثابت والقائمة (.tf-body) هي اللي
    بتسكرول. نفس الشكل في الوضعين، والزجاج بتوكن الموقع زي ما هو.
    ────────────────────────────────────────────── */
-#tuition-app-root .tf-overlay{
+html:is(.theme-light,.theme-dark) #tuition-app-root .tf-overlay{
   background:transparent !important;
   -webkit-backdrop-filter:none !important;
   backdrop-filter:none !important;
