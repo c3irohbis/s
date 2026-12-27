@@ -2162,7 +2162,7 @@ html.theme-light .md-back-btn{ background:rgba(13,13,15,.6) !important; }
 #notifPanelSheet{
   position:fixed !important;
   inset:0 !important;
-  width:100% !important;
+  width:100vw !important;
   max-width:none !important;
   height:100% !important;
   max-height:none !important;
@@ -2232,7 +2232,7 @@ html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-
 html:is(.theme-light,.theme-dark) :is(#tuition-app-root,#expenses-app-root) .tf-sheet{
   position:fixed !important;
   inset:0 !important;
-  width:100% !important;
+  width:100vw !important;
   max-width:none !important;
   height:100% !important;
   max-height:none !important;
@@ -2267,7 +2267,7 @@ html:is(.theme-light,.theme-dark) #instructions-app-root .ins-overlay{
 html:is(.theme-light,.theme-dark) #instructions-app-root .ins-sheet{
   position:fixed !important;
   inset:0 !important;
-  width:100% !important;
+  width:100vw !important;
   max-width:none !important;
   height:100% !important;
   max-height:none !important;
@@ -2301,7 +2301,7 @@ html:is(.theme-light,.theme-dark) #sheetaty-app-root .sht-overlay{
 html:is(.theme-light,.theme-dark) #sheetaty-app-root .sht-sheet{
   position:fixed !important;
   inset:0 !important;
-  width:100% !important;
+  width:100vw !important;
   max-width:none !important;
   height:100% !important;
   max-height:none !important;
@@ -2319,3 +2319,9 @@ html:is(.theme-light,.theme-dark) #sheetaty-app-root .sht-body{
   min-height:0 !important;
   overflow-y:auto !important;
 }
+
+/* ──────────────────────────────────────────────
+   59) الشيتات بشاشة كاملة: العرض 100vw مش 100%
+   لما الشيت بقى fixed inset 0، عرض 100% كان بيسيب شريط 15px على اليمين
+   مكان سكرول الصفحة. 100vw بيغطي الشاشة كلها، وعلى الموبايل نفس الحاجة.
+   ────────────────────────────────────────────── */
