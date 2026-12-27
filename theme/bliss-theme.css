@@ -1564,7 +1564,7 @@ html:not(.theme-light){
   --muted:rgba(255,255,255,.92);
   --bt-muted:rgba(255,255,255,.92);
   --av-sub:rgba(255,255,255,.9);
-  --av-ph:rgba(255,255,255,.72);
+  --av-ph:rgba(255,255,255,.85);
 }
 
 /* الخلفية: الصورة على الصفحة نفسها كمان، وإلا لون html المصمت بيغطيها */
@@ -1573,8 +1573,11 @@ html:not(.theme-light) body{
   background-color:transparent !important;
 }
 html:not(.theme-light) body{
-  background-position:center top, center center, center 8% !important;
-  background-attachment:scroll, scroll, scroll !important;
+  /* الصورة متعلّقة بالشاشة (fixed) فمقاسها ونقطتها بيتحسبوا على قد الشاشة،
+     ومكبّرة 150% عشان النص يقع على السما الغامقة مش على قمة التلج البيضا */
+  background-size:100% var(--bt-topfade-h), cover, 150% auto !important;
+  background-position:center top, center center, center 12% !important;
+  background-attachment:fixed, fixed, fixed !important;
 }
 
 /* (أ) الأسطح الكبيرة: شفافة بالكامل + الضبابية المشتركة */
@@ -1644,5 +1647,5 @@ html:not(.theme-light) :is(
 }
 html:not(.theme-light) input::placeholder,
 html:not(.theme-light) textarea::placeholder{
-  color:rgba(255,255,255,.72) !important;
+  color:rgba(255,255,255,.85) !important;
 }
