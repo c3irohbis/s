@@ -1592,8 +1592,8 @@ html:not(.theme-light) :is(
 ){
   background:transparent !important;
   background-image:none !important;
-  border-color:transparent !important;
-  box-shadow:none !important;
+  border-color:rgba(255,255,255,.18) !important;
+  box-shadow:rgba(255,255,255,.1) 0 1px 0 0 inset !important;
   -webkit-backdrop-filter:var(--bt-glass-filter) !important;
   backdrop-filter:var(--bt-glass-filter) !important;
 }
@@ -1629,8 +1629,8 @@ html:not(.theme-light) :is(.page,#page-chat,#page-login,.phone,.phone.has-bg){
 html:not(.theme-light) #userContextMenu.ucm{
   background:transparent !important;
   background-image:none !important;
-  border-color:transparent !important;
-  box-shadow:none !important;
+  border-color:rgba(255,255,255,.18) !important;
+  box-shadow:rgba(255,255,255,.1) 0 1px 0 0 inset !important;
   -webkit-backdrop-filter:var(--bt-glass-filter) !important;
   backdrop-filter:var(--bt-glass-filter) !important;
 }
@@ -2514,8 +2514,8 @@ html.theme-light :is(
 ){
   background:transparent !important;
   background-image:none !important;
-  border-color:transparent !important;
-  box-shadow:none !important;
+  border-color:rgba(255,255,255,.18) !important;
+  box-shadow:rgba(255,255,255,.1) 0 1px 0 0 inset !important;
   -webkit-backdrop-filter:var(--bt-glass-filter) !important;
   backdrop-filter:var(--bt-glass-filter) !important;
 }
@@ -2541,16 +2541,23 @@ html.theme-light{
   --bt-gold:#c9a96e !important;
 }
 
-/* 68) في الفاتح: أي زرار ليه خلفية بيضا ثابتة لازم نصه يبقى غامق (مش يرث #e8edf5) */
+/* 68) في الفاتح: زر جوجل وزر البريد بنفس قيم الغامق بالظبط (خلفية/نص/حد) */
 html.theme-light .av-google,
-html.theme-light .av-secondary,
-html.theme-light .av-google span,
-html.theme-light .av-secondary span,
-html.theme-light .av-google:hover,
-html.theme-light .av-secondary:hover:not(:disabled),
-html.theme-light .av-google.av-incomplete:hover,
-html.theme-light .av-secondary:disabled{
-  color:#1b2433 !important;
+html.theme-light .av-secondary{
+  background:rgba(255,255,255,.05) !important;
+  color:rgb(232,237,245) !important;
+  border-color:rgb(20,20,22) !important;
 }
+html.theme-light .av-google span,
+html.theme-light .av-secondary span{ color:rgb(232,237,245) !important; }
 html.theme-light .av-google svg[stroke],
-html.theme-light .av-secondary svg[stroke]{ color:#1b2433 !important; }
+html.theme-light .av-secondary svg[stroke]{ color:rgb(232,237,245) !important; }
+html.theme-light .av-google:hover,
+html.theme-light .av-secondary:hover:not(:disabled){ border-color:var(--bt-gold-650) !important; background:var(--bt-gold-80) !important; }
+html.theme-light .av-google.av-incomplete:hover{ border-color:var(--border) !important; background:var(--bt-w-50) !important; }
+
+/* 69) حد كارت الدخول في الفاتح = نفس حد الغامق */
+html.theme-light .lp-box{
+  border-color:rgba(255,255,255,.18) !important;
+  box-shadow:rgba(255,255,255,.1) 0 1px 0 0 inset !important;
+}
