@@ -448,6 +448,77 @@ import {
     _rememberSeen(uid, scope, ms);
   }
 
+  // ── feed mode (Postgres) ──────────────────────────────────────────────
+  // "unknown" قبل أول محاولة، "feed" لما ينجح، "firestore" بعد فشل/بطء = kill switch للجلسة.
+  var _feedMode = "unknown";
+
+  function _feedAvailable() {
+    return !!(window.NotificationsAPI && typeof window.currentUserWorldId === "function");
+  }
+
+  // مسار الـfeed: السيرفر بيرجّع الصفوف اللي مش dismissed أصلاً، فمفيش أي getDocs هنا.
+  // نفس الفلاتر المحلية بس: مستخدم موجود، مخفي على الجهاز، معروض في الجلسة.
+  function _enqueueFeedItem(it) {
+    var uid = window.currentUser && window.currentUser.uid;
+    if (!uid || !it || !it.id) return;
+    if (it.readAt) return; // اتقرأ من جهاز تاني — مفيش popup، والـcursor بيتقدم بره عادي
+    var id = it.card ? (it.card + ":" + it.id) : it.id;
+    if (_seenIds[id]) return;
+    if (_hiddenFor(uid)[id]) { _forgetRemind(uid, id); return; }
+    _enqueue({ id: id, title: it.title, body: it.body, createdAtMs: Date.parse(it.createdAt) || 0 });
+  }
+
+  function _attachFeed(scope, worldId) {
+    var uid = window.currentUser && window.currentUser.uid;
+    var seenScope = scope;
+    var since = _lowerBoundMs(uid, seenScope);
+    var cursor = since > 0 ? new Date(since).toISOString() : null;
+    var first = true, alive = true, unsub = null;
+
+    function fail(reason) {
+      if (!alive || _feedMode === "firestore") return;
+      alive = false;
+      _feedMode = "firestore";
+      try { if (unsub) unsub(); } catch (e) {}
+      console.warn("[QuickNotif] feed غير متاح (" + reason + ") — رجوع للمستمع القديم في الجلسة دي");
+      try {
+        var q = _buildListenerQuery(scope, worldId);
+        _unsubWorld = _attachSnapshot(q, scope);
+      } catch (e) { console.error("[QuickNotif] فشل الرجوع للمستمع القديم:", e); }
+    }
+
+    function pump() {
+      if (!alive) return;
+      var slow = setTimeout(function () { fail("timeout"); }, 4000);
+      window.NotificationsAPI.request("feed", { world: worldId, since: cursor, limit: 10 })
+        .then(function (data) {
+          clearTimeout(slow);
+          if (!alive) return;
+          _feedMode = "feed";
+          (data.items || []).forEach(function (it) {
+            // createdAt بشكل يفهمه _createdAtMs (toMillis) عشان علامة «آخر قراءة» تتقدم صح.
+            var ms = Date.parse(it.createdAt) || 0;
+            var docLike = { id: it.id, data: function () {
+              return { title: it.title, body: it.body, tag: it.tag, card: it.card,
+                       createdAt: { toMillis: function () { return ms; } } };
+            } };
+            _advanceSeen(seenScope, docLike);
+            _enqueueFeedItem(it);
+          });
+          if (data.cursor) cursor = data.cursor;
+          if (first) {
+            first = false;
+            if (!_seenFor(uid, seenScope)) _rememberSeen(uid, seenScope, Date.now());
+          }
+        })
+        .catch(function (e) { clearTimeout(slow); fail(String((e && e.message) || e)); });
+    }
+
+    pump();
+    unsub = window.NotificationsAPI.subscribe(pump);
+    return function () { alive = false; try { if (unsub) unsub(); } catch (e) {} };
+  }
+
   function _buildListenerQuery(scope, worldId) {
     var uid = window.currentUser && window.currentUser.uid;
     var seenScope = (scope === "global") ? "global" : ("world:" + worldId);
@@ -497,8 +568,12 @@ import {
       return;
     }
     try {
-      var qWorld = _buildListenerQuery("world", worldId);
-      _unsubWorld = _attachSnapshot(qWorld, "world:" + worldId);
+      if (_feedMode !== "firestore" && _feedAvailable()) {
+        _unsubWorld = _attachFeed("world:" + worldId, worldId);
+      } else {
+        var qWorld = _buildListenerQuery("world", worldId);
+        _unsubWorld = _attachSnapshot(qWorld, "world:" + worldId);
+      }
     } catch (e) {
       console.error("[QuickNotif] تعذّر بدء استماع العالم:", e);
     }
