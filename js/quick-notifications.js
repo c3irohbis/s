@@ -503,6 +503,9 @@ import {
       try {
         var q = _buildListenerQuery(scope, worldId);
         _unsubWorld = _attachSnapshot(q, scope);
+        if (!_unsubGlobal) {
+          _unsubGlobal = _attachSnapshot(_buildListenerQuery("global"), "global");
+        }
       } catch (e) { console.error("[QuickNotif] فشل الرجوع للمستمع القديم:", e); }
     }
 
@@ -611,14 +614,15 @@ import {
     _worldRetryTries = 0;
     _resetSession(window.currentUser.uid); // جلسة جديدة = كاش جلسة نظيف لمستخدمها
     try { _restoreReminders(window.currentUser.uid); } catch (e) { console.error("[QuickNotif] استرجاع «ذكرني»:", e); }
-    try {
-      // ✅ استماع الإخطارات العامة — مقيّد بـ where(audience=="global")،
-      // مقتصر على الإخطارات الجديدة الموسومة صراحةً (انظر qnPublish)،
-      // ومن آخر إخطار اتقرأ على الجهاز: مفيش جديد = صفر قراءة.
-      var qGlobal = _buildListenerQuery("global");
-      _unsubGlobal = _attachSnapshot(qGlobal, "global");
-    } catch (e) {
-      console.error("[QuickNotif] تعذّر بدء استماع Global:", e);
+    // الإخطارات العامة بقت بتيجي من نفس الـfeed (world + global في نداء واحد)،
+    // فمفيش مستمع Firestore للعام إلا في وضع الرجوع.
+    if (_feedMode === "firestore" || !_feedAvailable()) {
+      try {
+        var qGlobal = _buildListenerQuery("global");
+        _unsubGlobal = _attachSnapshot(qGlobal, "global");
+      } catch (e) {
+        console.error("[QuickNotif] تعذّر بدء استماع Global:", e);
+      }
     }
     _tryAttachWorldListener();
   }
