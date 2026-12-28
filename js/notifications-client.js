@@ -2,7 +2,7 @@
    Mirrors js/sheets-client.js. No Firestore reads. */
 (function(){'use strict';if(window.NotificationsAPI)return;
 const ROOT='https://bliss-gateway.cairohbis.workers.dev/v1/notifications/';
-let listeners=new Set(),socket=null,heartbeat=null,retry=null,stopped=true,lastEmit=0,debounce=null;
+let listeners=new Set(),socket=null,heartbeat=null,retry=null,stopped=true,lastEmit=0,debounce=null,pollTimer=null;
 async function request(op,{method='GET',body,world,since,limit}={}){
   const user=window.currentUser;if(!user)throw Error('notifications-signed-out');
   const uid=user.uid,contextWorld=window.activeWorldContext?.(),token=await user.getIdToken(),url=new URL(ROOT+op);
@@ -24,8 +24,8 @@ function subscribe(fn){
   if(listeners.size===1)start();
   return()=>{listeners.delete(fn);if(!listeners.size)stop();};
 }
-function start(){if(!stopped)return;stopped=false;connect();heartbeat=setInterval(()=>{if(!socket||socket.readyState>1)connect();},30000);}
-function stop(){stopped=true;clearInterval(heartbeat);clearTimeout(debounce);clearTimeout(retry);heartbeat=retry=null;try{socket?.close();}catch{}socket=null;}
+function start(){if(!stopped)return;stopped=false;connect();heartbeat=setInterval(()=>{if(!socket||socket.readyState>1)connect();},30000);pollTimer=setInterval(()=>{if(!stopped)emit();},60000);}
+function stop(){stopped=true;clearInterval(heartbeat);clearInterval(pollTimer);clearTimeout(debounce);clearTimeout(retry);heartbeat=retry=pollTimer=null;try{socket?.close();}catch{}socket=null;}
 function connect(){
   if(stopped)return;
   try{
