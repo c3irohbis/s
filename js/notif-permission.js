@@ -67,7 +67,16 @@ async function _registerFcmToken(uid, fcmMod, swReg) {
     const tokRef = doc(_fcmDb, "users", uid, "private", "fcmToken");
     const snap   = await getDoc(tokRef);
     const saved  = snap.exists() ? snap.data().token : null;
-    if (saved !== token) await setDoc(tokRef, { token, updatedAt: serverTimestamp() }).catch(() => {});
+    if (saved !== token) {
+      await setDoc(tokRef, { token, updatedAt: serverTimestamp() }).catch(() => {});
+      // نفس التوكن يتسجل عند البوابة كمان عشان الإرسال من السيرفر (نايم لحد ما المفتاح يتظبط).
+      try {
+        const idTok = await window.currentUser.getIdToken();
+        await fetch('https://bliss-gateway.cairohbis.workers.dev/v1/push/register', { method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idTok },
+          body: JSON.stringify({ token: token, platform: 'web' }) });
+      } catch (e) { /* البوابة مش متاحة: التوكن محفوظ في Firestore على الأقل */ }
+    }
     if (!_fcmOnMessageBound) {
       _fcmOnMessageBound = true;
       fcmMod.onMessage(_fcmMessaging, (payload) => {
