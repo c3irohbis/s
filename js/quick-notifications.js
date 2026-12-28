@@ -381,6 +381,17 @@ import {
         );
       }
       if (!confirmed) return;
+      // feed mode: علّم على السيرفر الأول وبشكل مستقل — فشل Firestore مايمنعوش.
+      // بنبعت نص createdAt الخام (دقة الميكرو) مش Date، لأن Date بيقطع للميلي.
+      if (_feedMode === "feed" && (item.createdAtIso || item.createdAtMs)) {
+        try {
+          await window.NotificationsAPI.request("mark", {
+            method: "POST",
+            body: { world: (typeof window.currentUserWorldId === "function" ? window.currentUserWorldId() : null),
+                    until: item.createdAtIso || new Date(item.createdAtMs).toISOString() }
+          });
+        } catch (e) { console.error("[QuickNotif] تعذّر تعليم القراءة على السيرفر:", e); }
+      }
       try {
         var uid = window.currentUser && window.currentUser.uid;
         if (uid) {
@@ -391,16 +402,6 @@ import {
           _checkedIds[item.id] = true;
           _rememberHidden(uid, item.id);
           _forgetRemind(uid, item.id); // مخفي نهائي = مايتعرضش تاني من «ذكرني»
-          // feed mode: علّم على السيرفر كمان، عشان الإشعار مايرجعش على أي جهاز تاني
-          if (_feedMode === "feed" && item.createdAtMs) {
-            try {
-              await window.NotificationsAPI.request("mark", {
-                method: "POST",
-                body: { world: (typeof window.currentUserWorldId === "function" ? window.currentUserWorldId() : null),
-                        until: new Date(item.createdAtMs).toISOString() }
-              });
-            } catch (e) { console.error("[QuickNotif] تعذّر تعليم القراءة على السيرفر:", e); }
-          }
         }
       } catch (e) {
         console.error("[QuickNotif] تعذّر حفظ حالة الإخفاء:", e);
@@ -475,7 +476,7 @@ import {
     var id = it.card ? (it.card + ":" + it.id) : it.id;
     if (_seenIds[id]) return;
     if (_hiddenFor(uid)[id]) { _forgetRemind(uid, id); return; }
-    _enqueue({ id: id, title: it.title, body: it.body, createdAtMs: Date.parse(it.createdAt) || 0 });
+    _enqueue({ id: id, title: it.title, body: it.body, createdAtMs: Date.parse(it.createdAt) || 0, createdAtIso: it.createdAt || null });
   }
 
   function _attachFeed(scope, worldId) {
