@@ -391,6 +391,16 @@ import {
           _checkedIds[item.id] = true;
           _rememberHidden(uid, item.id);
           _forgetRemind(uid, item.id); // مخفي نهائي = مايتعرضش تاني من «ذكرني»
+          // feed mode: علّم على السيرفر كمان، عشان الإشعار مايرجعش على أي جهاز تاني
+          if (_feedMode === "feed" && item.createdAtMs) {
+            try {
+              await window.NotificationsAPI.request("mark", {
+                method: "POST",
+                body: { world: (typeof window.currentUserWorldId === "function" ? window.currentUserWorldId() : null),
+                        until: new Date(item.createdAtMs).toISOString() }
+              });
+            } catch (e) { console.error("[QuickNotif] تعذّر تعليم القراءة على السيرفر:", e); }
+          }
         }
       } catch (e) {
         console.error("[QuickNotif] تعذّر حفظ حالة الإخفاء:", e);
@@ -487,9 +497,11 @@ import {
       } catch (e) { console.error("[QuickNotif] فشل الرجوع للمستمع القديم:", e); }
     }
 
+    var _diag = location.search.indexOf("qndiag=1") !== -1;
     function pump() {
       if (!alive) return;
       var slow = setTimeout(function () { fail("timeout"); }, 4000);
+      if (_diag) console.log("[QNDIAG] before since=" + cursor + " seen=" + _seenFor(uid, seenScope));
       window.NotificationsAPI.request("feed", { world: worldId, since: cursor, limit: 10 })
         .then(function (data) {
           clearTimeout(slow);
@@ -506,6 +518,7 @@ import {
             _enqueueFeedItem(it);
           });
           if (data.cursor) cursor = data.cursor;
+          if (_diag) console.log("[QNDIAG] after items=" + (data.items || []).length + " seen=" + _seenFor(uid, seenScope));
           if (first) {
             first = false;
             if (!_seenFor(uid, seenScope)) _rememberSeen(uid, seenScope, Date.now());
