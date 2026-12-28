@@ -13,6 +13,12 @@
 
 (function () {
   "use strict";
+  // أي رابط بيتحط في attribute بيتهرّب الأول: يمنع كسر الـattribute بأي محتوى قديم في القاعدة.
+  function _safeUrl(u) {
+    var v = String(u == null ? "" : u);
+    if (!/^https:\/\//i.test(v)) return "";
+    return v.replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
 
   if (window.__militaryModuleLoaded) return;
   window.__militaryModuleLoaded = true;
@@ -241,7 +247,7 @@
         </div>
 
         <div class="mil-card-actions">
-          <a class="mil-icon-btn" href="${_downloadUrl(m.url)}" title="تحميل"><i class="fa-solid fa-download"></i></a>
+          <a class="mil-icon-btn" href="${_safeUrl(m.url)}" title="تحميل"><i class="fa-solid fa-download"></i></a>
           ${isOwner ? `
             <button class="mil-icon-btn" onclick="window.MilitaryModule._togglePin('${m.id}')" title="${m.pinnedAt ? "إلغاء التثبيت" : "تثبيت"}"><i class="fa-solid fa-thumbtack"></i></button>
             <button class="mil-icon-btn" onclick="window.MilitaryModule._openEditForm('${m.id}')" title="تعديل"><i class="fa-solid fa-pen"></i></button>
@@ -264,11 +270,11 @@
     const holder = document.getElementById(`mil-player-${id}`);
     if (!m || !holder) return;
     if (m.type === "video") {
-      holder.innerHTML = `<video class="mil-inline-media" controls autoplay src="${m.url}"></video>`;
+      holder.innerHTML = `<video class="mil-inline-media" controls autoplay src="${_safeUrl(m.url)}"></video>`;
     } else if (m.type === "audio") {
-      holder.innerHTML = `<audio class="mil-inline-audio" controls autoplay src="${m.url}"></audio>`;
+      holder.innerHTML = `<audio class="mil-inline-audio" controls autoplay src="${_safeUrl(m.url)}"></audio>`;
     } else if (m.type === "pdf") {
-      holder.innerHTML = `<iframe class="mil-inline-pdf" src="${m.url}"></iframe>`;
+      holder.innerHTML = `<iframe class="mil-inline-pdf" src="${_safeUrl(m.url)}"></iframe>`;
     } else {
       window.open(m.url, "_blank", "noopener");
     }

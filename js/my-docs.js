@@ -1,3 +1,4 @@
+function _attrEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 /**
  * ══════════════════════════════════════════
  *   مستنداتي — World-scoped: مواد + عناصر متنوعة لكل عالم (worldId)
@@ -267,7 +268,7 @@
     let body = "";
     if (it.type === "image") {
       body = `
-        <div class="md-item-thumb" onclick="window.open('${it.url}','_blank')"><img src="${it.url}" alt=""></div>
+        <div class="md-item-thumb" onclick="window.open('${_attrEsc(it.url)}','_blank')"><img src="${_attrEsc(it.url)}" alt=""></div>
         ${it.text ? `<div class="md-item-caption">${_esc(it.text)}</div>` : ""}`;
     } else if (it.type === "pdf") {
       body = `
@@ -281,7 +282,7 @@
     } else if (it.type === "voice") {
       body = `
         <div class="md-item-voice">
-          <audio controls src="${it.url}"></audio>
+          <audio controls src="${_attrEsc(it.url)}"></audio>
           <div class="md-item-voice-dur">${_fmtDuration(it.duration)}</div>
         </div>`;
     } else if (it.type === "link") {

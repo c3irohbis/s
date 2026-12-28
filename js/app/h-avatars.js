@@ -1,3 +1,4 @@
+function _attrEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 /* split from js/app-main.js (block H_avatars) — verbatim code; cross-module state writes go through __set_* helpers */
 import { esc } from "./v-profile-cards-picctx.js";
 /* ══════════════════════════════════════════
@@ -141,7 +142,7 @@ function _femaleSVG(size) {
 // Get default avatar HTML based on gender — صورة الطالب/الطالبة الحقيقية (نظام واحد موحّد للمشروع بالكامل)
 function _defaultAvatarHTML(gender, size) {
   const src = gender === "female" ? "images/default-student-female.png" : "images/default-student-male.png";
-  return `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+  return `<img src="${_attrEsc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
 }
 // تعريض الدالة فقط لأن js/dms-page.js و js/mention.js يعملان كموديولات منفصلة (نفس نمط window._chatListBadgesHTML الموجود)
 window._defaultAvatarHTML = _defaultAvatarHTML;
@@ -157,7 +158,7 @@ function setAvatarUI(src, isUrl, gender) {
     if (isUrl === null) {
       el.innerHTML = src; // raw SVG
     } else {
-      el.innerHTML = isUrl ? `<img src="${src}" alt="">` : src;
+      el.innerHTML = isUrl ? `<img src="${_attrEsc(src)}" alt="">` : _attrEsc(src);
     }
     // Apply gender glow class to profile avatar
     if (id === "profileAvatar") {
