@@ -8,6 +8,7 @@ import {handleTuition} from './tuition-routes.js';
 import {handleMyDocs} from './mydocs-routes.js';
 import {handleAttendance} from './attendance-routes.js';
 import {handleNews} from './news-routes.js';
+import {handleNotifications} from './notifications-routes.js';
 import {handleAuthority,drainAuthority} from './authority-routes.js';
 import {handleSignup,handleMailStats} from './signup-routes.js';
 import {handleAI} from './ai-routes.js';
@@ -943,6 +944,7 @@ export default {
       "GET /v1/studyschedule/list":1,"POST /v1/studyschedule/mutate":1,"GET /v1/studyschedule/badge":1,"POST /v1/studyschedule/read":1,
       "GET /v1/attendance/config":1,"POST /v1/attendance/mutate":1,"GET /v1/attendance/records":1,"POST /v1/attendance/record-save":1,"GET /v1/attendance/record-stats":1,"GET /v1/mydocs/list":1,"POST /v1/mydocs/mutate":1,"GET /v1/tuition/list":1,"POST /v1/tuition/mutate":1,"GET /v1/tuition/badge":1,"POST /v1/tuition/read":1,"GET /v1/military/list":1,"POST /v1/military/mutate":1,"GET /v1/military/badge":1,"POST /v1/military/read":1,
       "GET /v1/news/list":1,"POST /v1/news/mutate":1,"GET /v1/news/badge":1,"POST /v1/news/read":1,"GET /v1/news/prefs":1,"POST /v1/news/prefs":1,"GET /v1/news/notifications":1,"POST /v1/news/notifications":1,
+      "GET /v1/notifications/feed":1,"POST /v1/notifications/mark":1,
       "GET /v1/authority":1,"POST /v1/authority":1,
       "GET /v1/content/instructions/badge":1,"POST /v1/content/instructions/read":1,"POST /v1/admin/content/instructions": 1, "POST /v1/media/upload": 1, "GET /v1/config": 1, "GET /v1/content/instructions": 1,
       "POST /v1/ai/chat": 1,
@@ -1014,6 +1016,10 @@ export default {
     if(url.pathname.startsWith('/v1/news/')){
       const response=await handleNews(request,env,user,{enabled:(await readFlags(env)).news==='supabase',rpc:async(name,body)=>{const r=await sb(env,'/rpc/'+name,{method:'POST',body});if(!r.ok)throw Error(typeof r.data?.message==='string'?r.data.message:'news-backend');return r.data;}});
       aiInvalidateOnMutate(request,env,ctx,url,response);
+      const headers=new Headers(response.headers);for(const[k,v]of Object.entries(corsHeaders(request,env)))headers.set(k,v);return new Response(response.body,{status:response.status,headers});
+    }
+    if(url.pathname.startsWith('/v1/notifications/')){
+      const response=await handleNotifications(request,env,user,{rpc:async(name,body)=>{const r=await sb(env,'/rpc/'+name,{method:'POST',body});if(!r.ok)throw Error(typeof r.data?.message==='string'?r.data.message:'notifications-backend');return r.data;}});
       const headers=new Headers(response.headers);for(const[k,v]of Object.entries(corsHeaders(request,env)))headers.set(k,v);return new Response(response.body,{status:response.status,headers});
     }
     if(url.pathname==='/v1/authority') {
