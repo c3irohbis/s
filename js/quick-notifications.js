@@ -375,10 +375,16 @@ import {
     document.getElementById("qnDismissBtn").onclick = async function () {
       var confirmed = true;
       if (window._appConfirm) {
-        confirmed = await window._appConfirm(
-          "إخفاء الإخطار نهائيًا",
-          "لن يظهر لك هذا الإخطار مرة أخرى أبدًا. متأكد؟"
-        );
+        // نافذة التأكيد بتظهر تحت الكارت، فبنخفي الكارت مؤقتًا لحد ما نرجع منها.
+        overlay.style.display = "none";
+        try {
+          confirmed = await window._appConfirm(
+            "إخفاء الإخطار نهائيًا",
+            "لن يظهر لك هذا الإخطار مرة أخرى أبدًا. متأكد؟"
+          );
+        } finally {
+          overlay.style.display = "";
+        }
       }
       if (!confirmed) return;
       // feed mode: علّم على السيرفر الأول وبشكل مستقل — فشل Firestore مايمنعوش.
