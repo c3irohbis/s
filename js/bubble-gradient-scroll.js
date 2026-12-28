@@ -71,8 +71,9 @@
     _bind();
     // #chatMessages ممكن يتعمله render بعد التحميل الأول (فتح شات)،
     // فبنحاول نربط تاني كل شوية لحد ما يبقى موجود
-    setInterval(() => {
+    window.__tickBubble = setInterval(() => {
       if (document.getElementById(CONTAINER_ID)) _bind();
     }, 1000);
   });
 })();
+try{window.addEventListener('bliss-logout',function(){clearInterval(window.__tickReminder);clearInterval(window.__tickBubble)})}catch(e){}

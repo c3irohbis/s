@@ -180,7 +180,7 @@
     if (_dayWatcherStarted) return;
     _dayWatcherStarted = true;
     let lastDate = _todayDateStr();
-    setInterval(function () {
+    window.__tickReminder = setInterval(function () {
       if (_authUid) {
         var _w = (typeof window.activeWorldContext === "function") ? window.activeWorldContext() : null;
         if (_w !== _listeningWorldId) { _stopListening(); _startListening(_gen); }
@@ -222,3 +222,4 @@
 
   _startAuthWatcher();
 })();
+try{window.addEventListener('bliss-logout',function(){clearInterval(window.__tickReminder);clearInterval(window.__tickBubble)})}catch(e){}

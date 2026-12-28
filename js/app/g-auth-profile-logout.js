@@ -90,6 +90,7 @@ async function doLogout() {
   // FCM cleanup
   if (_fcmNotifsUnsub) { try { _fcmNotifsUnsub(); } catch(e){} __set__fcmNotifsUnsub(null); }
   window.qnStopListening?.(); // إيقاف مستمع الإخطار السريع قبل إبطال الجلسة (quick-notifications.js)
+  try { window.dispatchEvent(new Event('bliss-logout')); } catch (_) {}
   await signOut(auth);
   document.getElementById("settingsModal")?.classList.remove("open");
   document.body.style.overflow = "";

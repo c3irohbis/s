@@ -140,13 +140,38 @@
     window.ExpensesModule.close();
   };
 
+  // آخر ١٠٠ مصروف بس (بدل قراءة كل المصاريف)، و«تحميل المزيد» بيجيب اللي بعده.
+  let _more = null;   // آخر مستند اتحمّل — نقطة البداية للصفحة اللي بعدها
+  let _hasMore = false;
+
   async function _loadAll() {
     const uid = _uid();
+    _more = null; _hasMore = false;
     try {
-      const { db, collection, getDocs } = await _fs();
-      const snap = await getDocs(collection(db, "users", uid, "expenses"));
+      const { db, collection, getDocs, query, orderBy, limit } = await _fs();
+      const snap = await getDocs(query(collection(db, "users", uid, "expenses"), orderBy("date", "desc"), limit(100)));
       _all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      _more = snap.docs.length ? snap.docs[snap.docs.length - 1] : null;
+      _hasMore = snap.docs.length === 100;
     } catch (e) { _all = []; }
+    await _loadSettings();
+  }
+  async function _loadMoreExpenses() {
+    if (!_more) return false;
+    const uid = _uid();
+    try {
+      const { db, collection, getDocs, query, orderBy, limit, startAfter } = await _fs();
+      const snap = await getDocs(query(collection(db, "users", uid, "expenses"), orderBy("date", "desc"), startAfter(_more), limit(100)));
+      if (snap.docs.length) {
+        _all = _all.concat(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+        _more = snap.docs[snap.docs.length - 1];
+      }
+      _hasMore = snap.docs.length === 100;
+      return snap.docs.length > 0;
+    } catch (e) { return false; }
+  }
+  async function _loadSettings() {
+    const uid = _uid();
     try {
       const { db, doc, getDoc } = await _fs();
       const s = await getDoc(doc(db, "users", uid, "expensesMeta", "settings"));
@@ -235,6 +260,20 @@
               </div>`).join("")}
           </div>`).join("")}
       </div>`;
+
+    // آخر ١٠٠ مصروف بس — الزرار بيجيب اللي بعده بنفس ترتيب التاريخ.
+    if (_hasMore) {
+      const more = document.createElement('button');
+      more.className = 'tf-btn-cancel';
+      more.style.margin = '10px auto';
+      more.textContent = 'تحميل المزيد';
+      more.onclick = async function () {
+        more.disabled = true;
+        const ok = await _loadMoreExpenses();
+        if (ok) _renderHome(); else more.remove();
+      };
+      body.appendChild(more);
+    }
   }
 
   function _buildCatBars(catTotals) {

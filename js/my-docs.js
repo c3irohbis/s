@@ -359,8 +359,7 @@ function _attrEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, fun
       const savedId = _draftSubject.id;
       await _load();
       if (savedId) window.MyDocsModule._openSubject(savedId);
-    } catch (e) {
-    } finally { _busy = false; }
+    } catch(e){console.warn('[upload]', e);} finally { _busy = false; }
   };
 
   /* ─────────────────────────────────────────
@@ -554,8 +553,7 @@ function _attrEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, fun
       });
       await _load();
       await window.MyDocsModule._openSubject(subjectId);
-    } catch (e) {
-    } finally { _busy = false; }
+    } catch(e){console.warn('[upload]', e);} finally { _busy = false; }
   };
 
   window.MyDocsModule._deleteItem = async function (id) {
@@ -565,7 +563,7 @@ function _attrEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, fun
       await _sql().deleteItem(id, cur ? cur.__revision : null);
       await _load();
       await window.MyDocsModule._setFilter(_filter);
-    } catch (e) {}
+    } catch(e){console.warn('[upload]', e);}
   };
 
   /* ─────────────────────────────────────────
@@ -606,7 +604,7 @@ function _attrEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, fun
           await _sql().archiveSubject(id, cur ? cur.__revision : null);
           await _load();
           window.MyDocsModule._openSubject(id);
-        } catch (e) {}
+        } catch(e){console.warn('[upload]', e);}
       },
     });
   };
@@ -623,7 +621,7 @@ function _attrEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, fun
           await _sql().reopenSubject(id, cur ? cur.__revision : null);
           await _load();
           window.MyDocsModule._openSubject(id);
-        } catch (e) {}
+        } catch(e){console.warn('[upload]', e);}
       },
     });
   };
@@ -668,7 +666,7 @@ function _attrEsc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, fun
     _subjects = []; _items = []; _itemPage = null; _itemPages.clear(); ++_itemGeneration;
     _view = "home"; _tab = "active"; _filter = "all";
     _currentSubjectId = null; _draftSubject = null; _draftItem = null;
-    if (_isRecording && _mediaRecorder) { try { _mediaRecorder.stop(); } catch (e) {} _isRecording = false; }
+    if (_isRecording && _mediaRecorder) { try { _mediaRecorder.stop(); } catch(e){console.warn('[upload]', e);} _isRecording = false; }
     _recStopTimer();
   };
   window._mydocsGuardUser = function (uid) {
