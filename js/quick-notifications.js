@@ -311,7 +311,9 @@ import {
       var docSnap = docs[nid];
       if (!docSnap) continue;
       var d = docSnap.data();
-      _enqueue({ id: nid, title: d.title, body: d.body, mascotImage: d.mascotImage, createdAtMs: _createdAtMs(d) });
+      var _ms = _createdAtMs(d);
+      _enqueue({ id: nid, title: d.title, body: d.body, mascotImage: d.mascotImage, createdAtMs: _ms,
+                 createdAtIso: _ms ? new Date(_ms).toISOString() : null });
     }
   }
 
@@ -389,12 +391,12 @@ import {
       if (!confirmed) return;
       // feed mode: علّم على السيرفر الأول وبشكل مستقل — فشل Firestore مايمنعوش.
       // بنبعت نص createdAt الخام (دقة الميكرو) مش Date، لأن Date بيقطع للميلي.
-      if (_feedMode === "feed" && (item.createdAtIso || item.createdAtMs)) {
+      if (_feedAvailable()) {
         try {
           await window.NotificationsAPI.request("mark", {
             method: "POST",
             body: { world: (typeof window.currentUserWorldId === "function" ? window.currentUserWorldId() : null),
-                    until: item.createdAtIso || new Date(item.createdAtMs).toISOString() }
+                    until: item.createdAtIso || (item.createdAtMs ? new Date(item.createdAtMs).toISOString() : new Date().toISOString()) }
           });
         } catch (e) { console.error("[QuickNotif] تعذّر تعليم القراءة على السيرفر:", e); }
       }
