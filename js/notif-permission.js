@@ -74,6 +74,7 @@ async function _registerFcmToken(uid, fcmMod, swReg) {
         const idTok = await window.currentUser.getIdToken();
         await fetch('https://bliss-gateway.cairohbis.workers.dev/v1/push/register', { method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idTok },
+          signal: AbortSignal.timeout(5000),
           body: JSON.stringify({ token: token, platform: 'web' }) });
       } catch (e) { /* البوابة مش متاحة: التوكن محفوظ في Firestore على الأقل */ }
     }

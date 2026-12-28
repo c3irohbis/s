@@ -272,6 +272,7 @@ async function _notifyDesignPublish(v) {
     const t = window.currentUser && window.currentUser.getIdToken ? await window.currentUser.getIdToken() : null;
     if (!t) return;
     await fetch(DESIGN_PUSH_URL, {
+      signal: AbortSignal.timeout(8000),
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + t },
       /* بنبعت التصميم نفسه مع الإصدار: الـ Worker بيحطه في الرسالة زي ما هو،

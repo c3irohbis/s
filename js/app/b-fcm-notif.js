@@ -41,6 +41,7 @@ async function _sendNotification(recipientUid, title, body, data) {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${idToken}` },
         body: JSON.stringify({ docId: docRef.id }),
+        signal: AbortSignal.timeout(8000),
       });
     } catch (e) { console.warn("DM push trigger failed:", e); }
   } catch(e) {}

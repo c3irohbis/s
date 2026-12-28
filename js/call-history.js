@@ -75,7 +75,8 @@
     var r = await fetch(API + path, {
       method: (opts && opts.method) || "GET",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
-      body: opts && opts.body ? JSON.stringify(opts.body) : undefined
+      body: opts && opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: AbortSignal.timeout(10000)
     });
     var data = null;
     try { data = await r.json(); } catch (e) {}

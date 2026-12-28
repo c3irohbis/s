@@ -50,7 +50,7 @@ const _ucVal = (h) => { const v = (h.get("etag") || "") + "|" + (h.get("last-mod
 
 /* HEAD بدون كاش: النص = بصمة الملف، "" = بلا ترويسات تحقق، null = ملف غير موجود (404...) ، ويرمي عند فشل الشبكة */
 async function _ucHead(u) {
-  const res = await fetch(u, { method: "HEAD", cache: "no-store" });
+  const res = await fetch(u, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(8000) });
   return res.ok ? _ucVal(res.headers) : null;
 }
 
@@ -82,7 +82,7 @@ async function _ucRefresh(u, backups) {
   }
   held.forEach((h) => backups.push({ c: h.c, u, old: h.old.clone() }));
   for (const h of held) await h.c.delete(u);
-  const res = await fetch(u, { cache: "reload" });
+  const res = await fetch(u, { cache: "reload", signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error("refresh " + res.status + " " + u);
   for (const h of held) await h.c.put(u, res.clone());
   for (const h of held) if (!(await h.c.match(u))) throw new Error("verify " + u);

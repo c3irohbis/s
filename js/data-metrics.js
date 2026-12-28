@@ -196,7 +196,7 @@
       if (!user || typeof user.getIdToken !== "function") return;
       var token = await user.getIdToken();
       var r = await fetch("https://" + GW_HOST + "/v1/health", {
-        headers: { Authorization: "Bearer " + token }, cache: "no-store"
+        headers: { Authorization: "Bearer " + token }, cache: "no-store", signal: AbortSignal.timeout(8000)
       });
       var j = await r.json();
       if (j && j.data && j.data.metrics) _workerMetrics = j.data.metrics;
