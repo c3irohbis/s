@@ -141,6 +141,15 @@ async function readFlags(env) {
   return cards;
 }
 
+/* مفتاح تجميد مستقل عن readFlags: التجميد مفعّل فقط عندما تكون القيمة "on" حرفيًا.
+   غياب المفتاح أو قيمته "off" = غير مجمّد. فشل قراءة KV = مجمّد (فشل مقفول). */
+async function adminFrozen(env) {
+  try {
+    const v = await env.FLAGS.get("admin_freeze");
+    return v === "on";
+  } catch (_) { return true; }
+}
+
 /* ═══ المرحلة 2: كارت التعليمات ← Supabase ═══ */
 const INSTR = {
   MAX_ITEMS: 200,            // 2.9: أقصى عناصر المجموعة
@@ -234,13 +243,35 @@ function fsDocToInstruction(doc) {
   return { key, item };
 }
 
-/* بصمة المحتوى بعد توحيد الصيغة (JSON مرتّب المفاتيح) */
-async function contentHash(item) {
-  const norm = JSON.stringify({
-    featureKey: item.featureKey, featureTitle: item.featureTitle,
-    blocks: (item.blocks || []).map(b => ({ t: b.t, v: b.v })),
-  });
-  return sha256hex(norm);
+/* بصمة المحتوى — c2. الشكل القانوني ثابت: blocks ثم featureTitle */
+const DIGEST_ALGO = "c2";
+function canonicalContent(featureTitle, blocks) {
+  const t = (featureTitle == null) ? "" : String(featureTitle);
+  const b = (blocks || []).map(x => ({ t: x.t, v: x.v }));
+  return JSON.stringify({ blocks: b, featureTitle: t });
+}
+async function contentDigest(featureTitle, blocks) {
+  return sha256hex(canonicalContent(featureTitle, blocks));
+}
+/* نسخة Firestore RFC3339 ← (sec, nsec) بدقة كاملة */
+function versionParts(sv) {
+  if (typeof sv !== "string") return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?(Z|[+-]\d{2}:\d{2})$/.exec(sv);
+  if (!m) return null;
+  const Y=+m[1], Mo=+m[2], D=+m[3], H=+m[4], Mi=+m[5], S=+m[6];
+  if (Mo<1||Mo>12||D<1||D>31||H>23||Mi>59||S>59) return null;
+  const ms = Date.UTC(Y, Mo-1, D, H, Mi, S);
+  const dt = new Date(ms);
+  if (dt.getUTCFullYear()!==Y || dt.getUTCMonth()!==Mo-1 || dt.getUTCDate()!==D) return null;
+  let sec = Math.floor(ms / 1000);
+  if (m[8] !== "Z") {
+    const oh=+m[8].slice(1,3), om=+m[8].slice(4,6);
+    if (oh>23 || om>59) return null;
+    const sign = m[8][0] === "-" ? -1 : 1;
+    sec -= sign * (oh * 3600 + om * 60);
+  }
+  const frac = (m[7] || "").padEnd(9, "0");
+  return { sec, nsec: Number(frac) };
 }
 
 /* Supabase PostgREST بمفتاح الخدمة — لا يُستدعى من المتصفح أبدًا */
@@ -268,7 +299,7 @@ async function sb(env, path, opts) {
 }
 
 async function sbGetInstructions(env) {
-  const r = await sb(env, "/instructions?select=feature_key,feature_title,blocks,created_at,updated_at,updated_by,synced_at,source_update_time,content_hash&deleted_at=is.null&order=feature_key.asc&limit=1000");
+  const r = await sb(env, "/instructions?select=feature_key,feature_title,blocks,created_at,updated_at,updated_by,synced_at,content_hash,state_seq,resolved_seq,applied_source_version,applied_source_digest,applied_digest_algo&deleted_at=is.null&order=feature_key.asc&limit=1000");
   if (!r.ok || !Array.isArray(r.data)) return { ok: false, status: r.status };
   return { ok: true, rows: r.data };
 }
@@ -283,21 +314,44 @@ async function sbSetSyncState(env, patch) {
     body: { card_key: "instructions", ...patch },
   });
 }
-async function sbUpsertInstruction(env, key, item, hash) {
-  const r = await sb(env, "/rpc/upsert_instruction", {
+function rpcReason(r) {
+  const code = r.data && r.data.code === "P0001" ? String(r.data.message || "") : "";
+  return code || "supabase_error";
+}
+async function sbUpsertInstructionV2(env, key, item, vp, digest) {
+  const r = await sb(env, "/rpc/upsert_instruction_v2", {
     method: "POST",
     body: {
       p_feature_key: key, p_feature_title: item.featureTitle, p_blocks: item.blocks,
+      p_source_version: item.sourceVersion,
+      p_source_sec: vp ? vp.sec : null, p_source_nsec: vp ? vp.nsec : null,
+      p_source_digest: digest, p_digest_algo: DIGEST_ALGO,
       p_created_at: item.createdAt, p_updated_at: item.updatedAt, p_updated_by: item.updatedBy,
-      p_source_update_time: item.sourceUpdateTime, p_content_hash: hash,
     },
   });
-  if (!r.ok) return { ok: false, status: r.status };
-  return { ok: true, result: typeof r.data === "string" ? r.data : String(r.data) }; // applied | noop | stale_rejected
+  if (!r.ok) return { ok: false, reason: rpcReason(r), status: r.status };
+  return { ok: true, result: typeof r.data === "string" ? r.data : String(r.data) };
 }
-async function sbSoftDelete(env, key) {
-  const r = await sb(env, "/rpc/soft_delete_instruction", { method: "POST", body: { p_feature_key: key } });
-  return { ok: r.ok };
+async function sbAdoptSource(env, key, item, vp, digest, expectedVersion) {
+  const r = await sb(env, "/rpc/adopt_source_v2", {
+    method: "POST",
+    body: {
+      p_feature_key: key, p_feature_title: item.featureTitle, p_blocks: item.blocks,
+      p_expected_source_version: expectedVersion,
+      p_source_sec: vp ? vp.sec : null, p_source_nsec: vp ? vp.nsec : null,
+      p_source_digest: digest, p_digest_algo: DIGEST_ALGO,
+      p_updated_at: item.updatedAt, p_updated_by: item.updatedBy,
+    },
+  });
+  if (!r.ok) return { ok: false, reason: rpcReason(r), status: r.status };
+  return { ok: true, result: typeof r.data === "string" ? r.data : String(r.data) };
+}
+async function sbSoftDeleteV2(env, key, reason) {
+  const r = await sb(env, "/rpc/soft_delete_instruction_v2", {
+    method: "POST", body: { p_feature_key: key, p_reason: reason },
+  });
+  if (!r.ok) return { ok: false, reason: rpcReason(r), status: r.status };
+  return { ok: true, result: typeof r.data === "string" ? r.data : String(r.data) };
 }
 async function sbCountLive(env) {
   const r = await sb(env, "/instructions?select=feature_key&deleted_at=is.null&limit=1000");
@@ -442,18 +496,43 @@ async function bustInstructionsCache() {
 async function syncOne(env, key, token) {
   const got = await fsGetDoc(env, key, token);
   if (got.status === "not_found") {
-    // حذف فقط عند 404 قاطع — حذف ناعم
-    const del = await sbSoftDelete(env, key);
-    if (!del.ok) return { key, action: "delete_failed" };
-    return { key, action: "deleted" };
+    // حذف فقط عند 404 قاطع — حذف ناعم بسبب مصدر
+    const del = await sbSoftDeleteV2(env, key, "source_missing");
+    if (!del.ok) return { key, action: "delete_failed", reason: del.reason };
+    return { key, action: del.result }; // deleted | already_deleted | not_found | owner_ahead
   }
   if (got.status !== "ok") return { key, action: "firestore_error", code: got.code || got.status }; // لا تغيير إطلاقًا
   const parsed = fsDocToInstruction(got.doc);
   if (parsed.error) return { key, action: "invalid_shape", reason: parsed.error };
-  const hash = await contentHash(parsed.item);
-  const up = await sbUpsertInstruction(env, key, parsed.item, hash);
-  if (!up.ok) return { key, action: "supabase_error", code: up.status };
-  return { key, action: up.result }; // applied | noop | stale_rejected
+  const vp = versionParts(parsed.item.sourceVersion);
+  if (!vp) return { key, action: "invalid_version", reason: "bad-source-version" };
+  const digest = await contentDigest(parsed.item.featureTitle, parsed.item.blocks);
+  const up = await sbUpsertInstructionV2(env, key, parsed.item, vp, digest);
+  if (!up.ok) return { key, action: up.reason === "supabase_error" ? "supabase_error" : "rejected", reason: up.reason, code: up.status };
+  return { key, action: up.result };
+}
+
+/* تصنيف نتائج المزامنة: التخطي لا يكسر complete */
+function summarize(results) {
+  const c = { applied:0, noop:0, skipped_owner_ahead:0, rejected_stale:0,
+              deleted:0, deleted_orphan:0, already_deleted:0, not_found:0, unknown:0,
+              invalid_version:0, failed:0 };
+  for (const r of results) {
+    if (r.action === "owner_ahead") c.skipped_owner_ahead++;
+    else if (r.action === "stale_rejected" || r.action === "deleted_rejected"
+             || r.action === "deleted_stale" || r.action === "version_content_conflict"
+             || r.action === "digest_algo_mismatch") c.rejected_stale++;
+    else if (r.action === "deleted" || r.action === "deleted_orphan") c.deleted++;
+    else if (r.action === "already_deleted" || r.action === "skipped_already_deleted") c.already_deleted++;
+    else if (r.action === "skipped_owner_ahead") c.skipped_owner_ahead++;
+    else if (r.action === "invalid_version") c.invalid_version++;
+    else if (r.action === "not_found") c.not_found++;
+    else if (r.action === "unknown") c.unknown++;
+    else if (r.action === "applied") c.applied++;
+    else if (r.action === "noop") c.noop++;
+    else c.failed++;
+  }
+  return c;
 }
 
 /* POST /v1/admin/sync/instructions — المالك فقط */
@@ -474,6 +553,9 @@ async function handleSync(request, env, user) {
     const live = await sbCountLive(env);
     if (list.docs.length === 0 && live !== null && live > 0 && url.searchParams.get("confirm") !== "1")
       return err(request, env, 409, "confirm_required"); // قائمة فارغة وفيه صفوف: أوقف ما لم confirm=1
+    // جرد Supabase أولًا: فشله يمنع أي كتابة جزئية
+    const preRows = await sbGetInstructions(env);
+    if (!preRows.ok) return err(request, env, 502, "supabase_inventory_failed");
     const seen = new Set();
     const results = [];
     for (const d of list.docs) {
@@ -481,23 +563,30 @@ async function handleSync(request, env, user) {
       seen.add(key);
       const parsed = fsDocToInstruction(d);
       if (parsed.error) { results.push({ key, action: "invalid_shape", reason: parsed.error }); continue; }
-      const hash = await contentHash(parsed.item);
-      const up = await sbUpsertInstruction(env, key, parsed.item, hash);
-      results.push({ key, action: up.ok ? up.result : "supabase_error" });
+      const vp = versionParts(parsed.item.sourceVersion);
+      if (!vp) { results.push({ key, action: "invalid_version", reason: "bad-source-version" }); continue; }
+      const digest = await contentDigest(parsed.item.featureTitle, parsed.item.blocks);
+      const up = await sbUpsertInstructionV2(env, key, parsed.item, vp, digest);
+      results.push({ key, action: up.ok ? up.result : (up.reason === "supabase_error" ? "supabase_error" : "rejected"), reason: up.ok ? undefined : up.reason });
     }
     // الأيتام: حذف ناعم فقط بعد اكتمال الترقيم (تحقق أعلاه)
-    const rowsR = await sbGetInstructions(env);
-    if (rowsR.ok) {
+    const rowsR = preRows;
+    {
       for (const row of rowsR.rows) {
         if (!seen.has(row.feature_key)) {
-          const del = await sbSoftDelete(env, row.feature_key);
-          results.push({ key: row.feature_key, action: del.ok ? "deleted_orphan" : "delete_failed" });
+          const del = await sbSoftDeleteV2(env, row.feature_key, "orphan");
+          results.push({ key: row.feature_key,
+            action: del.ok ? (del.result === "deleted" ? "deleted_orphan" : "skipped_" + del.result) : "delete_failed",
+            reason: del.ok ? undefined : del.reason });
         }
       }
     }
-    await sbSetSyncState(env, { expected_count: list.docs.length, last_reconciled_at: new Date().toISOString(), status: "ok" });
+    const summary = summarize(results);
+    const status = summary.failed > 0 ? "failed" : ((summary.skipped_owner_ahead + summary.already_deleted) > 0 ? "ok_with_skips" : "ok");
+    await sbSetSyncState(env, { expected_count: list.docs.length, last_reconciled_at: new Date().toISOString(), status });
     await bustInstructionsCache();
-    return ok(request, env, { results, total: list.docs.length }, { complete: true, count: results.length, version: V, generatedAt: Date.now() });
+    return ok(request, env, { results, total: list.docs.length, summary, status },
+      { complete: summary.failed === 0, count: results.length, version: V, generatedAt: Date.now() });
   }
 
   const key = typeof body.key === "string" ? body.key : null;
@@ -520,22 +609,27 @@ async function compareInstructions(env, token) {
   if (!rowsR.ok) return { ok: false, reason: "supabase_error", code: rowsR.status };
   const sbByKey = new Map(rowsR.rows.map(r => [r.feature_key, r]));
   const fsByKey = new Map();
-  const missing = [], stale = [], orphan = [];
+  const missing = [], stale = [], orphan = [], ownerPending = [], digestPending = [];
   let fsError = null;
   for (const d of list.docs) {
     const key = decodeURIComponent((d.name || "").split("/").pop() || "");
     const parsed = fsDocToInstruction(d);
     if (parsed.error) { fsError = parsed.error; fsByKey.set(key, { error: parsed.error }); continue; }
-    const hash = await contentHash(parsed.item);
-    fsByKey.set(key, { item: parsed.item, hash });
+    const digest = await contentDigest(parsed.item.featureTitle, parsed.item.blocks);
+    const vp = versionParts(parsed.item.sourceVersion);
+    fsByKey.set(key, { item: parsed.item, digest, vp });
     const row = sbByKey.get(key);
     if (!row) { missing.push(key); continue; }
-    if (row.content_hash !== hash) stale.push(key);
+    if (Number(row.state_seq) > Number(row.resolved_seq)) { ownerPending.push(key); continue; }
+    if (row.applied_source_digest == null) { digestPending.push(key); continue; }
+    if (digest !== row.applied_source_digest) stale.push(key);
   }
   for (const row of rowsR.rows) if (!fsByKey.has(row.feature_key)) orphan.push(row.feature_key);
+  if (fsError) return { ok: false, reason: "firestore_shape_error", code: fsError, counts: null };
   return {
-    ok: true, missing, stale, orphan,
-    counts: { firestore: fsByKey.size, supabase: rowsR.rows.length, missing: missing.length, stale: stale.length, orphan: orphan.length },
+    ok: true, missing, stale, orphan, ownerPending, digestPending,
+    counts: { firestore: fsByKey.size, supabase: rowsR.rows.length, missing: missing.length, stale: stale.length,
+              orphan: orphan.length, owner_pending: ownerPending.length, digest_pending: digestPending.length },
     fsError, list, sbRows: rowsR.rows, fsByKey,
   };
 }
@@ -544,7 +638,7 @@ async function compareInstructions(env, token) {
 async function handleReconcile(request, env, user) {
   const cmp = await compareInstructions(env, /^Bearer (.+)$/.exec(request.headers.get("Authorization") || "")[1]);
   if (!cmp.ok) return err(request, env, 502, cmp.reason);
-  return ok(request, env, { missing: cmp.missing, stale: cmp.stale, orphan: cmp.orphan, counts: cmp.counts, fsShapeError: cmp.fsError },
+  return ok(request, env, { missing: cmp.missing, stale: cmp.stale, orphan: cmp.orphan, ownerPending: cmp.ownerPending, digestPending: cmp.digestPending, counts: cmp.counts, fsShapeError: cmp.fsError },
     { complete: true, count: cmp.counts.firestore, version: V, generatedAt: Date.now() });
 }
 
@@ -554,19 +648,57 @@ async function handleReconcileFix(request, env, user) {
   const cmp = await compareInstructions(env, token);
   if (!cmp.ok) return err(request, env, 502, cmp.reason); // صفحة فاشلة = لا حذف إطلاقًا
   const applied = [];
-  for (const key of [...cmp.missing, ...cmp.stale]) {
+  for (const key of [...cmp.missing, ...cmp.stale, ...cmp.digestPending]) {
     const f = cmp.fsByKey.get(key);
     if (!f || f.error) continue;
-    const up = await sbUpsertInstruction(env, key, f.item, f.hash);
-    applied.push({ key, action: up.ok ? up.result : "supabase_error" });
+    if (!f.vp) { applied.push({ key, action: "invalid_version", reason: "bad-source-version" }); continue; }
+    const up = await sbUpsertInstructionV2(env, key, f.item, f.vp, f.digest);
+    applied.push({ key, action: up.ok ? up.result : (up.reason === "supabase_error" ? "supabase_error" : "rejected"), reason: up.ok ? undefined : up.reason });
   }
   for (const key of cmp.orphan) {
-    const del = await sbSoftDelete(env, key);
-    applied.push({ key, action: del.ok ? "deleted_orphan" : "delete_failed" });
+    const del = await sbSoftDeleteV2(env, key, "orphan");
+    applied.push({ key, action: del.ok ? (del.result === "deleted" ? "deleted_orphan" : "skipped_" + del.result) : "delete_failed", reason: del.ok ? undefined : del.reason });
   }
-  await sbSetSyncState(env, { expected_count: cmp.counts.firestore, last_reconciled_at: new Date().toISOString(), status: "ok" });
-  await bustInstructionsCache();
-  return ok(request, env, { applied, before: cmp.counts }, { complete: true, count: applied.length, version: V, generatedAt: Date.now() });
+  const fixSummary = summarize(applied);
+  const fixStatus = fixSummary.failed > 0 ? "failed" : ((fixSummary.skipped_owner_ahead + fixSummary.already_deleted) > 0 ? "ok_with_skips" : "ok");
+  const fixComplete = fixSummary.failed === 0 && fixSummary.invalid_version === 0;
+  const reconciliation = cmp.ok ? "clean" : "unknown";
+  await sbSetSyncState(env, { expected_count: cmp.counts.firestore,
+    ...(fixStatus === "failed" ? {} : { last_reconciled_at: new Date().toISOString() }), status: fixStatus });
+  if (fixStatus !== "failed") await bustInstructionsCache();
+  if (!fixComplete) await bustInstructionsCache();
+  return ok(request, env, { applied, before: cmp.counts, summary: fixSummary, status: fixStatus,
+      reconciliation, complete: fixComplete },
+    { complete: fixComplete, count: applied.length, version: V, generatedAt: Date.now() });
+}
+
+/* POST /v1/admin/content/instructions/apply-source — قرار المالك باعتماد نسخة المصدر */
+async function handleAdoptSource(request, env, user) {
+  const token = /^Bearer (.+)$/.exec(request.headers.get("Authorization") || "")[1];
+  const raw = await request.text();
+  if (raw.length > INSTR.MAX_SYNC_BODY) return err(request, env, 413, "too_large");
+  let body = {};
+  if (raw) { try { body = JSON.parse(raw); } catch (_) { return err(request, env, 400, "bad-json"); } }
+  const key = typeof body.key === "string" ? body.key : null;
+  const expected = typeof body.expected_source_version === "string" ? body.expected_source_version : null;
+  if (!key || !expected) return err(request, env, 400, "missing-fields");
+  const got = await fsGetDoc(env, key, token);
+  if (got.status !== "ok") return err(request, env, 409, "source_unavailable");
+  if ((got.doc.updateTime || "") !== expected) return err(request, env, 409, "source_changed");
+  const parsed = fsDocToInstruction(got.doc);
+  if (parsed.error) return err(request, env, 422, "invalid_shape");
+  const vp = versionParts(parsed.item.sourceVersion);
+  if (!vp) return err(request, env, 422, "invalid_version");
+  const digest = await contentDigest(parsed.item.featureTitle, parsed.item.blocks);
+  const up = await sbAdoptSource(env, key, parsed.item, vp, digest, expected);
+  if (!up.ok) {
+    const known = ["bad-digest-algo","invalid-block","invalid-input","bad-source-timestamp","not_found","not_pending","pending_changed"];
+    if (known.includes(up.reason)) return err(request, env, 422, up.reason);
+    return err(request, env, 502, "supabase_error");
+  }
+  if (up.result === "adopted") await bustInstructionsCache();
+  return ok(request, env, { key, result: up.result },
+    { complete: true, count: up.result === "adopted" ? 1 : 0, version: V, generatedAt: Date.now() });
 }
 
 /* GET /v1/admin/shadow/instructions — مقارنة وتسجيل أعداد فقط في shadow_log */
@@ -899,6 +1031,11 @@ export default {
     if (isAdmin) {
       if (user.sub !== env.OWNER_UID) return err(request, env, 403, "owner-only");
       if (!rateLimit("adm:" + user.sub, 60)) return err(request, env, 429, "rate-limited");
+      if ((await adminFrozen(env)) && ["POST /v1/admin/content/instructions",
+          "POST /v1/admin/sync/instructions", "POST /v1/admin/reconcile/instructions/fix",
+          "POST /v1/admin/content/instructions/apply-source"].includes(routeKey))
+        return err(request, env, 410, "admin_frozen");
+      if (routeKey === "POST /v1/admin/content/instructions/apply-source") return handleAdoptSource(request, env, user);
       if (routeKey === "POST /v1/admin/content/instructions") return handleAuthoritativeInstructionsWrite(request,env,user);
       if (url.pathname.includes("instructions") && ["supabase","supabase-owner"].includes((await readFlags(env)).instructions)) return err(request,env,410,"legacy-instructions-disabled");
       if (routeKey === "POST /v1/admin/sync/instructions") return handleSync(request, env, user);
