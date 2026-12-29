@@ -18,7 +18,7 @@
      import { notifRefresh, notifStatus } from "./js/notif-permission.js";
 ══════════════════════════════════════════ */
 
-import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/2c2a20c2aff3b24fa948675e2859a686692b14360f7749188e0ad1139284f97c/js/firestore-safe.js?v=prefs-1";
+import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/f279189c5b71a2434cbb526d8b2e6e3097981226405c6e117538a9337f51e4d0/js/firestore-safe.js?v=prefs-1";
 
 const FCM_VAPID        = "BJ5GxVU8iTTXGDTCYXAq6og5luBQhgids-35u-R53gpO4LgEjo1NPHWl0rTpcDvJegD7ZIOMLxWA2teAlglt-Ng";
 const ANDROID_PACKAGE  = "com.bariq.app";
@@ -384,4 +384,11 @@ try {
 // نجيب الـ app لو حد حفظه عالميًا (اختياري، مش شرط)
 try {
   if (!window.__firebaseApp && window.firebase && window.firebase.app) window.__firebaseApp = window.firebase.app();
+} catch (e) {}
+
+// ── جسر للإعدادات: حالة الإذن + التفعيل + التحديث من نافذة الإعدادات ──
+try {
+  window.notifStatus = notifStatus;
+  window.notifPrompt = notifPrompt;
+  window.notifRefresh = notifRefresh;
 } catch (e) {}
