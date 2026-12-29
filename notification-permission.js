@@ -18,7 +18,7 @@
      import { notifRefresh, notifStatus } from "./js/notif-permission.js";
 ══════════════════════════════════════════ */
 
-import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/797e5f7bd6f66a507d6796590842c3b1586be5021c967db25ea80e7e93bb6b28/js/firestore-safe.js?v=prefs-1";
+import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/87b753ceb4f96f129823f314b8be35ecdeeffe13299b63cd11b4aa471c141f2e/js/firestore-safe.js?v=prefs-1";
 
 const FCM_VAPID        = "BJ5GxVU8iTTXGDTCYXAq6og5luBQhgids-35u-R53gpO4LgEjo1NPHWl0rTpcDvJegD7ZIOMLxWA2teAlglt-Ng";
 const ANDROID_PACKAGE  = "com.bariq.app";
