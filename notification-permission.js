@@ -18,7 +18,7 @@
      import { notifRefresh, notifStatus } from "./js/notif-permission.js";
 ══════════════════════════════════════════ */
 
-import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/3f85d90ca9ffefdad9cfbb1c60d89838af4b6f0fd731af503f9975f7980139a9/js/firestore-safe.js?v=prefs-1";
+import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/a6c47479358089c4cb11187160582e3babfa72eb9e1bad366920e94344c7d4a6/js/firestore-safe.js?v=prefs-1";
 
 const FCM_VAPID        = "BJ5GxVU8iTTXGDTCYXAq6og5luBQhgids-35u-R53gpO4LgEjo1NPHWl0rTpcDvJegD7ZIOMLxWA2teAlglt-Ng";
 const ANDROID_PACKAGE  = "com.bariq.app";
@@ -296,6 +296,82 @@ document.addEventListener("visibilitychange", () => {
     _closeBanner();
   }
 });
+
+/* ── سطر «حالة الإشعارات» + زر «تحديث» جوه تبويب الإشعارات في الإعدادات ──
+   بيتركّب وقت الحاجة بس (مفيش polling): مراقب DOM على فتح الإعدادات + تغليف
+   switchSettingsTab. الحالة كلها محلية. */
+function _settingsStateText(st) {
+  if (!st.supported) return "المتصفح ده مش بيدعم الإشعارات";
+  if (st.granted) return "مفعّلة على الجهاز ده";
+  if (st.denied) return "مقفولة من إعدادات المتصفح — افتح إعدادات الموقع واسمح بالإشعارات";
+  return "مش مفعّلة — دوس تحديث ووافق على إذن المتصفح";
+}
+
+function _mountSettingsRow() {
+  try {
+    const pn = document.getElementById("spanel-notifications");
+    if (!pn) return;
+    let row = document.getElementById("bisNotifRefreshRow");
+    if (!row) {
+      row = document.createElement("div");
+      row.id = "bisNotifRefreshRow";
+      row.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);direction:rtl";
+      row.innerHTML =
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-weight:700;font-size:13px">حالة الإشعارات</div>' +
+          '<div id="bisNotifState" style="opacity:.8;font-size:12px;line-height:1.6"></div>' +
+        '</div>' +
+        '<button id="bisNotifRefreshBtn" style="background:#c9a227;color:#1a1a1a;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;font-size:12.5px">تحديث</button>';
+      pn.insertBefore(row, pn.firstChild);
+      row.querySelector("#bisNotifRefreshBtn").addEventListener("click", async (ev) => {
+        const b = ev.currentTarget;
+        b.disabled = true;
+        b.textContent = "...";
+        const r = await notifRefresh();
+        const st = (r && r.status) || notifStatus();
+        const label = document.getElementById("bisNotifState");
+        if (label) label.textContent = _settingsStateText(st);
+        b.disabled = false;
+        b.textContent = "تحديث";
+        try {
+          if (r && r.ok) window.toast?.("الإشعارات مفعّلة ✓", "success");
+          else if (r && r.reason === "denied") window.toast?.("الإشعارات مقفولة من إعدادات المتصفح", "error");
+          else if (r && r.reason === "not-granted") window.toast?.("لسه محتاج توافق على إذن المتصفح", "info");
+          else if (r && r.reason === "unsupported") window.toast?.("المتصفح مش بيدعم الإشعارات", "error");
+          else window.toast?.("تعذّر تفعيل الإشعارات — جرّب تاني", "error");
+        } catch (e) {}
+      });
+    }
+    const label = document.getElementById("bisNotifState");
+    if (label) label.textContent = _settingsStateText(notifStatus());
+  } catch (e) {}
+}
+
+function _hookSettings() {
+  try {
+    if (window.__bisNotifSettingsHooked) return;
+    if (typeof window.switchSettingsTab !== "function") return;
+    window.__bisNotifSettingsHooked = true;
+    const orig = window.switchSettingsTab;
+    window.switchSettingsTab = function (tab) {
+      const r = orig.apply(this, arguments);
+      if (tab === "notifications") setTimeout(_mountSettingsRow, 60);
+      return r;
+    };
+  } catch (e) {}
+}
+
+try {
+  const mo = new MutationObserver(() => {
+    _hookSettings();
+    const modal = document.getElementById("settingsModal");
+    if (modal && modal.classList.contains("open")) {
+      const active = document.getElementById("spanel-notifications");
+      if (active && active.classList.contains("active")) _mountSettingsRow();
+    }
+  });
+  if (document.body) mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+} catch (e) {}
 
 // نجيب الـ app لو حد حفظه عالميًا (اختياري، مش شرط)
 try {
