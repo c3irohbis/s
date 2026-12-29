@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/a06a059a0654d7d774a137fec57a6d8d65561acebfaae6b4b8df6add2e8febcf/"/>
+<head><base href="/s/release/ca7e49277a1a853f1a94a5d1123fba7ca63faccc2c0387b76b7119fca8c0ed2c/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=d17bf3cc5fe7",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=d0733d9fbfec",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=a37f182c4329"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=101d01a82891"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -113,7 +113,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="aceadc0d072287502ac19b50fa5a805b1a7ebc9a6cdd7adcb25e6d70f0a7e83f" name="bis-release"/></head>
+<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="ee29aace2b58275a9d2b9d95c7acb371b1cb13380e7294f760c65ea760b79659" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -947,6 +947,27 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 </div>
 </div>
 </div>
+</div><!-- end owner-sections-list (admin) -->
+</div>
+</div>
+<!-- ══════════════════════════════════════════
+     OWNER PANEL
+══════════════════════════════════════════ -->
+<div class="page" id="page-owner">
+<div class="panel-topbar owner-accent">
+<button class="back-btn" id="ownerBackBtn">← رجوع</button>
+<h2><i class="fa-solid fa-crown"></i> لوحة الأونر</h2>
+<span class="role-badge owner" style="font-size:12px">Owner</span>
+</div>
+<div class="panel-body">
+<div class="owner-hero">
+<div class="owner-crown"><i class="fa-solid fa-crown"></i></div>
+<div class="owner-hero-text">
+<h3>Super Admin — Owner</h3>
+<p>تتحكم في كل شيء — المستخدمين، الصلاحيات، والمحتوى</p>
+</div>
+</div>
+<div class="owner-sections-list">
 <!-- ══ قسم — Phase 1/5.1: العالم الحالي (activeWorld — حالة جلسة فقط) ══ -->
 <div class="owner-collapse-item">
 <div class="owner-collapse-header" onclick="ownerToggleSection(this)">
@@ -1274,6 +1295,53 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 </div>
 </div>
 </div>
+</div>
+</div><!-- real end panel-body -->
+</div><!-- end page-owner -->
+<!-- ══════════════════════════════════════════
+     USERS MANAGER MODAL — إدارة المستخدمين
+══════════════════════════════════════════ -->
+<div class="um-backdrop" id="usersManagerModal" style="display:none">
+<div class="um-panel">
+<div class="um-header">
+<button class="um-close-btn" onclick="closeUsersManager()">
+<i class="fa-solid fa-arrow-right"></i>
+</button>
+<div class="um-header-info">
+<div class="um-header-title"><i class="fa-solid fa-users-gear"></i> إدارة المستخدمين</div>
+<div class="um-header-sub" id="umHeaderSub">جاري التحميل...</div>
+</div>
+<button class="um-refresh-btn" onclick="loadOwnerUsers(); loadOwnerStats();" title="تحديث">
+<i class="fa-solid fa-rotate"></i>
+</button>
+</div>
+<div class="um-search-wrap">
+<div class="um-search-inner">
+<i class="fa-solid fa-magnifying-glass um-search-icon"></i>
+<input autocapitalize="off" autocomplete="off" autocorrect="off" class="um-search-inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="ownerSearchInput" placeholder="بحث باسم أو بريد أو معرف..." spellcheck="false"/>
+</div>
+</div>
+<div class="um-body">
+<div id="ownerUsersList"><div class="spinner" style="margin:40px auto;"></div></div>
+</div>
+</div>
+</div>
+<!-- ══════════════════════════════════════════
+     USER CONTEXT MENU
+     يظهر عند الضغط على اسم / صورة أي مستخدم
+══════════════════════════════════════════ -->
+<div class="ucm" id="userContextMenu" role="menu">
+<div class="ucm-item" id="ucmVisitProfile" role="menuitem">
+<i class="fa-solid fa-id-card"></i> زيارة البروفايل
+  </div>
+<div class="ucm-sep"></div>
+<div class="ucm-item" id="ucmSendMsg" role="menuitem">
+<i class="fa-solid fa-paper-plane"></i> إرسال رسالة
+  </div>
+<div class="ucm-sep"></div>
+<div class="ucm-item" id="ucmCopyId" role="menuitem">
+<i class="fa-solid fa-fingerprint"></i> نسخ المعرف
+  </div>
 </div>
 <!-- ══════════════════════════════════════════
      PROFILE VIEW MODAL
@@ -2013,5 +2081,5 @@ function ownerToggleSection(headerEl) {
 <script src="js/why-here-forum.js"></script>
 <script src="js/forum-badges.js?v=count-order-6" type="module"></script>
 <script defer="" src="signup-help/signup-help.js"></script>
-</div></div></div></div><script defer="" src="/s/lazy-sections.js?v=985fcc885cfe"></script></body>
+</div></div><script defer="" src="/s/lazy-sections.js?v=985fcc885cfe"></script></body>
 </html>
