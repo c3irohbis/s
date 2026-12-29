@@ -17,7 +17,7 @@
      initFCM(user.uid, { app, db, getCurrentChatId: () => _currentChatId });
 ══════════════════════════════════════════ */
 
-import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/eea2cfa00dfc96a4dbf367f0dcf32bf710e5427569e88574d049b846df2edc13/js/firestore-safe.js?v=prefs-1";
+import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/0bca52222e649dc6f7cf2b2ffc7063a04f7972eaf49160f970ac1685862c7ee0/js/firestore-safe.js?v=prefs-1";
 
 const FCM_VAPID       = "BJ5GxVU8iTTXGDTCYXAq6og5luBQhgids-35u-R53gpO4LgEjo1NPHWl0rTpcDvJegD7ZIOMLxWA2teAlglt-Ng";
 const ANDROID_PACKAGE = "com.bariq.app";
@@ -60,20 +60,6 @@ export function showForegroundNotif(title, body, data) {
   }
 }
 
-
-// تشخيص مسار التسجيل: بيتبعت للبوابة عشان نشوف سبب فشل التوكن من غير console.
-async function _pushDiag(stage, message) {
-  try {
-    let u = window.currentUser;
-    for (let i = 0; i < 3 && !u; i++) { await new Promise(r => setTimeout(r, 800)); u = window.currentUser; }
-    if (!u) return;
-    const t = await u.getIdToken();
-    await fetch('https://bliss-gateway.cairohbis.workers.dev/v1/push/diag', { method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-      signal: AbortSignal.timeout(4000),
-      body: JSON.stringify({ stage: String(stage || ''), message: String(message || '').slice(0, 200) }) });
-  } catch (_) {}
-}
 async function _registerFcmToken(uid, fcmMod, swReg) {
   try {
     const token = await fcmMod.getToken(_fcmMessaging, { vapidKey: FCM_VAPID, serviceWorkerRegistration: swReg });
@@ -82,32 +68,17 @@ async function _registerFcmToken(uid, fcmMod, swReg) {
     const snap   = await getDoc(tokRef);
     const saved  = snap.exists() ? snap.data().token : null;
     if (saved !== token) await setDoc(tokRef, { token, updatedAt: serverTimestamp() }).catch(() => {});
-    // التسجيل عند البوابة بيتم كل مرة (upsert عندها) — عشان لو الجهاز مسجل قبل كده في Firestore
-    // يفضل السيرفر عارف التوكن برضه.
-    try {
-      const idTok = await window.currentUser.getIdToken();
-      await fetch('https://bliss-gateway.cairohbis.workers.dev/v1/push/register', { method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idTok },
-        signal: AbortSignal.timeout(5000),
-        body: JSON.stringify({ token: token, platform: 'web' }) });
-      _pushDiag('registered', '');
-    } catch (e) { _pushDiag('register-failed', (e && e.message) || 'unknown'); }
     if (!_fcmOnMessageBound) {
       _fcmOnMessageBound = true;
       fcmMod.onMessage(_fcmMessaging, (payload) => {
         const data = payload.data || {};
-        if (data.type === "design") {
-          /* تصميم جديد: بيتطبق من الحمولة نفسها (صفر قراءات) من غير إشعار ظاهر. */
-          try { window.__blissDesignPush && window.__blissDesignPush(data); } catch (e) {}
-          return;
-        }
         if (data.senderUid && data.senderUid === window.currentUser?.uid) return;
         const curChat = _getCurrentChatIdRef ? _getCurrentChatIdRef() : null;
         if (data.chatType === "private" && data.senderUid === curChat) return;
         showForegroundNotif(data.title || "نظام الجامعة", data.body || "", data);
       });
     }
-  } catch (e) { _pushDiag('init-error', (e && (e.code || e.message)) || 'unknown'); }
+  } catch (e) { /* silently ignore token/registration failures */ }
 }
 
 /**
@@ -117,9 +88,8 @@ async function _registerFcmToken(uid, fcmMod, swReg) {
  * - getCurrentChatId: دالة (اختيارية) بترجع آي دي الشات المفتوح حاليًا
  */
 export async function initFCM(uid, { app, db, getCurrentChatId } = {}) {
-  await _pushDiag('init', 'uid=' + String(uid || 'none'));
-  if (!uid) { await _pushDiag('init', 'no-uid'); return; }
-  if (!fcmSupported()) { await _pushDiag('no-support', ''); return; }
+  if (!uid) return;
+  if (!fcmSupported()) return; // silently skip unsupported browsers
   _fcmDb = db;
   _getCurrentChatIdRef = getCurrentChatId || null;
   window.__fcmPermFlowBusy = true;
