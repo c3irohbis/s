@@ -6,7 +6,7 @@ match /databases/{database}/documents {
 // ── دوال مساعدة ──
 function isOwner() {
   return request.auth != null &&
-    request.auth.uid == "wnvQPme3u0NU4VVqvr4DGqvv4KE3";
+    request.auth.uid == "XHFAXG1IhZRPVOzs32dZfpMkykj1";
 }
 function isAdmin() {
   return request.auth != null && (
@@ -42,7 +42,7 @@ match /users/{uid} {
   allow read: if isSignedIn() && (
     request.auth.uid == uid
     || isOwner()
-    || uid == "wnvQPme3u0NU4VVqvr4DGqvv4KE3"
+    || uid == "XHFAXG1IhZRPVOzs32dZfpMkykj1"
     || isAdmin()
     || (resource != null && ('worldId' in resource.data) && resource.data.worldId == myWorldId())
   );
@@ -151,32 +151,6 @@ match /news/{docId} {
   allow delete: if false;
 }
 
-// ── المحاضرات ──
-match /lectures/{docId} {
-  allow read: if isSignedIn() &&
-    ('worldId' in resource.data) &&
-    (isOwner() || resource.data.worldId == myWorldId());
-
-  allow create: if false;
-
-  allow update: if false;
-
-  allow delete: if false;
-}
-
-// ── الامتحانات ──
-match /exams/{docId} {
-  allow read: if isSignedIn() &&
-    ('worldId' in resource.data) &&
-    (isOwner() || resource.data.worldId == myWorldId());
-
-  allow create: if false;
-
-  allow update: if false;
-
-  allow delete: if false;
-}
-
 // ── السكاشن ──
 match /sections/{docId} {
   allow read: if isSignedIn() &&
@@ -224,8 +198,8 @@ match /appSettings/apkPrompt {
 function fcmSafePart(v) {
   return v is string && v.size() > 0 && v.size() <= 128 && v.matches('[A-Za-z0-9_-]+');
 }
-function fcmContentType(t) { return t in ['news','lectures','exams','sections']; }
-function fcmOwnerUid() { return 'wnvQPme3u0NU4VVqvr4DGqvv4KE3'; }
+function fcmContentType(t) { return t in ['news','sections']; }
+function fcmOwnerUid() { return 'XHFAXG1IhZRPVOzs32dZfpMkykj1'; }
 function fcmPeerAllowed(uid) {
   return exists(/databases/$(database)/documents/users/$(uid)) &&
     (isOwner() || uid == fcmOwnerUid() ||
@@ -329,15 +303,15 @@ match /users/{uid}/private/{docId} {
 // ── تفضيلات الإشعارات: حساب المستخدم نفسه فقط ──
 match /users/{uid}/settings/notifPrefs {
   allow read: if isSignedIn() && request.auth.uid == uid;
-  allow create: if isSignedIn() && request.auth.uid == uid && !('news' in request.resource.data) && !('lectures' in request.resource.data) && !('exams' in request.resource.data) && !('sections' in request.resource.data);
-  allow update: if isSignedIn() && request.auth.uid == uid && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['news','lectures','exams','sections']);
-  allow delete: if isSignedIn() && request.auth.uid == uid && !('news' in resource.data) && !('lectures' in resource.data) && !('exams' in resource.data) && !('sections' in resource.data);
+  allow create: if isSignedIn() && request.auth.uid == uid && !('news' in request.resource.data) && !('sections' in request.resource.data);
+  allow update: if isSignedIn() && request.auth.uid == uid && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['news','sections']);
+  allow delete: if isSignedIn() && request.auth.uid == uid && !('news' in resource.data) && !('sections' in resource.data);
 }
 
 // ── آخر وقت فتح كل كارت في المنتدى (نظام عداد غير المقروء) — حساب المستخدم نفسه فقط ──
 match /users/{uid}/cardReads/{cardKey} {
   allow read: if isSignedIn() && request.auth.uid == uid;
-  allow write: if isSignedIn() && request.auth.uid == uid && !(cardKey in ['news','sheetaty','lectures','exams','sections','studyschedule','studySchedule','military','tuition']);
+  allow write: if isSignedIn() && request.auth.uid == uid && !(cardKey in ['news','sheetaty','sections','studyschedule','studySchedule','military','tuition']);
 }
 
 // ── بوابة شارات المنتدى: آخر وقت نشر لكل قسم (forumMeta/{worldId} و forumMeta/_global) ──
@@ -631,8 +605,8 @@ match /activeCalls/{uid} {
 // الآن نفس الصلاحية بالضبط لكل المسارات، عدا users/{uid}/archive/* (أرشيف الحساب)
 // لأن أي allow مطابق يمنح الوصول، ولا يمكن الاستثناء من الـwildcard الشامل إلا بتقسيمه.
 match /{col}/{rest=**} {
-  allow read: if isAdmin() && col != "users" && col != "fcmNotifications" && !(col in ["messages","news","lectures","exams","sections","studySchedule","tuitionFees","subjects","sheets","docSubjects","docItems","attendanceSettings","attendanceSchedules"]);
-  allow write: if isAdmin() && col != "users" && col != "fcmNotifications" && !(col in ["messages","news","lectures","exams","sections","studySchedule","militaryMaterials","tuitionFees","subjects","sheets","docSubjects","docItems","attendanceSettings","attendanceSchedules"])
+  allow read: if isAdmin() && col != "users" && col != "fcmNotifications" && !(col in ["messages","news","sections","studySchedule","tuitionFees","subjects","sheets","docSubjects","docItems","attendanceSettings","attendanceSchedules"]);
+  allow write: if isAdmin() && col != "users" && col != "fcmNotifications" && !(col in ["messages","news","sections","studySchedule","militaryMaterials","tuitionFees","subjects","sheets","docSubjects","docItems","attendanceSettings","attendanceSchedules"])
     && request.path != /databases/$(database)/documents/appSettings/apkPrompt;
 }
 match /users/{uid} {
@@ -644,11 +618,11 @@ match /users/{uid} {
 match /users/{uid}/{sub}/{rest=**} {
   allow read: if isAdmin() && !(sub in ["archive","sheetCompletions"]);
   allow write: if isAdmin() && !(sub in ["archive","sheetCompletions","attendance"])
-    && (sub != 'cardReads' || !(request.path in [/databases/$(database)/documents/users/$(uid)/cardReads/news,/databases/$(database)/documents/users/$(uid)/cardReads/sheetaty,/databases/$(database)/documents/users/$(uid)/cardReads/lectures,/databases/$(database)/documents/users/$(uid)/cardReads/exams,/databases/$(database)/documents/users/$(uid)/cardReads/sections,/databases/$(database)/documents/users/$(uid)/cardReads/studyschedule,/databases/$(database)/documents/users/$(uid)/cardReads/studySchedule,/databases/$(database)/documents/users/$(uid)/cardReads/military,/databases/$(database)/documents/users/$(uid)/cardReads/tuition]))
+    && (sub != 'cardReads' || !(request.path in [/databases/$(database)/documents/users/$(uid)/cardReads/news,/databases/$(database)/documents/users/$(uid)/cardReads/sheetaty,/databases/$(database)/documents/users/$(uid)/cardReads/sections,/databases/$(database)/documents/users/$(uid)/cardReads/studyschedule,/databases/$(database)/documents/users/$(uid)/cardReads/studySchedule,/databases/$(database)/documents/users/$(uid)/cardReads/military,/databases/$(database)/documents/users/$(uid)/cardReads/tuition]))
     && (sub != 'settings' || request.path != /databases/$(database)/documents/users/$(uid)/settings/notifPrefs
-      || (resource == null && !('news' in request.resource.data) && !('lectures' in request.resource.data) && !('exams' in request.resource.data) && !('sections' in request.resource.data))
-      || (resource != null && request.resource != null && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['news','lectures','exams','sections']))
-      || (resource != null && request.resource == null && !('news' in resource.data) && !('lectures' in resource.data) && !('exams' in resource.data) && !('sections' in resource.data)));
+      || (resource == null && !('news' in request.resource.data) && !('sections' in request.resource.data))
+      || (resource != null && request.resource != null && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['news','sections']))
+      || (resource != null && request.resource == null && !('news' in resource.data) && !('sections' in resource.data)));
 }
 
 }
