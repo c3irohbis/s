@@ -42,9 +42,9 @@ const create=(data,world)=>mutate('create',{world,data});
 const update=(id,data,revision,world)=>mutate('update',{world,id,data,revision});
 const remove=(id,revision,world)=>mutate('delete',{world,id,revision});
 /* Badge: counts new rows; marking read uses the server-issued ticket of the list the user actually viewed. */
-let badgeSig=null,badgeGen=0;
-async function refreshBadge(){const c=ctx();if(!enabled()||!c.uid||!c.world||document.hidden)return;const g=badgeGen;try{const d=await request('badge',{world:c.world});const n=ctx();if(g===badgeGen&&n.uid===c.uid&&n.world===c.world)window.dispatchEvent(new CustomEvent('studyschedule-badge',{detail:{uid:c.uid,world:c.world,count:d.count}}))}catch{}}
-async function markViewed(world,uid){const key=uid+'|'+world,t=tokens.get(key);if(!t)return;try{await request('read',{method:'POST',body:{world,viewToken:t}});tokens.delete(key);void refreshBadge()}catch{}}
+let badgeSig=null,badgeGen=0,lastBadge=null;
+async function refreshBadge(){const c=ctx();if(!enabled()||!c.uid||!c.world||document.hidden)return;const g=badgeGen;try{const d=await request('badge',{world:c.world});lastBadge=d.count;const n=ctx();if(g===badgeGen&&n.uid===c.uid&&n.world===c.world)window.dispatchEvent(new CustomEvent('studyschedule-badge',{detail:{uid:c.uid,world:c.world,count:d.count}}))}catch{}}
+async function markViewed(world,uid){if(!lastBadge)return;const key=uid+'|'+world,t=tokens.get(key);if(!t)return;try{await request('read',{method:'POST',body:{world,viewToken:t}});tokens.delete(key);void refreshBadge()}catch{}}
 function syncBadge(){const c=ctx(),sig=enabled()&&c.uid&&c.world?c.uid+'|'+c.world:null;if(sig===badgeSig)return;badgeSig=sig;badgeGen++;window.dispatchEvent(new CustomEvent('studyschedule-badge',{detail:{uid:c.uid,world:c.world,count:0}}));if(sig){subs.add(refreshBadge);stopped=false;connect();void refreshBadge()}else{subs.delete(refreshBadge);if(!subs.size){stopped=true;disconnect()}}}
 function emit(force){if(stopped||document.hidden)return;const wait=force?0:Math.max(0,5000-(Date.now()-lastEmit));if(debounce)return;debounce=setTimeout(()=>{debounce=null;lastEmit=Date.now();for(const f of [...subs]){try{f()}catch{}}},wait)}
 function disconnect(){if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(socket){socket.onclose=null;socket.close();socket=null}if(retry)clearTimeout(retry);retry=null}
@@ -55,7 +55,7 @@ function connect(){if(stopped||document.hidden||socket||!window.currentUser)retu
  ws.onclose=()=>{if(socket!==ws)return;disconnect();if(!stopped&&!document.hidden)retry=setTimeout(connect,10000)};
  ws.onerror=()=>ws.close();
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else{connect();emit();syncBadge()}});window.addEventListener('online',()=>{connect();emit()});
-setInterval(syncBadge,800);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else{connect();emit();syncBadge()}});window.addEventListener('online',()=>{connect();emit();syncBadge()});window.addEventListener('studyschedule-changed',()=>{syncBadge()});
+/* مفيش مؤقت: الشارة بتتزامن مع تغيّر الحساب/العالم وفتح التطبيق بس */
 window.StudyScheduleSQL={enabled,list,subscribe,create,update,remove,markViewed,request};
 })();
