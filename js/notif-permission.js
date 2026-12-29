@@ -117,9 +117,9 @@ async function _registerFcmToken(uid, fcmMod, swReg) {
  * - getCurrentChatId: دالة (اختيارية) بترجع آي دي الشات المفتوح حاليًا
  */
 export async function initFCM(uid, { app, db, getCurrentChatId } = {}) {
-  _pushDiag('init', 'uid=' + String(uid || 'none'));
-  if (!uid) { _pushDiag('init', 'no-uid'); return; }
-  if (!fcmSupported()) { _pushDiag('no-support', ''); return; }
+  await _pushDiag('init', 'uid=' + String(uid || 'none'));
+  if (!uid) { await _pushDiag('init', 'no-uid'); return; }
+  if (!fcmSupported()) { await _pushDiag('no-support', ''); return; }
   _fcmDb = db;
   _getCurrentChatIdRef = getCurrentChatId || null;
   window.__fcmPermFlowBusy = true;
