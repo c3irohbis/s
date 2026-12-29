@@ -60,6 +60,19 @@ export function showForegroundNotif(title, body, data) {
   }
 }
 
+
+// تشخيص مسار التسجيل: بيتبعت للبوابة عشان نشوف سبب فشل التوكن من غير console.
+async function _pushDiag(stage, message) {
+  try {
+    const u = window.currentUser;
+    if (!u) return;
+    const t = await u.getIdToken();
+    await fetch('https://bliss-gateway.cairohbis.workers.dev/v1/push/diag', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+      signal: AbortSignal.timeout(4000),
+      body: JSON.stringify({ stage: String(stage || ''), message: String(message || '').slice(0, 200) }) });
+  } catch (_) {}
+}
 async function _registerFcmToken(uid, fcmMod, swReg) {
   try {
     const token = await fcmMod.getToken(_fcmMessaging, { vapidKey: FCM_VAPID, serviceWorkerRegistration: swReg });
@@ -76,7 +89,8 @@ async function _registerFcmToken(uid, fcmMod, swReg) {
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idTok },
         signal: AbortSignal.timeout(5000),
         body: JSON.stringify({ token: token, platform: 'web' }) });
-    } catch (e) { /* البوابة مش متاحة: التوكن محفوظ في Firestore على الأقل */ }
+      _pushDiag('registered', '');
+    } catch (e) { _pushDiag('register-failed', (e && e.message) || 'unknown'); }
     if (!_fcmOnMessageBound) {
       _fcmOnMessageBound = true;
       fcmMod.onMessage(_fcmMessaging, (payload) => {
@@ -92,7 +106,7 @@ async function _registerFcmToken(uid, fcmMod, swReg) {
         showForegroundNotif(data.title || "نظام الجامعة", data.body || "", data);
       });
     }
-  } catch (e) { /* silently ignore token/registration failures */ }
+  } catch (e) { _pushDiag('token-error', (e && (e.code || e.message)) || 'unknown'); }
 }
 
 /**
@@ -103,7 +117,7 @@ async function _registerFcmToken(uid, fcmMod, swReg) {
  */
 export async function initFCM(uid, { app, db, getCurrentChatId } = {}) {
   if (!uid) return;
-  if (!fcmSupported()) return; // silently skip unsupported browsers
+  if (!fcmSupported()) { _pushDiag('no-support', ''); return; }
   _fcmDb = db;
   _getCurrentChatIdRef = getCurrentChatId || null;
   window.__fcmPermFlowBusy = true;
