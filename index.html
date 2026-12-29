@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/fd875fa5ed8aad4f092877fd1e405c43a3a07a56c3177309fe0de2cac758ce9a/"/>
+<head><base href="/s/release/52e5a322271889e425c1421cf0f850ad206ff650094da0e85092548a29a98e53/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=3aeabdd7d984",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=b5e6305db78f",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=e6c66e17824f"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=203ffb6a9f35"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -113,7 +113,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="93b67e7c8d01945e8542ce9876cdb8f1e7a8522dc462687c2645c1c92c6e857a" name="bis-release"/></head>
+<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="f37cd2d1b7f85d109df2d6ba71752625285b64f1bc5713360b3aeaac63ba54de" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -462,7 +462,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-content-area" id="tab-news-content" style="display:none">
 <button class="forum-back-btn" onclick="closeForumSection('tab-news-content')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <div class="forum-section-hdr"><i class="fa-solid fa-newspaper"></i> اخبار المعهد</div>
-<button class="forum-add-btn" onclick="window.__forumAddToggle('forumNewsForm')" style="display:inline-flex;align-items:center;gap:6px;margin:8px 0;background:#f97316;color:#fff;border:none;border-radius:12px;padding:8px 14px;font-family:inherit;font-size:14px;cursor:pointer" title="نشر خبر" type="button"><i class="fa-solid fa-plus"></i></button>
+<button class="forum-add-btn" onclick="window.__forumAddToggle('forumNewsForm')" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:8px 0;background:var(--t-card2,rgba(255,255,255,.08));color:var(--t-text,#fff);border:1px solid var(--t-border,rgba(255,255,255,.18));border-radius:12px;padding:0;font-size:13px;line-height:1;cursor:pointer" title="نشر خبر" type="button"><i class="fa-solid fa-plus"></i></button>
 <div id="forumNewsForm" style="display:none;padding:10px 0">
 <div class="label">عنوان الخبر *</div>
 <input class="inp" id="newsTitle" placeholder="عنوان الخبر" type="text"/>
@@ -475,7 +475,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-content-area" id="tab-sections-content" style="display:none">
 <button class="forum-back-btn" onclick="closeForumSection('tab-sections-content')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <div class="forum-section-hdr"><i class="fa-solid fa-chalkboard-user"></i> السكاشن</div>
-<button class="forum-add-btn" onclick="window.__forumAddToggle('forumSecForm')" style="display:inline-flex;align-items:center;gap:6px;margin:8px 0;background:#f97316;color:#fff;border:none;border-radius:12px;padding:8px 14px;font-family:inherit;font-size:14px;cursor:pointer" title="إضافة سكشن" type="button"><i class="fa-solid fa-plus"></i></button>
+<button class="forum-add-btn" onclick="window.__forumAddToggle('forumSecForm')" style="display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin:8px 0;background:var(--t-card2,rgba(255,255,255,.08));color:var(--t-text,#fff);border:1px solid var(--t-border,rgba(255,255,255,.18));border-radius:12px;padding:0;font-size:13px;line-height:1;cursor:pointer" title="إضافة سكشن" type="button"><i class="fa-solid fa-plus"></i></button>
 <div id="forumSecForm" style="display:none;padding:10px 0">
 <div class="label">اسم الدكتور / المساعد *</div>
 <input class="inp" id="secName" placeholder="اسم الدكتور" type="text"/>
