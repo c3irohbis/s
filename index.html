@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/7c514c1bcc0ffa1eb45d13aa5c6c2c70e5043160531541be1036e65950d4a138/"/>
+<head><base href="/s/release/7bbdcdd10e3e9f59415cb152012079fbe75d1a16de2a73fd6d15eb998f7eb2de/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=105e5482828d",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=e0ec4891f09b",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=c9902df41be6"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=209750b36edf"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -102,10 +102,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script src="js/lectures-config.js"></script>
 <script defer="" src="js/lectures-client.js"></script>
 <script defer="" src="js/lectures-notifications.js"></script>
-<script src="js/exams-config.js"></script>
-<script defer="" src="js/exams-client.js"></script>
-<script defer="" src="js/exams-feed.js"></script>
-<script defer="" src="js/exams-notifications.js"></script>
 <script src="js/sections-config.js"></script>
 <script defer="" src="js/sections-client.js"></script>
 <script defer="" src="js/sections-feed.js"></script>
@@ -120,7 +116,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="4519dffe40dc954ed2a937ff2a318fadb9b1fa5304cf1ec7f746aa930844dc4e" name="bis-release"/></head>
+<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="785c17823e881229939215a55c9d66790a8d93b4cf2c50120cd9329bf6f4fb19" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -397,11 +393,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-card-title">المحاضرات</div>
 <div class="forum-card-sub">روابط وملفات المحاضرات</div>
 </div>
-<div class="forum-section-card" onclick="openForumSection('tab-exams','tab-exams-content')">
-<div class="forum-card-icon forum-card-icon--exams"><i class="fa-solid fa-calendar-days"></i></div>
-<div class="forum-card-title">الامتحانات</div>
-<div class="forum-card-sub">جدول الامتحانات والمواعيد</div>
-</div>
 <div class="forum-section-card" onclick="openForumSection('tab-sections','tab-sections-content')">
 <div class="forum-card-icon forum-card-icon--sections"><i class="fa-solid fa-chalkboard-user"></i></div>
 <div class="forum-card-title">السكاشن</div>
@@ -529,11 +520,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <!-- Legacy container kept for compatibility -->
 <div id="lecturesList" style="display:none"></div>
 </div>
-<div class="forum-content-area" id="tab-exams-content" style="display:none">
-<button class="forum-back-btn" onclick="closeForumSection('tab-exams-content')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
-<div class="forum-section-hdr"><i class="fa-solid fa-calendar-days"></i> الامتحانات</div>
-<div id="examsList"></div>
-</div>
 <div class="forum-content-area" id="tab-sections-content" style="display:none">
 <button class="forum-back-btn" onclick="closeForumSection('tab-sections-content')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <div class="forum-section-hdr"><i class="fa-solid fa-chalkboard-user"></i> السكاشن</div>
@@ -561,7 +547,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <!-- LECTURES TAB (hidden) -->
 <div class="tab-content" id="tab-lectures" style="display:none!important"></div>
 <!-- EXAMS TAB (hidden) -->
-<div class="tab-content" id="tab-exams" style="display:none!important"></div>
 <!-- SECTIONS TAB (hidden) -->
 <div class="tab-content" id="tab-sections" style="display:none!important"></div>
 <!-- PROFILE TAB -->
@@ -998,33 +983,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="label">وصف مختصر (اختياري)</div>
 <input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="lecDesc" placeholder="وصف المحاضرة" spellcheck="false"/>
 <button class="btn btn-orange" id="addLecBtn"><i class="fa-solid fa-plus"></i> نشر المحاضرة</button>
-</div>
-</div>
-</div>
-</div>
-<!-- ══ قسم 4: الامتحانات ══ -->
-<div class="owner-collapse-item">
-<div class="owner-collapse-header" onclick="ownerToggleSection(this)">
-<div class="owner-collapse-icon-wrap icon-exams"><i class="fa-solid fa-calendar-days"></i></div>
-<div class="owner-collapse-body-text">
-<div class="owner-collapse-title">الامتحانات</div>
-<div class="owner-collapse-sub">إضافة وإدارة جدول الامتحانات</div>
-</div>
-<i class="fa-solid fa-chevron-down owner-collapse-arrow"></i>
-</div>
-<div class="owner-collapse-panel">
-<div class="owner-collapse-inner">
-<div class="panel-sec">
-<div class="panel-sec-title orange"><i class="fa-solid fa-calendar-days"></i> إضافة امتحان</div>
-<div class="label">اسم المادة *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="examSub" placeholder="اسم المادة" spellcheck="false"/>
-<div class="label">التاريخ</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="examDate" placeholder="السبت 15 يونيو" spellcheck="false"/>
-<div class="label">الوقت</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="examTime" placeholder="10 صباحاً" spellcheck="false"/>
-<div class="label">القاعة</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="examRoom" placeholder="القاعة (اختياري)" spellcheck="false"/>
-<button class="btn btn-orange" id="addExamBtn"><i class="fa-solid fa-plus"></i> إضافة الامتحان</button>
 </div>
 </div>
 </div>
@@ -1958,18 +1916,6 @@ function ownerToggleSection(headerEl) {
 <div class="smod-info"><div class="smod-label">المحاضرات</div><div class="smod-desc">تذكيرات وتحديثات المحاضرات</div></div>
 <label class="smod-toggle"><input id="sPref_lectures" onchange="saveNotifPref('lectures',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
-<div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-245-158-11-150)"></div>
-<div class="smod-info"><div class="smod-label">الامتحانات</div><div class="smod-desc">مواعيد الامتحانات والتغييرات</div></div>
-<label class="smod-toggle"><input id="sPref_exams" onchange="saveNotifPref('exams',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
-</div>
-<div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-139-92-246-150)"></div>
-<div class="smod-info"><div class="smod-label">إشعارات الأقسام</div><div class="smod-desc">تحديثات الأقسام الدراسية</div></div>
-<label class="smod-toggle"><input id="sPref_sections" onchange="saveNotifPref('sections',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
-</div>
-<div class="smod-saving" id="smodSaving">جاري الحفظ…</div>
-</div>
 <!-- ── PANEL: PRIVACY ── -->
 <div class="smod-panel" id="spanel-privacy">
 <div class="smod-sec-label"><i class="fa-solid fa-eye"></i> الظهور والخصوصية</div>
@@ -2228,18 +2174,6 @@ function ownerToggleSection(headerEl) {
 <div class="nsm-info"><div class="nsm-label">المحاضرات</div><div class="nsm-desc">تذكيرات وتحديثات المحاضرات</div></div>
 <label class="nsm-toggle"><input id="nsPref_lectures" onchange="saveNotifPref('lectures',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
-<div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-245-158-11-150)"></div>
-<div class="nsm-info"><div class="nsm-label">الامتحانات</div><div class="nsm-desc">مواعيد الامتحانات والتغييرات</div></div>
-<label class="nsm-toggle"><input id="nsPref_exams" onchange="saveNotifPref('exams',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
-</div>
-<div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-139-92-246-150)"></div>
-<div class="nsm-info"><div class="nsm-label">إشعارات الأقسام</div><div class="nsm-desc">تحديثات الأقسام الدراسية</div></div>
-<label class="nsm-toggle"><input id="nsPref_sections" onchange="saveNotifPref('sections',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
-</div>
-<div class="nsm-saving" id="nsmSaving" style="opacity:0">جاري الحفظ…</div>
-</div>
 </div>
 </div>
 <!-- Message Context Menu -->
@@ -2414,5 +2348,5 @@ function ownerToggleSection(headerEl) {
 <script src="js/why-here-forum.js"></script>
 <script src="js/forum-badges.js?v=count-order-6" type="module"></script>
 <script defer="" src="signup-help/signup-help.js"></script>
-<script defer="" src="/s/lazy-sections.js?v=985fcc885cfe"></script></body>
+</div></div><script defer="" src="/s/lazy-sections.js?v=985fcc885cfe"></script></body>
 </html>
