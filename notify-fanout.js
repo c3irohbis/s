@@ -1,5 +1,7 @@
 /* ══════════════════════════════════════════
-   notify-fanout.js — نداء توزيع إشعار كارت واحد (حدث واحد عند الحفظ)
+   notify-fanout.js — مساعدات كلاينت مشتركة:
+   (أ) توزيع إشعار كارت واحد (حدث واحد عند الحفظ)
+   (ب) حقل وقت بسيط (ساعة/دقيقة) بدل <input type="time"> — أضمن على أندرويد
    مشترك بين الكروت اللي بتتكتب من الكلاينت (instructions / lostfound / grades).
    القواعد:
    - بينادى بعد نجاح الحفظ بس (المُنادى مسؤول إنه يحطه في مسار النجاح).
@@ -53,5 +55,45 @@
     } catch (_) {
       return false;
     }
+  };
+
+  /* ── حقل وقت بسيط: قائمتين (ساعة/دقيقة) — لمس فقط، بدون منتقي native ──
+     القيمة المخزنة تفضل HH:MM زي الأصل. */
+  var _H = [], _M = [], _i;
+  for (_i = 0; _i < 24; _i++) _H.push(("0" + _i).slice(-2));
+  for (_i = 0; _i < 60; _i++) _M.push(("0" + _i).slice(-2));
+
+  function _opts(arr, sel) {
+    var s = '<option value=""' + (sel === "" ? " selected" : "") + ">--</option>";
+    for (var i = 0; i < arr.length; i++) {
+      var x = arr[i];
+      s += '<option value="' + x + '"' + (sel === x ? " selected" : "") + ">" + x + "</option>";
+    }
+    return s;
+  }
+
+  /* id: معرّف الحقل | value: HH:MM أو "" | cls: كلاس الحقل الموجود في الموقع | onchange: كود JS بيتنادى بعد الاختيار */
+  window.timeSelectHTML = function (id, value, cls, onchange) {
+    var v = String(value || "").trim();
+    var m = /^(\d{1,2}):(\d{2})$/.exec(v);
+    var h = m ? ("0" + m[1]).slice(-2) : "";
+    var mi = m ? m[2] : "";
+    var c = cls || "ss-select";
+    var oc = onchange ? ' onchange="' + onchange + '"' : "";
+    return '<div class="bis-time2" data-time2="' + id + '" style="display:flex;align-items:center;gap:6px">' +
+      '<select class="' + c + '" data-part="h" aria-label="الساعة" style="flex:1;min-width:0;text-align:center"' + oc + ">" + _opts(_H, h) + "</select>" +
+      '<span style="opacity:.6">:</span>' +
+      '<select class="' + c + '" data-part="m" aria-label="الدقيقة" style="flex:1;min-width:0;text-align:center"' + oc + ">" + _opts(_M, mi) + "</select>" +
+      "</div>";
+  };
+
+  window.timeSelectRead = function (id) {
+    var w = document.querySelector('[data-time2="' + id + '"]');
+    if (!w) return "";
+    var hs = w.querySelector('[data-part="h"]'), ms = w.querySelector('[data-part="m"]');
+    if (!hs || !ms) return "";
+    if (!hs.value) return "";
+    if (!ms.value) ms.value = "00";
+    return hs.value + ":" + ms.value;
   };
 })();
