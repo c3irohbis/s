@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/ca556aea544db596ec7882d2b293cf960ef700645bfe2fdc17267d978239f641/"/>
+<head><base href="/s/release/fd875fa5ed8aad4f092877fd1e405c43a3a07a56c3177309fe0de2cac758ce9a/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=663a2d2193be",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=3aeabdd7d984",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=bb2a52f62c4a"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=e6c66e17824f"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -113,7 +113,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="a674be881e91fe84da0789c239410e420ba948cf282e3c76478fc42acd7ec53d" name="bis-release"/></head>
+<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="93b67e7c8d01945e8542ce9876cdb8f1e7a8522dc462687c2645c1c92c6e857a" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -2069,5 +2069,10 @@ function ownerToggleSection(headerEl) {
 <script src="js/why-here-forum.js"></script>
 <script src="js/forum-badges.js?v=count-order-6" type="module"></script>
 <script defer="" src="signup-help/signup-help.js"></script>
+<script id="bisReparentTopLevel">/* الحوارات والطبقات لازم تكون أبناء مباشرين لـ body — القائمة دي كانت بتتدفن جوه #settingsModal */
+(function(){var IDS=["inAppNotifContainer", "notifSettingsModal", "notifPanelBackdrop", "msgCtxOverlay", "reportModalBackdrop", "fwdBackdrop", "emojiPickerWrap", "grades-app-root", "tuition-hub-root", "tuition-app-root", "expenses-app-root", "study-schedule-app-root", "sheetaty-app-root", "mydocs-app-root", "lost-found-app-root", "military-app-root", "instructions-app-root", "maintenanceOverlay"];
+function fix(){for(var i=0;i<IDS.length;i++){var el=document.getElementById(IDS[i]);if(el&&el.parentNode!==document.body){document.body.appendChild(el);}}}
+fix();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix);})();
+</script>
 <script defer="" src="/s/lazy-sections.js?v=985fcc885cfe"></script></body>
 </html>
