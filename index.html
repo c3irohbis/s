@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/80d3693ae4ff447c5762010f05e66fac209fbeb0059099e2564c6cff6bdf7aee/"/>
+<head><base href="/s/release/5e8b2ca9d6eb82ea56d9f6ca08e2870e8d20187440d444cd429eeb7740c7a163/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=b32c3a86021b",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=11a7ec976b44",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=c4b3bfd9346d"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=46542f94f8c1"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -99,9 +99,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/sheets-client.js"></script>
 <script defer="" src="js/sheets-store.js"></script>
 <script defer="" src="js/sheets-badge.js"></script>
-<script src="js/lectures-config.js"></script>
-<script defer="" src="js/lectures-client.js"></script>
-<script defer="" src="js/lectures-notifications.js"></script>
 <script src="js/sections-config.js"></script>
 <script defer="" src="js/sections-client.js"></script>
 <script defer="" src="js/sections-feed.js"></script>
@@ -116,7 +113,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="a65f3160deb8b354dc8ecb111492e6e45c0d0aec32e7da6cbab025fcdf259882" name="bis-release"/></head>
+<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="a8cdac2b5a988c05f67665d88564acc55f35d442089fc64067874821efe8ed2e" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -375,7 +372,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 </div>
 <div class="card" onclick="goTab('tab-forum')" style="cursor:pointer">
 <div class="card-icon"><i class="fa-solid fa-layer-group"></i></div><div class="card-title">المنتدى</div>
-<div class="card-sub">محاضرات، سكاشن، اخبار</div>
+<div class="card-sub">سكاشن، اخبار</div>
 </div>
 </div>
 </div>
@@ -387,11 +384,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-card-icon forum-card-icon--news"><i class="fa-solid fa-newspaper"></i></div>
 <div class="forum-card-title">اخبار المعهد</div>
 <div class="forum-card-sub">اخر الاخبار والاعلانات الرسمية</div>
-</div>
-<div class="forum-section-card" onclick="openForumSection('tab-lectures','tab-lectures-content')">
-<div class="forum-card-icon forum-card-icon--lectures"><i class="fa-solid fa-book-open"></i></div>
-<div class="forum-card-title">المحاضرات</div>
-<div class="forum-card-sub">روابط وملفات المحاضرات</div>
 </div>
 <div class="forum-section-card" onclick="openForumSection('tab-sections','tab-sections-content')">
 <div class="forum-card-icon forum-card-icon--sections"><i class="fa-solid fa-chalkboard-user"></i></div>
@@ -472,54 +464,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-section-hdr"><i class="fa-solid fa-newspaper"></i> اخبار المعهد</div>
 <div id="newsList"></div>
 </div>
-<div class="forum-content-area" id="tab-lectures-content" style="display:none">
-<button class="forum-back-btn" onclick="closeForumSection('tab-lectures-content')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
-<div class="forum-section-hdr"><i class="fa-solid fa-book-open"></i> مكتبة المحاضرات</div>
-<!-- Library toolbar: search + favourites -->
-<div class="lib-toolbar">
-<div class="lib-search-wrap">
-<i class="fa-solid fa-magnifying-glass lib-search-icon"></i>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="lib-search-inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="libSearchInp" placeholder="بحث في المواد والمحاضرات..." spellcheck="false"/>
-<button class="lib-search-clear" id="libSearchClear" onclick="_libClearSearch()" style="display:none"><i class="fa-solid fa-xmark"></i></button>
-</div>
-<button class="lib-fav-btn" id="libFavBtn" onclick="_libToggleFavView()" title="المفضلة">
-<i class="fa-solid fa-bookmark"></i>
-<span class="lib-fav-count" id="libFavCount" style="display:none">0</span>
-</button>
-</div>
-<!-- Subject grid (library home) -->
-<div class="lib-subject-grid" id="libSubjectGrid"></div>
-<!-- Subject detail view -->
-<div id="libSubjectDetail" style="display:none">
-<div class="lib-detail-header">
-<button class="lib-detail-back" onclick="_libBackToGrid()"><i class="fa-solid fa-arrow-right"></i></button>
-<div class="lib-detail-title-wrap">
-<div class="lib-detail-icon" id="libDetailIcon"></div>
-<div>
-<div class="lib-detail-name" id="libDetailName"></div>
-<div class="lib-detail-count" id="libDetailCount"></div>
-</div>
-</div>
-<button class="lib-fav-subject-btn" id="libFavSubjectBtn" onclick="_libToggleFavSubject()" title="حفظ في المفضلة">
-<i class="fa-solid fa-bookmark"></i>
-</button>
-</div>
-<div class="lib-items-list" id="libItemsList"></div>
-</div>
-<!-- Favourites view -->
-<div id="libFavView" style="display:none">
-<div class="lib-detail-header">
-<button class="lib-detail-back" onclick="_libCloseFavView()"><i class="fa-solid fa-arrow-right"></i></button>
-<div class="lib-detail-title-wrap">
-<div class="lib-detail-icon" style="background:var(--bt-x-201-169-110-150);border-color:var(--bt-accent-x-201-169-110-300);color:var(--gold)"><i class="fa-solid fa-bookmark"></i></div>
-<div><div class="lib-detail-name">المفضلة</div></div>
-</div>
-</div>
-<div class="lib-items-list" id="libFavList"></div>
-</div>
-<!-- Legacy container kept for compatibility -->
-<div id="lecturesList" style="display:none"></div>
-</div>
 <div class="forum-content-area" id="tab-sections-content" style="display:none">
 <button class="forum-back-btn" onclick="closeForumSection('tab-sections-content')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <div class="forum-section-hdr"><i class="fa-solid fa-chalkboard-user"></i> السكاشن</div>
@@ -544,8 +488,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 </div>
 <!-- NEWS TAB (hidden — content moved to forum) -->
 <div class="tab-content" id="tab-news" style="display:none!important"></div>
-<!-- LECTURES TAB (hidden) -->
-<div class="tab-content" id="tab-lectures" style="display:none!important"></div>
 <!-- SECTIONS TAB (hidden) -->
 <div class="tab-content" id="tab-sections" style="display:none!important"></div>
 <!-- PROFILE TAB -->
@@ -935,53 +877,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="panel-sec">
 <div class="panel-sec-title"><i class="fa-solid fa-bullhorn"></i> إرسال إخطار سريع</div>
 <div class="label">عنوان الإخطار *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="adminQnTitleInput" placeholder="مثال: تم تحديد موعد محاضرة مهم غداً" spellcheck="false"/>
+<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="adminQnTitleInput" placeholder="مثال: تم نشر إعلان مهم غداً" spellcheck="false"/>
 <div class="label">نص الإخطار</div>
 <textarea class="inp" id="adminQnBodyInput" placeholder="اكتب نص الإخطار هنا..." rows="3" style="resize:none;line-height:1.5"></textarea>
 <button class="btn" id="adminAddQuickNotifBtn" style="margin-top:10px;"><i class="fa-solid fa-paper-plane"></i> نشر الإخطار</button>
-</div>
-</div>
-</div>
-</div>
-<!-- ══ قسم 3: المحاضرات ══ -->
-<div class="owner-collapse-item">
-<div class="owner-collapse-header" onclick="ownerToggleSection(this)">
-<div class="owner-collapse-icon-wrap icon-lectures"><i class="fa-solid fa-book-open"></i></div>
-<div class="owner-collapse-body-text">
-<div class="owner-collapse-title">المحاضرات</div>
-<div class="owner-collapse-sub">إضافة وإدارة المحاضرات</div>
-</div>
-<i class="fa-solid fa-chevron-down owner-collapse-arrow"></i>
-</div>
-<div class="owner-collapse-panel">
-<div class="owner-collapse-inner">
-<div class="panel-sec">
-<div class="panel-sec-title orange"><i class="fa-solid fa-book-open"></i> إضافة محاضرة</div>
-<div class="label">اسم المادة *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="lecSubject" placeholder="مثال: رياضيات، برمجة، شبكات..." spellcheck="false"/>
-<div class="label">عنوان المحاضرة *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="lecTitle" placeholder="عنوان المحاضرة" spellcheck="false"/>
-<div class="label">نوع المحتوى</div>
-<select class="inp" id="lecType" onchange="_syncLecFields('lec')">
-<option value="link">رابط (URL)</option>
-<option value="pdf">PDF</option>
-<option value="text">نص</option>
-</select>
-<div id="lecFieldLink">
-<div class="label">الرابط *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="lecUrl" placeholder="https://..." spellcheck="false"/>
-</div>
-<div id="lecFieldPdf" style="display:none">
-<div class="label">رابط PDF *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="lecPdf" placeholder="https://..." spellcheck="false"/>
-</div>
-<div id="lecFieldText" style="display:none">
-<div class="label">النص *</div>
-<textarea class="inp" id="lecText" placeholder="اكتب المحتوى هنا..." rows="3" style="resize:none;line-height:1.5"></textarea>
-</div>
-<div class="label">وصف مختصر (اختياري)</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="lecDesc" placeholder="وصف المحاضرة" spellcheck="false"/>
-<button class="btn btn-orange" id="addLecBtn"><i class="fa-solid fa-plus"></i> نشر المحاضرة</button>
 </div>
 </div>
 </div>
@@ -1248,53 +1147,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <option value="global">إخطار عام</option>
 </select>
 <div class="label">عنوان الإخطار *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="qnTitleInput" placeholder="مثال: تم تحديد موعد محاضرة مهم غداً" spellcheck="false"/>
+<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="qnTitleInput" placeholder="مثال: تم نشر إعلان مهم غداً" spellcheck="false"/>
 <div class="label">نص الإخطار</div>
 <textarea class="inp" id="qnBodyInput" placeholder="اكتب نص الإخطار هنا..." rows="3" style="resize:none;line-height:1.5"></textarea>
 <button class="btn" id="oAddQuickNotifBtn" style="margin-top:10px;"><i class="fa-solid fa-paper-plane"></i> نشر الإخطار</button>
-</div>
-</div>
-</div>
-</div>
-<!-- ══ قسم 10: المحاضرات ══ -->
-<div class="owner-collapse-item">
-<div class="owner-collapse-header" onclick="ownerToggleSection(this)">
-<div class="owner-collapse-icon-wrap"><i class="fa-solid fa-book-open"></i></div>
-<div class="owner-collapse-body-text">
-<div class="owner-collapse-title">المحاضرات</div>
-<div class="owner-collapse-sub">إضافة وإدارة المحاضرات</div>
-</div>
-<i class="fa-solid fa-chevron-down owner-collapse-arrow"></i>
-</div>
-<div class="owner-collapse-panel">
-<div class="owner-collapse-inner">
-<div class="panel-sec">
-<div class="panel-sec-title"><i class="fa-solid fa-book-open"></i> إضافة محاضرة</div>
-<div class="label">اسم المادة *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="oLecSubject" placeholder="مثال: رياضيات، برمجة، شبكات..." spellcheck="false"/>
-<div class="label">عنوان *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="oLecTitle" placeholder="عنوان المحاضرة" spellcheck="false"/>
-<div class="label">نوع المحتوى</div>
-<select class="inp" id="oLecType" onchange="_syncLecFields('oLec')">
-<option value="link">رابط (URL)</option>
-<option value="pdf">PDF</option>
-<option value="text">نص</option>
-</select>
-<div id="oLecFieldLink">
-<div class="label">الرابط *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="oLecUrl" placeholder="https://..." spellcheck="false"/>
-</div>
-<div id="oLecFieldPdf" style="display:none">
-<div class="label">رابط PDF *</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="oLecPdf" placeholder="https://..." spellcheck="false"/>
-</div>
-<div id="oLecFieldText" style="display:none">
-<div class="label">النص *</div>
-<textarea class="inp" id="oLecText" placeholder="اكتب المحتوى هنا..." rows="3" style="resize:none;line-height:1.5"></textarea>
-</div>
-<div class="label">وصف (اختياري)</div>
-<input autocapitalize="off" autocomplete="off" autocorrect="off" class="inp" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-lpignore="true" id="oLecDesc" placeholder="وصف مختصر" spellcheck="false"/>
-<button class="btn" id="oAddLecBtn"><i class="fa-solid fa-plus"></i> نشر المحاضرة</button>
 </div>
 </div>
 </div>
@@ -1673,7 +1529,6 @@ function ownerToggleSection(headerEl) {
 <script src="js/draft-messages.js?v=2" type="module"></script>
 <script src="js/change-password.js" type="module"></script>
 <script src="js/report.js" type="module"></script>
-<script src="/s/library-feed.js?v=700c36dd5ec4" type="module"></script>
 <script src="js/poll.js?v=profanity-1" type="module"></script>
 <script src="js/members-list.js?v=browse-pages-5" type="module"></script>
 <script src="js/mention.js?v=scoped-3" type="module"></script>
@@ -1883,11 +1738,6 @@ function ownerToggleSection(headerEl) {
 <label class="smod-toggle"><input id="sPref_news" onchange="saveNotifPref('news',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
 </div>
 <div class="smod-sec-label"><i class="fa-solid fa-graduation-cap"></i> الأكاديمي</div>
-<div class="smod-row">
-<div class="smod-icon" style="background:var(--bt-x-34-197-94-150)"></div>
-<div class="smod-info"><div class="smod-label">المحاضرات</div><div class="smod-desc">تذكيرات وتحديثات المحاضرات</div></div>
-<label class="smod-toggle"><input id="sPref_lectures" onchange="saveNotifPref('lectures',this.checked)" type="checkbox"/><span class="smod-toggle-slider"></span></label>
-</div>
 <!-- ── PANEL: PRIVACY ── -->
 <div class="smod-panel" id="spanel-privacy">
 <div class="smod-sec-label"><i class="fa-solid fa-eye"></i> الظهور والخصوصية</div>
@@ -2141,11 +1991,6 @@ function ownerToggleSection(headerEl) {
 <label class="nsm-toggle"><input id="nsPref_news" onchange="saveNotifPref('news',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
 </div>
 <div class="nsm-section-label">الأكاديمي</div>
-<div class="nsm-row">
-<div class="nsm-icon" style="background:var(--bt-x-34-197-94-150)"></div>
-<div class="nsm-info"><div class="nsm-label">المحاضرات</div><div class="nsm-desc">تذكيرات وتحديثات المحاضرات</div></div>
-<label class="nsm-toggle"><input id="nsPref_lectures" onchange="saveNotifPref('lectures',this.checked)" type="checkbox"/><span class="nsm-toggle-slider"></span></label>
-</div>
 </div>
 </div>
 <!-- Message Context Menu -->
