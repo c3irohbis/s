@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/f279189c5b71a2434cbb526d8b2e6e3097981226405c6e117538a9337f51e4d0/"/>
+<head><base href="/s/release/8648a2c1a160410cb2d8a246e6f8d8fac1663333ba17d3738b0dca87c57b8b57/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -28,10 +28,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
      يستخدم الرابط الحقيقي فعلاً. -->
 <script type="importmap">{
   "imports": {
-    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=d5f80d0cbaca",
+    "./js/app/p-content-loaders-forum.js": "/s/forum-feed.js?v=7d304e87766c",
     "./js/firestore-safe.js": "./js/firestore-safe.js?v=prefs-1",
     "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js": "./js/firestore-safe.js?v=prefs-1",
-    "./js/notif-permission.js": "/s/notification-permission.js?v=789fbd1975b1"
+    "./js/notif-permission.js": "/s/notification-permission.js?v=416b4c5c222d"
   },
   "scopes": {
     "./js/firestore-safe.js?v=prefs-1": {
@@ -113,7 +113,7 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <script defer="" src="js/mydocs-client.js"></script>
 <script src="js/attendance-config.js"></script>
 <script defer="" src="js/attendance-client.js"></script>
-<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="970177c72141cdf7493e9ef24af5ab476b58487c207a4f19175ce9a18f114fc2" name="bis-release"/></head>
+<script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><script defer="" src="/s/notify-fanout.js?v=97c60eb62821"></script><meta content="ac2b9aa4ef821953c42122b037f17a5c11cc9c0a0ae08896d2f8ece53c9ac3dc" name="bis-release"/></head>
 <body>
 <!-- ══ شاشة التحميل الحديثة (Splash Screen) — أول حاجة في body، عشان تظهر
      فورًا فوق أي محتوى تاني وهو لسه بيتحمل، بدل شاشة بدائية منفصلة ══ -->
@@ -1387,23 +1387,6 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 ══════════════════════════════════════════ -->
 <script>
 /* ── Owner Panel Collapsible Sections ── */
-window.__notifRenderState = function(force){
-  var txt = document.getElementById("notifDeviceStateTxt");
-  var btn = document.getElementById("notifEnableDeviceBtn");
-  if (!txt) return;
-  var st = (typeof window.notifStatus === "function") ? window.notifStatus() : null;
-  var perm = st ? st.permission : "unsupported";
-  var label = perm === "granted" ? "مفعّلة على الجهاز" : perm === "denied" ? "مرفوضة — افتح إعدادات المتصفح/التطبيق وفعّلها" : perm === "default" ? "لسه مش مفعّلة" : "المتصفح مش بيدعم الإشعارات";
-  txt.textContent = label;
-  if (btn) btn.style.display = (st && st.canAsk) ? "inline-flex" : "none";
-  if (force && typeof window.notifRefresh === "function") { try { window.notifRefresh(); } catch (e) {} }
-};
-window.__notifEnableDevice = async function(){
-  try {
-    if (typeof window.notifPrompt === "function") await window.notifPrompt();
-    window.__notifRenderState();
-  } catch (e) { window.toast && window.toast("تعذر تفعيل الإشعارات","error"); }
-};
 window.__forumAddToggle = function(id){
   if (typeof window.isAdmin === "function" && !window.isAdmin()) { window.toast && window.toast("ليس لديك صلاحية","error"); return; }
   var el = document.getElementById(id);
@@ -1525,7 +1508,7 @@ function ownerToggleSection(headerEl) {
 </div>
 <i class="fa-solid fa-chevron-left smod-row-arrow"></i>
 </div>
-<div class="smod-row" onclick="switchSettingsTab('notifications');window.__notifRenderState&amp;&amp;window.__notifRenderState()">
+<div class="smod-row" onclick="switchSettingsTab('notifications')">
 <div class="smod-icon" style="background:var(--bt-x-239-68-68-150)"><i class="fa-solid fa-bell" style="color:var(--danger)"></i></div>
 <div class="smod-info">
 <div class="smod-label">الإشعارات</div>
@@ -1625,12 +1608,6 @@ function ownerToggleSection(headerEl) {
 </div>
 <!-- ── PANEL: NOTIFICATIONS ── -->
 <div class="smod-panel" id="spanel-notifications">
-<div class="smod-row" style="align-items:center">
-<div class="smod-icon" style="background:var(--bt-x-249-115-22-160)"><i class="fa-solid fa-mobile-screen"></i></div>
-<div class="smod-info"><div class="smod-label">حالة الإشعارات على الجهاز</div><div class="smod-desc" id="notifDeviceStateTxt">بيتم الفحص…</div></div>
-<button class="btn btn-sm" id="notifEnableDeviceBtn" onclick="window.__notifEnableDevice()" style="display:none">تفعيل</button>
-<button class="btn btn-sm btn-dark" onclick="window.__notifRenderState(true)" style="margin-inline-start:6px" title="تحديث الحالة"><i class="fa-solid fa-rotate"></i> تحديث</button>
-</div>
 <div class="smod-actions">
 <button class="smod-action-btn enable" onclick="notifSetAll(true)"><i class="fa-solid fa-bell"></i> تفعيل الكل</button>
 <button class="smod-action-btn disable" onclick="notifSetAll(false)"><i class="fa-solid fa-bell-slash"></i> إيقاف الكل</button>
