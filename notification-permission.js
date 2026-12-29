@@ -18,7 +18,7 @@
      import { notifRefresh, notifStatus } from "./js/notif-permission.js";
 ══════════════════════════════════════════ */
 
-import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/c51369a31b795c31561146e2c606859265f3f50d1f71f514bb894dc7bc767823/js/firestore-safe.js?v=prefs-1";
+import { doc, getDoc, setDoc, serverTimestamp } from "/s/release/c06707d011845d6114df42f1fb12269576a560f70eca631bd37292821114413c/js/firestore-safe.js?v=prefs-1";
 
 const FCM_VAPID        = "BJ5GxVU8iTTXGDTCYXAq6og5luBQhgids-35u-R53gpO4LgEjo1NPHWl0rTpcDvJegD7ZIOMLxWA2teAlglt-Ng";
 const ANDROID_PACKAGE  = "com.bariq.app";
@@ -343,7 +343,10 @@ function _mountSettingsRow() {
       });
     }
     const label = document.getElementById("bisNotifState");
-    if (label) label.textContent = _settingsStateText(notifStatus());
+    if (label) {
+      const txt = _settingsStateText(notifStatus());
+      if (label.textContent !== txt) label.textContent = txt;
+    }
   } catch (e) {}
 }
 
@@ -361,16 +364,21 @@ function _hookSettings() {
   } catch (e) {}
 }
 
+/* ⚠️ حادثة 219: كان فيه MutationObserver على body كله بيراقب childList+class،
+   و_mountSettingsRow بتكتب textContent → mutation جديدة → observer يشتغل تاني → حلقة
+   لا نهائية تجمّد الصفحة عند فتح تبويب الإشعارات.
+   الحل: مفيش observers خالص. محاولة واحدة عند load + محاولة تأجيل واحدة بس (بحد زمني). */
+function _hookSettingsOnce(attempt) {
+  try {
+    if (window.__bisNotifSettingsHooked) return;
+    if (typeof window.switchSettingsTab === "function") { _hookSettings(); return; }
+  } catch (e) {}
+  if (attempt >= 1) return; // محاولة واحدة إضافية كحد أقصى — مفيش إعادة لا نهائية
+  setTimeout(() => _hookSettingsOnce(attempt + 1), 1500);
+}
 try {
-  const mo = new MutationObserver(() => {
-    _hookSettings();
-    const modal = document.getElementById("settingsModal");
-    if (modal && modal.classList.contains("open")) {
-      const active = document.getElementById("spanel-notifications");
-      if (active && active.classList.contains("active")) _mountSettingsRow();
-    }
-  });
-  if (document.body) mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  if (document.readyState === "complete") _hookSettingsOnce(0);
+  else window.addEventListener("load", () => _hookSettingsOnce(0), { once: true });
 } catch (e) {}
 
 // نجيب الـ app لو حد حفظه عالميًا (اختياري، مش شرط)
