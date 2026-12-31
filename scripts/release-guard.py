@@ -30,6 +30,16 @@ META_TAG_RE = re.compile(r'<meta[^>]+name=["\']bis-release["\'][^>]*>', re.IGNOR
 META_CONTENT_RE = re.compile(r'content=["\']([a-f0-9]{64})["\']', re.IGNORECASE)
 TEXT_SUFFIXES = {".js", ".html", ".css", ".json"}
 RELEASE_DIR = "release"
+# Root modules the entry page loads by absolute path (/s/<name>). These are the
+# ones a generation split actually breaks; other root copies are not loaded by
+# the page (the base href sends every relative import into release/<gen>/).
+ROOT_ENTRY_MODULES = {
+    "direct-entry-bridge.js",
+    "forum-feed.js",
+    "lazy-sections.js",
+    "library-feed.js",
+    "notification-permission.js",
+}
 
 
 def _root_text_files(build):
@@ -149,9 +159,9 @@ def check_root_release_sync(build, generation):
     problems = []
     release_dir = build / RELEASE_DIR / generation
     for path, rel in _root_text_files(build):
-        if rel == "index.html":
-            # The builder rewrites the root entry (importmap, root module script
-            # tags), so it is expected to differ from the pristine release copy.
+        if rel not in ROOT_ENTRY_MODULES:
+            # Only the root entry modules are loaded from /s/. Other root copies
+            # are not on the page's module graph, so a difference is not a split.
             continue
         twin = release_dir / rel
         if not twin.is_file():
