@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/bf9537aff6ed7e92532174fc6510b1f472e7da7878c2474ea0800b8f35bd0032/"/>
+<head><base href="/s/release/0bba46c69a06771fd2a5ef9ee3f70cb4102567141149f343c9d46f1656e8becc/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -556,6 +556,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-content-area" id="tab-study-schedule-content" style="display:none">
 <button class="forum-back-btn" onclick="window.StudyScheduleModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <div id="study-schedule-app-root"></div>
+</div>
+<div class="forum-content-area" id="tab-sheetaty-content" style="display:none">
+<button class="forum-back-btn" onclick="window.SheetatyModule._back()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+<div id="sheetaty-app-root"></div>
 </div>
 <div class="forum-content-area" id="tab-instructions-content" style="display:none">
 <button class="forum-back-btn" onclick="window.InstructionsModule._back()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
@@ -2100,7 +2104,7 @@ function ownerToggleSection(headerEl) {
      حاوية مستقلة + تحميل الوحدة
 ══════════════════════════════════════════ -->
 <div aria-label="درجاتي" id="grades-app-root" role="dialog"></div>
-<div aria-label="شيتاتي" id="sheetaty-app-root" role="dialog"></div>
+
 <script defer="" src="grades/grades.js"></script>
 <!-- ══════════════════════════════════════════
      LOST & FOUND MODULE — راحت فين؟
