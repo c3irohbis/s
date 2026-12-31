@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/196b57f9f75ecd63b33124eb5f7a1188112cf7b0edf75e7e1fe712a5b98c2ad8/"/>
+<head><base href="/s/release/7947182c17054359eecb5b7cd00e041d708cabda182b83c5f355c65a380996af/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -504,6 +504,58 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-content-area" id="tab-mydocs-content" style="display:none">
 <button class="forum-back-btn" onclick="window.MyDocsModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <div id="mydocs-app-root"></div>
+</div>
+<script>
+/* ══════════════════════════════════════════
+   SectionShell — نافذة قسم جوّه تاب المنتدى، بنفس نمط «الحضور والغياب»:
+   القسم بياخد مكان اللاندنج تحت الشريط العلوي، زر رجوع واحد،
+   وضغطة واحدة على رجوع الهاتف بتقفل القسم (خطوة nav واحدة).
+   كل كارت بيتوصّل بيه بسطرين: SectionShell.open/close.
+   ══════════════════════════════════════════ */
+(function () {
+  "use strict";
+  if (window.SectionShell) return;
+  function eachSibling(host, fn) {
+    const parent = host && host.parentElement;
+    if (!parent) return;
+    Array.prototype.forEach.call(parent.children, fn);
+  }
+  window.SectionShell = {
+    open(sectionId, rootId) {
+      const host = document.getElementById(sectionId);
+      if (!host) return false;
+      try { window.showPage && window.showPage("page-home"); window.goTab && window.goTab("tab-forum"); } catch (e) {}
+      // بعد الرسم: نخفي كل أشقاء القسم (اللاندنج وباقي الأقسام) عشان القسم ياخد مكانهم
+      eachSibling(host, function (el) {
+        if (el === host) return;
+        if (!("secPrevDisplay" in el.dataset)) el.dataset.secPrevDisplay = el.style.display || "";
+        el.style.display = "none";
+      });
+      const root = rootId ? document.getElementById(rootId) : null;
+      if (root && root.parentElement !== host) host.appendChild(root);
+      host.style.display = "";
+      if (root) root.style.display = "block";
+      return true;
+    },
+    close(sectionId, rootId) {
+      if (window._navGoBackIfMatches && window._navGoBackIfMatches("forum:" + sectionId)) return;
+      const host = document.getElementById(sectionId);
+      if (!host) return;
+      eachSibling(host, function (el) {
+        if (el === host) return;
+        el.style.display = el.dataset.secPrevDisplay || "";
+        delete el.dataset.secPrevDisplay;
+      });
+      host.style.display = "none";
+      const root = rootId ? document.getElementById(rootId) : null;
+      if (root) { root.style.display = "none"; root.innerHTML = ""; }
+    }
+  };
+})();
+</script>
+<div class="forum-content-area" id="tab-study-schedule-content" style="display:none">
+<button class="forum-back-btn" onclick="window.StudyScheduleModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+<div id="study-schedule-app-root"></div>
 </div>
 <div class="forum-content-area why-here-overlay" id="tab-whyhere-content" style="display:none">
 <button class="forum-back-btn why-here-back-btn" onclick="closeForumSection('tab-whyhere-content')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
@@ -2031,7 +2083,6 @@ function ownerToggleSection(headerEl) {
 <div aria-label="مصروفاتي" id="tuition-hub-root" role="dialog"></div>
 <div aria-label="مصروفات السنة الدراسية" id="tuition-app-root" role="dialog"></div>
 <div aria-label="احسب فلوسك ومواصلاتك" id="expenses-app-root" role="dialog"></div>
-<div aria-label="الجدول الدراسي" id="study-schedule-app-root" role="dialog"></div>
 <div aria-label="شيتاتي" id="sheetaty-app-root" role="dialog"></div>
 <script defer="" src="grades/grades.js"></script>
 <!-- ══════════════════════════════════════════
