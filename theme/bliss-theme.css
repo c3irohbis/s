@@ -2398,12 +2398,16 @@ html.theme-light #tab-profile .pic-value,
 html.theme-light #tab-profile .prof-quick-row button{
   color: #1b2433 !important;
 }
+/* شيت الإعدادات بيطلع زجاج غامق حتى في الوضع الفاتح، فالحبر الغامق كان بيختفي.
+   بنستخدم نفس توكنات الموقع الفاتح الثلجي المستخدمة في باقي الشاشات الغامقة. */
 html.theme-light #settingsSheet .smod-label,
-html.theme-light #settingsSheet .smod-desc,
 html.theme-light #settingsSheet .smod-sec-label,
 html.theme-light #settingsSheet .smod-tabs button,
 html.theme-light #settingsSheet .smod-tabs *{
-  color: #1b2433 !important;
+  color: #e8edf5 !important;
+}
+html.theme-light #settingsSheet .smod-desc{
+  color: #d0dff0 !important;
 }
 /* اسم البروفايل كان نص متدرّج (gradient + text-fill شفاف)، فكان بيطلع باهت في الفاتح.
    هنا في الفاتح بس بقى حبر غامق صريح عشان يبان على الزجاج الفاتح. */
