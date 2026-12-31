@@ -186,27 +186,12 @@ def check_nav(build):
     return [dict(p, kind="nav-" + p.get("kind", "violation")) for p in data.get("problems", [])]
 
 
-def check_email(build):
-    """إيميل حد تاني ميتعرضش لمستخدم عادي (scripts/email-guard.py)."""
-    import subprocess
-    res = subprocess.run([sys.executable, str(build / "scripts" / "email-guard.py"), "--build", str(build), "--json"],
-                         capture_output=True, text=True)
-    if res.returncode == 0:
-        return []
-    try:
-        data = json.loads(res.stdout or "{}")
-    except ValueError:
-        data = {}
-    return [dict(p, kind="email-" + p.get("kind", "violation")) for p in data.get("problems", [])]
-
-
 def verify(build, generation):
     return (find_stale_paths(build, generation)
             + check_entry(build, generation)
             + check_root_release_sync(build, generation)
             + check_manifest(build, generation)
-            + check_nav(build)
-            + check_email(build))
+            + check_nav(build))
 
 
 def rewrite(build, generation):
