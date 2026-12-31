@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/1f95003a6fca2bb89a47cb2d64e46ee9f2429aedb842e20cf56adb247252b77c/"/>
+<head><base href="/s/release/fe53573e4114e160e690f1cf2ce0e8a2f51a50bd817b544640600b307ade3068/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -556,6 +556,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-content-area" id="tab-study-schedule-content" style="display:none">
 <button class="forum-back-btn" onclick="window.StudyScheduleModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <div id="study-schedule-app-root"></div>
+</div>
+<div class="forum-content-area" id="tab-grades-content" style="display:none">
+<button class="forum-back-btn" onclick="window.GradesModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+<div id="grades-app-root"></div>
 </div>
 <div class="forum-content-area" id="tab-sheetaty-content" style="display:none">
 <button class="forum-back-btn" onclick="window.SheetatyModule._back()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
@@ -2103,7 +2107,7 @@ function ownerToggleSection(headerEl) {
      GRADES MODULE — درجاتي
      حاوية مستقلة + تحميل الوحدة
 ══════════════════════════════════════════ -->
-<div aria-label="درجاتي" id="grades-app-root" role="dialog"></div>
+
 
 <script defer="" src="grades/grades.js"></script>
 <!-- ══════════════════════════════════════════
