@@ -511,7 +511,8 @@
 
   window.StudyScheduleModule._delete = async function (id) {
     if (!_isAdmin()) return;
-    if (!window.confirm("حذف هذه المحاضرة نهائيًا؟")) return;
+    var _ok = window.confirmDelete ? await window.confirmDelete("هذه المحاضرة") : window.confirm("حذف هذه المحاضرة نهائيًا؟");
+    if (!_ok) return;
     // ✅ World Isolation: فحص ملكية العالم قبل الحذف — نفس منطق deleteItem بباقي الميزات. الأونر معفى.
     if (!(window.isOwner && window.isOwner())) {
       const l = _lectures.find((x) => x.id === id);

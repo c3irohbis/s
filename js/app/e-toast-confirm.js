@@ -41,4 +41,11 @@ document.getElementById("modalCancel").addEventListener("click", () => {
 // تعريض باسم آمن (مش window.confirm) عشان محدش يتصادم مع confirm() الأصلية بتاعة المتصفح
 window._appConfirm = confirm;
 
+
+/* تأكيد الحذف الموحّد — Omar: الحذف نهائي، والحماية الوحيدة هي تأكيد قبل التنفيذ.
+   نفس المكوّن ونفس الصياغة في كل مكان في الموقع. */
+window.confirmDelete = function (what) {
+  return confirm("تأكيد الحذف", "هل أنت متأكد من حذف " + (what || "هذا العنصر") + "؟ لا يمكن التراجع.");
+};
+
 export { confirm };

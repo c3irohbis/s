@@ -257,6 +257,8 @@
   };
 
   window._npDeleteItem = async function(id) {
+    var _ok = window.confirmDelete ? await window.confirmDelete("هذا الإشعار") : window.confirm("حذف هذا الإشعار؟");
+    if (!_ok) return;
     const n=_notifs.find(x=>x.id===id);if(n?._news&&!await _newsAction(n,'dismiss'))return;if(n?._lec&&!await _lecAction(n,'dismiss'))return;if(n?._exm&&!await _exmAction(n,'dismiss'))return;if(n?._sec&&!await _secAction(n,'dismiss'))return;
     _notifs = _notifs.filter(x => x.id !== id);
     _npSave();

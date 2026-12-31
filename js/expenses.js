@@ -400,7 +400,8 @@
   };
 
   window.ExpensesModule._delete = async function (id) {
-    if (!window.confirm("حذف هذا المصروف؟")) return;
+    var _ok = window.confirmDelete ? await window.confirmDelete("هذا المصروف") : window.confirm("حذف هذا المصروف؟");
+    if (!_ok) return;
     const uid = _uid();
     try {
       const { db, doc, deleteDoc } = await _fs();

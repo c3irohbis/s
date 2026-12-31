@@ -498,6 +498,8 @@
     } finally { _busy = false; }
   };
   window.SheetatyModule._deleteSheet = async function (id) {
+    var _ok = window.confirmDelete ? await window.confirmDelete("هذه الشيتة") : window.confirm("حذف هذه الشيتة نهائيًا؟");
+    if (!_ok) return;
     if (!_isAdmin() || !_currentSubjectId) return;
     try {
       if(_sql()){
