@@ -108,6 +108,13 @@
     "tuition-app-root": { openClass: "tuition-open", close: () => window.TuitionModule?.close?.() },
     "tuition-hub-root": { openClass: "tuition-hub-open", close: () => window.MyExpensesHub?.close?.() },
     "expenses-app-root": { openClass: "expenses-open", close: () => window.ExpensesModule?.close?.() },
+    /* أُضيفت في دفعة الثيم: كل طبقة تفتح كشاشة كاملة لازم تكون مسجّلة هنا
+       حتى يشتغل زر الرجوع في الهاتف عليها (سطر واحد لكل طبقة). */
+    "notifPanelBackdrop":   { openClass: "np-open",     close: () => window.closeNotifPanel?.() },
+    "notifSettingsModal":   { openClass: "open",        close: () => document.getElementById("notifSettingsModal")?.classList.remove("open") },
+    "usersManagerModal":    { openClass: "__style",     detect: (el) => el.style.display === "block", close: () => window.closeUsersManager?.() },
+    "mydocs-app-root":      { openClass: "md-open",     close: () => window.MyDocsModule?.close?.() },
+    "sheetaty-app-root":    { openClass: "sht-open",    close: () => window.SheetatyModule?.close?.() },
   };
 
   let _modalVisible = {};
@@ -116,6 +123,7 @@
     const el = document.getElementById(id);
     const entry = _MODAL_REGISTRY[id];
     if (!el || !entry) return false;
+    if (typeof entry.detect === "function") return !!entry.detect(el);
     return el.classList.contains(entry.openClass);
   }
 
