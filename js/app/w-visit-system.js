@@ -244,6 +244,26 @@ window.openProfileViewModal = async function(uid, preloadedData) {
     return;
   }
 
+  /* ── World isolation (G-W): بروفايل عضو من عالم تاني ما يفتحش ──
+     العالم من مستند المستخدم نفسه (Firestore)، مش قيمة من الواجهة.
+     الأونر وصاحب الحساب مستثنيين. الفشل = إزالة أي أثر من الكاش. */
+  {
+    const _wNow = window.activeWorldContext?.() || null;
+    const _ownerNow = !!(window.isOwner && window.isOwner());
+    const _selfUid = window.currentUser?.uid;
+    const _uw = userData.worldId;
+    if (!_ownerNow && uid !== window.OWNER_UID && uid !== _selfUid &&
+        (!_wNow || !window.isValidWorldId?.(_uw) || _uw !== _wNow)) {
+      delete _userCache[uid];
+      cont.innerHTML = `
+        <div class="pvm-loading" style="padding:50px 20px;">
+          <i class="fa-solid fa-lock" style="font-size:36px;color:var(--muted,#888);"></i>
+          <span>هذا الحساب ليس ضمن عالمك</span>
+        </div>`;
+      return;
+    }
+  }
+
   // ── ضمان وجود publicId قبل العرض ──
   if (!userData.publicId) {
     const newPid = await _ensurePublicId(uid);

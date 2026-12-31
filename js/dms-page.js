@@ -412,11 +412,27 @@ window._dmsStartListeners = function() {
     // نجيب بيانات كل الأطراف الأخرى مرة واحدة بالتوازي (بدل الانتظار
     // لكل محادثة على حدة بالتتابع — ده كان سبب البطء اللي بياخد ثواني
     // كتير مع زيادة عدد المحادثات) ─────────────────────────────────
-    await Promise.all(pairs.map(p => _getUser(p.otherId)));
+    const _peerInfos = await Promise.all(pairs.map(p => _getUser(p.otherId)));
     if (gen !== _dmsGen) return; // تغيّر الحساب/سُجّل الخروج أثناء الانتظار
 
+    /* ── World isolation (G-DM): لا تُسرد محادثة مع عضو من عالم آخر.
+       العالم يُقرأ من نتيجة _getUser اللي اتجابت فوق — صفر قراءات إضافية.
+       الأونر مستثنى. غرفة بعالم مختلف أو غير معروف = ما تظهرش. ── */
+    const _wNow = window.activeWorldContext?.() || null;
+    const _ownerNow = !!(window.isOwner && window.isOwner());
+    const _sameWorldPeer = (otherId, info) => {
+      if (_ownerNow || otherId === window.OWNER_UID) return true;
+      const _uw = info?.worldId;
+      /* عالم غير معروف (فشل قراءة أو مستند قديم بلا worldId) = ما نخفيش:
+         _getUser بترجع كائن احتياطي عند أي فشل، فالإخفاء هنا كان هيفضّي
+         القائمة عند انقطاع الشبكة. بنخفي بس لما العالم مختلف ومؤكد. */
+      if (!_wNow || !window.isValidWorldId?.(_uw)) return true;
+      return _uw === _wNow;
+    };
+    const _visiblePairs = pairs.filter((p, i) => _sameWorldPeer(p.otherId, _peerInfos[i]));
+
     let items = [];
-    for (const { d, roomId, otherId, hasPendingWrites } of pairs) {
+    for (const { d, roomId, otherId, hasPendingWrites } of _visiblePairs) {
       // عدّاد غير المقروء: عدّ واحد من السيرفر فقط عند وصول رسالة جديدة من الطرف الآخر (بدون أي مستمع)
       if (!hasPendingWrites) {
         const lastMs = d.lastMessageAt?.toMillis?.() ?? 0;
