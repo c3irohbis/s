@@ -141,6 +141,7 @@ html #tab-mydocs-content #mydocs-app-root {
 html #tab-mydocs-content #mydocs-app-root .md-header {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 8px 16px 10px; background: transparent; border: 0; border-radius: 0;
+  position: static !important; top: auto !important;
 }
 html #tab-mydocs-content #mydocs-app-root .md-body {
   overflow: visible !important; min-height: 0 !important; padding: 0 16px 24px;

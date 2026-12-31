@@ -649,6 +649,7 @@
         el.style.display = "none";
       });
     }
+    if (root.parentElement !== host) host.appendChild(root);
     host.style.display = "";
     root.style.display = "block";
     window._navPush?.("forum:tab-mydocs-content", function () { window.MyDocsModule.close(); });
