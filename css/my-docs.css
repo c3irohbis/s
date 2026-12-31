@@ -121,3 +121,15 @@
 @media (min-width: 640px) {
   .md-subjects-grid { grid-template-columns:repeat(3, 1fr); }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   مستنداتي بتفتح كصفحة جوه هيكل الموقع زي «الحضور والغياب»
+   (طلب Omar، ٣١ ديسمبر) — مش طبقة فوق الشريط العلوي.
+   ══════════════════════════════════════════════════════════════ */
+#mydocs-app-root{ position: static !important; inset: auto !important; z-index: auto !important; display: none; }
+#mydocs-app-root.md-open{ display: block !important; }
+#mydocs-app-root .md-overlay{ display: none !important; }
+#mydocs-app-root .md-sheet{
+  height: auto !important; max-height: none !important; min-height: calc(100dvh - 96px);
+  border-radius: 0 !important; border-top: 0 !important; box-shadow: none !important;
+}
