@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/7947182c17054359eecb5b7cd00e041d708cabda182b83c5f355c65a380996af/"/>
+<head><base href="/s/release/3c6fe472bb40833ba67d3c82e149f24f25c3ecb3232403eb8e12090b4a58576c/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -556,6 +556,18 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-content-area" id="tab-study-schedule-content" style="display:none">
 <button class="forum-back-btn" onclick="window.StudyScheduleModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <div id="study-schedule-app-root"></div>
+</div>
+<div class="forum-content-area" id="tab-expenses-hub-content" style="display:none">
+<button class="forum-back-btn" onclick="window.MyExpensesHub.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+<div id="tuition-hub-root"></div>
+</div>
+<div class="forum-content-area" id="tab-expenses-content" style="display:none">
+<button class="forum-back-btn" onclick="window.ExpensesModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+<div id="expenses-app-root"></div>
+</div>
+<div class="forum-content-area" id="tab-tuition-content" style="display:none">
+<button class="forum-back-btn" onclick="window.TuitionModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+<div id="tuition-app-root"></div>
 </div>
 <div class="forum-content-area why-here-overlay" id="tab-whyhere-content" style="display:none">
 <button class="forum-back-btn why-here-back-btn" onclick="closeForumSection('tab-whyhere-content')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
@@ -2080,9 +2092,6 @@ function ownerToggleSection(headerEl) {
      حاوية مستقلة + تحميل الوحدة
 ══════════════════════════════════════════ -->
 <div aria-label="درجاتي" id="grades-app-root" role="dialog"></div>
-<div aria-label="مصروفاتي" id="tuition-hub-root" role="dialog"></div>
-<div aria-label="مصروفات السنة الدراسية" id="tuition-app-root" role="dialog"></div>
-<div aria-label="احسب فلوسك ومواصلاتك" id="expenses-app-root" role="dialog"></div>
 <div aria-label="شيتاتي" id="sheetaty-app-root" role="dialog"></div>
 <script defer="" src="grades/grades.js"></script>
 <!-- ══════════════════════════════════════════
