@@ -20,7 +20,7 @@ function setReply(data) {
   const name = document.getElementById("replyBarName");
   const text = document.getElementById("replyBarText");
   if (!bar) return;
-  // في الشات الخاص: بدون اسم (الغرف/العام: يظهر الاسم كالمعتاد)
+  // في الشات الخاص: بدون اسم (العام: يظهر الاسم كالمعتاد)
   if (_isPrivateDMChat()) {
     name.textContent = "";
     name.style.display = "none";

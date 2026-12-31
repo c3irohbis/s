@@ -152,7 +152,7 @@ function _updateNavBadge() {
   }
 }
 
-/* ── عرض القائمة (تشمل الدردشات والغرف مدموجة معًا، مرتبة حسب آخر نشاط) ── */
+/* ── عرض القائمة (مرتبة حسب آخر نشاط) ── */
 function _render(search, containerId = "dmsConvList", forceArchive = false) {
   const el = document.getElementById(containerId);
   if (!el) return;

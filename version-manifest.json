@@ -160,11 +160,6 @@
       },
       {
         "kind": "static",
-        "path": "js/app/u-rooms.js",
-        "reference": "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"
-      },
-      {
-        "kind": "static",
         "path": "js/app/v-profile-cards-picctx.js",
         "reference": "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"
       },
@@ -2017,19 +2012,6 @@
       "role": "asset",
       "sha256": "185043117d6f1e70c489e55c17554b0336f3640d8f29a856ddcc936ae9ee5c5f",
       "size": 4872
-    },
-    {
-      "backing": "release/dcd38cc9ca90d0b0cfe3c564b03592a275f2b855a4b7dedeedfbe996eb4b1aa8/js/app/u-rooms.js",
-      "contentType": "text/javascript",
-      "headers": {
-        "Cache-Control": "no-store",
-        "X-Content-Type-Options": "nosniff"
-      },
-      "requestKey": "js/app/u-rooms.js",
-      "required": true,
-      "role": "asset",
-      "sha256": "848004f431c1e15b73a041845f1cb05d016dc6b28f1af1bbdb39500e135fa01b",
-      "size": 6883
     },
     {
       "backing": "release/dcd38cc9ca90d0b0cfe3c564b03592a275f2b855a4b7dedeedfbe996eb4b1aa8/js/app/v-profile-cards-picctx.js",

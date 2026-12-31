@@ -2,8 +2,8 @@
    js/calls.js — مكالمات صوتية وفيديو عبر LiveKit (ملف مستقل، لا يعدّل أي منطق قائم)
    - التوكن يُصدر من الـ Worker الحالي: POST <worker>/livekit-token
      مع Authorization: Bearer <Firebase ID token>. لا أسرار LiveKit هنا.
-   - الغرفة تُحدَّد وتُتحقق صلاحيتها في الـ Worker فقط (DM: مشارك في privateChats،
-     غرفة: نفس worldId أو مالك). المتصفح يرسل peerUid/roomId فقط.
+   - الغرفة تُحدَّد وتُتحقق صلاحيتها في الـ Worker فقط (مشارك في privateChats)،
+     المتصفح يرسل peerUid فقط.
    - أي فشل يُعالَج داخليًا ولا يؤثر على بقية الموقع.
    - سجل المكالمات (بطاقة سجل المكالمات): أحداث تُرسل fire-and-forget لـ
      window.BisCallHistory (js/call-history.js) — المصدر الوحيد للسجل هو
@@ -193,7 +193,7 @@
     if (m === "timeout-connect") return "انتهت مهلة الاتصال، تأكد من الشبكة وحاول من جديد";
     if (m === "timeout-signal") return "تأخر تحديث حالة المكالمة، حاول من جديد";
     if (m === "not-participant") return "لا توجد محادثة بينكما بعد. أرسل رسالة أولًا ثم حاول الاتصال"; /* DM فقط */
-    if (m === "world-mismatch" || m === "room-not-accessible") return "غير مسموح لك بدخول هذه المكالمة";
+    if (m === "world-mismatch") return "غير مسموح لك بدخول هذه المكالمة";
     if (e && e.status === 401) return "انتهت الجلسة، سجّل الدخول من جديد";
     if (m === "livekit-not-configured") return "خدمة المكالمات غير مفعّلة بعد";
     if (m === "sdk-load") return "تعذّر تحميل مكتبة المكالمات، تأكد من الإنترنت";
@@ -557,11 +557,10 @@
   async function start(target, opts) {
     if (active || starting) { showOverlay(true); return; }
     target = target || currentTarget();
-    if (!target) { toast("المكالمات متاحة في الرسائل الخاصة والغرف فقط"); return; }
+    if (!target) { toast("المكالمات متاحة في الرسائل الخاصة فقط"); return; }
     var a = beginAttempt();
     try {
       if (target.kind === "dm") await startDm(target, opts || null, a); /* DM: رنين أولًا ثم اتصال بعد الرد */
-      else await join(target, opts || null, null, a); /* الغرف: دخول مباشر */
     } catch (e) {
       if (valid(a)) { toast(errText(e)); await end(true); }
     }
