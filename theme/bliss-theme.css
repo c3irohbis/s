@@ -2760,3 +2760,34 @@ html.theme-light #dmsArchiveBox span{color:rgba(255,255,255,.92) !important;bord
   height: auto !important;
   bottom: 0 !important;
 }
+
+/* ══════════════════════════════════════════════════════════════
+   الشريط العلوي بقى كبسولة بنفس توكنات الشريط السفلي (طلب Omar):
+   نفس الارتفاع 60، نفس border-radius 999px، نفس الحد والظل والبلور،
+   ونفس مقاس الأيقونة 19px — والترتيب: الأفاتار أولًا ثم جرس الإشعارات.
+   ══════════════════════════════════════════════════════════════ */
+.topbar{
+  position: sticky; top: 8px;
+  height: 60px;
+  width: calc(100% - 32px); max-width: 420px;
+  margin: 8px auto 0;
+  border-radius: 999px;
+  border: 1px solid var(--bt-w-140) !important;
+  background: var(--bt-w-70);
+  backdrop-filter: blur(var(--bt-blur-20)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--bt-blur-20)) saturate(180%);
+  box-shadow: 0 10px 30px var(--bt-k-280), inset 0 1px 0 var(--bt-w-80);
+  padding: 0 10px;
+  z-index: 100;
+}
+.topbar .avatar{ width: 38px; height: 38px; font-size: 14px; }
+.topbar-left{ gap: 9px; }
+.topbar-left .avatar{ order: 1; }
+.topbar-left .notif-bell-btn{ order: 2; }
+.topbar-left > div:last-child{ order: 3; }
+.notif-bell-btn i{ font-size: 19px; }
+.topbar .icon-btn{ padding: 6px 10px; border-radius: 999px; }
+/* الطبقات بتبدأ تحت الكبسولة الجديدة (60 + 8 هامش) */
+#settingsModal, #usersManagerModal, #notifPanelBackdrop, #mydocs-app-root, #sheetaty-app-root{
+  top: calc(var(--topbar-h, 62px) + 6px) !important;
+}
