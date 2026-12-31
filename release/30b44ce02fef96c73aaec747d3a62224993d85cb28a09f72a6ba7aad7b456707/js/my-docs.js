@@ -101,15 +101,11 @@
     const root = _root();
     if (!root) return;
     root.innerHTML = `
-      <div class="md-overlay" onclick="window.MyDocsModule._back()"></div>
-      <div class="md-sheet">
         <div class="md-header">
-          <button class="md-back-btn" onclick="window.MyDocsModule._back()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
           <div class="md-title"><i class="fa-solid fa-folder-open"></i> <span id="mdTitleText">مستنداتي</span></div>
           <span id="mdHeaderAction"></span>
         </div>
-        <div class="md-body" id="mdBody"><div class="md-loading"><div class="md-spin"></div></div></div>
-      </div>`;
+        <div class="md-body" id="mdBody"><div class="md-loading"><div class="md-spin"></div></div></div>`;
   }
   function _setTitle(t) { const el = document.getElementById("mdTitleText"); if (el) el.textContent = t; }
   function _setHeaderAction(html) { const el = document.getElementById("mdHeaderAction"); if (el) el.innerHTML = html || ""; }
@@ -638,26 +634,23 @@
   window.MyDocsModule.open = function () {
     const root = _root();
     if (!root) return;
-    /* فتح كصفحة مستقلة جوه هيكل الموقع زي «الحضور والغياب»، مش طبقة فوق الصفحة:
-       الكارت بيتنقل لمنطقة محتوى المنتدى، والشريط العلوي بيفضل فوقه. */
-    let host = document.getElementById("tab-mydocs-content");
-    if (!host) {
-      host = document.createElement("div");
-      host.id = "tab-mydocs-content";
-      host.className = "forum-content-area";
-      host.style.display = "none";
-      const anchor = document.getElementById("tab-attendance-content");
-      if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(host, anchor.nextSibling);
-      else document.body.appendChild(host);
-    }
-    if (root.parentElement !== host) host.appendChild(root);
-    document.querySelectorAll(".forum-content-area").forEach(function (el) { if (el !== host) el.style.display = "none"; });
-    const landing = document.getElementById("forum-landing");
-    if (landing) landing.style.display = "none";
-    host.style.display = "";
-    root.classList.add("md-open");
-    root.style.display = "block";
+    /* مستنداتي = صفحة مستقلة جوه هيكل المنتدى زي «الحضور والغياب»:
+       نفس الحاوية forum-content-area ونفس زر الرجوع، والشريط العلوي فوقها. */
+    const host = document.getElementById("tab-mydocs-content");
+    if (!host) return;
     try { window.showPage && window.showPage("page-home"); window.goTab && window.goTab("tab-forum"); } catch (e) {}
+    /* إخفاء كل حاجة تانية جوه تاب المنتدى بعد ما الصفحة تترسم —
+       نفس نتيجة openForumSection للحضور والغياب: الصفحة بتقفل والكارت بياخد مكانها. */
+    const parent = host.parentElement;
+    if (parent) {
+      Array.prototype.forEach.call(parent.children, function (el) {
+        if (el === host) return;
+        if (!("mdPrevDisplay" in el.dataset)) el.dataset.mdPrevDisplay = el.style.display || "";
+        el.style.display = "none";
+      });
+    }
+    host.style.display = "";
+    root.style.display = "block";
     window._navPush?.("forum:tab-mydocs-content", function () { window.MyDocsModule.close(); });
     _buildShell();
     if (_loaded && _loadedUid === _uid() && _loadedWorld === _worldId()) _renderHome(); else _load();
@@ -674,15 +667,20 @@
   window.MyDocsModule.close = function () {
     if (window._navGoBackIfMatches?.("forum:tab-mydocs-content")) return;
     ++_itemGeneration; ++_subjectLoadGeneration;
+    const host = document.getElementById("tab-mydocs-content");
+    if (host) {
+      const parent = host.parentElement;
+      if (parent) {
+        Array.prototype.forEach.call(parent.children, function (el) {
+          if (el === host) return;
+          el.style.display = el.dataset.mdPrevDisplay || "";
+          delete el.dataset.mdPrevDisplay;
+        });
+      }
+      host.style.display = "none";
+    }
     const root = _root();
-    if (!root) return;
-    var _host = document.getElementById("tab-mydocs-content");
-    if (_host) _host.style.display = "none";
-    var _landing = document.getElementById("forum-landing");
-    if (_landing) _landing.style.display = "";
-    root.classList.remove("md-open");
-    root.style.display = "none";
-    root.innerHTML = "";
+    if (root) { root.style.display = "none"; root.innerHTML = ""; }
     _view = "home"; _currentSubjectId = null; _draftSubject = null; _draftItem = null;
   };
 
@@ -693,8 +691,8 @@
      على تصفير الكاش ومنع عرضه بعد تبديل الحساب.
   ───────────────────────────────────────── */
   window.MyDocsModule._resetState = function () {
-    const root = _root();
-    const wasOpen = !!(root && root.classList.contains("md-open"));
+    const host = document.getElementById("tab-mydocs-content");
+    const wasOpen = !!(host && host.style.display !== "none");
     if (wasOpen) window.MyDocsModule.close();
     _loaded = false; _loadedUid = null; _loadedWorld = null;
     _subjects = []; _items = []; _itemPage = null; _itemPages.clear(); ++_itemGeneration;

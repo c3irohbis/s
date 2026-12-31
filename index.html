@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/30b44ce02fef96c73aaec747d3a62224993d85cb28a09f72a6ba7aad7b456707/"/>
+<head><base href="/s/release/f982460657c2e4f24ac3c82d8de66b28f9343a891f0741cc1e622d48e25e5379/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -500,6 +500,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 </div>
 <div id="attCalGrid"></div>
 <div id="attDayDetail"></div>
+</div>
+<div class="forum-content-area" id="tab-mydocs-content" style="display:none">
+<button class="forum-back-btn" onclick="window.MyDocsModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+<div id="mydocs-app-root"></div>
 </div>
 <div class="forum-content-area why-here-overlay" id="tab-whyhere-content" style="display:none">
 <button class="forum-back-btn why-here-back-btn" onclick="closeForumSection('tab-whyhere-content')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
@@ -2029,7 +2033,6 @@ function ownerToggleSection(headerEl) {
 <div aria-label="احسب فلوسك ومواصلاتك" id="expenses-app-root" role="dialog"></div>
 <div aria-label="الجدول الدراسي" id="study-schedule-app-root" role="dialog"></div>
 <div aria-label="شيتاتي" id="sheetaty-app-root" role="dialog"></div>
-<div aria-label="مستنداتي" id="mydocs-app-root" role="dialog"></div>
 <script defer="" src="grades/grades.js"></script>
 <!-- ══════════════════════════════════════════
      LOST & FOUND MODULE — راحت فين؟

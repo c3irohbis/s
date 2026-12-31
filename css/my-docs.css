@@ -122,14 +122,26 @@
   .md-subjects-grid { grid-template-columns:repeat(3, 1fr); }
 }
 
-/* ══════════════════════════════════════════════════════════════
-   مستنداتي بتفتح كصفحة جوه هيكل الموقع زي «الحضور والغياب»
-   (طلب Omar، ٣١ ديسمبر) — مش طبقة فوق الشريط العلوي.
-   ══════════════════════════════════════════════════════════════ */
-#mydocs-app-root{ position: static !important; inset: auto !important; z-index: auto !important; display: none; }
-#mydocs-app-root.md-open{ display: block !important; }
-#mydocs-app-root .md-overlay{ display: none !important; }
-#mydocs-app-root .md-sheet{
-  height: auto !important; max-height: none !important; min-height: calc(100dvh - 96px);
-  border-radius: 0 !important; border-top: 0 !important; box-shadow: none !important;
+/* ─────────────────────────────────────────
+   مستنداتي = صفحة مستقلة جوه هيكل المنتدى (نفس نمط الحضور والغياب)
+   مش طبقة فوق الصفحة: الشريط العلوي فوقها، وعرض كامل من الحافة للحافة.
+   ───────────────────────────────────────── */
+html #tab-mydocs-content {
+  display: block; width: calc(100% + 32px) !important; padding: 0 !important;
+  margin-left: -16px !important; margin-right: -16px !important;
+}
+html #tab-mydocs-content #mydocs-app-root {
+  position: static !important; inset: auto !important; top: auto !important; bottom: auto !important;
+  z-index: auto !important; display: block !important; height: auto !important;
+  min-height: calc(100dvh - var(--topbar-h, 62px)); width: 100% !important;
+  max-width: none !important; margin: 0 !important; padding: 0 !important;
+  background: transparent !important; border-radius: 0 !important; box-shadow: none !important;
+  overflow: visible !important;
+}
+html #tab-mydocs-content #mydocs-app-root .md-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 16px 10px; background: transparent; border: 0; border-radius: 0;
+}
+html #tab-mydocs-content #mydocs-app-root .md-body {
+  overflow: visible !important; min-height: 0 !important; padding: 0 16px 24px;
 }

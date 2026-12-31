@@ -501,6 +501,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div id="attCalGrid"></div>
 <div id="attDayDetail"></div>
 </div>
+<div class="forum-content-area" id="tab-mydocs-content" style="display:none">
+<button class="forum-back-btn" onclick="window.MyDocsModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+<div id="mydocs-app-root"></div>
+</div>
 <div class="forum-content-area why-here-overlay" id="tab-whyhere-content" style="display:none">
 <button class="forum-back-btn why-here-back-btn" onclick="closeForumSection('tab-whyhere-content')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <iframe class="why-here-iframe" loading="lazy" src="why-here.html" title="لماذا أنت هنا؟"></iframe>
@@ -2029,7 +2033,6 @@ function ownerToggleSection(headerEl) {
 <div aria-label="احسب فلوسك ومواصلاتك" id="expenses-app-root" role="dialog"></div>
 <div aria-label="الجدول الدراسي" id="study-schedule-app-root" role="dialog"></div>
 <div aria-label="شيتاتي" id="sheetaty-app-root" role="dialog"></div>
-<div aria-label="مستنداتي" id="mydocs-app-root" role="dialog"></div>
 <script defer="" src="grades/grades.js"></script>
 <!-- ══════════════════════════════════════════
      LOST & FOUND MODULE — راحت فين؟
