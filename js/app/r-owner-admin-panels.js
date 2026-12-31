@@ -175,9 +175,16 @@ async function _gatewayUsers(page = 1, world = null) {
   if (!j || j.source !== 'supabase' || !j.data || !Array.isArray(j.data.users)) return null;
   const rows = j.data.users.map(u => ({
     id: u.uid, uid: u.uid, role: u.role, worldId: u.worldId,
-    isBanned: u.isBanned === true, isChatBanned: u.chatBanned === true,
-    name: u.name || '', displayName: u.name || '', email: u.email || '', photoURL: u.photoURL || ''
-  }));
+    isBanned: u.isBanned === true,
+    /* العقد الأساسي (isChatBanned/photo) أولًا، وحقول التوافق القديمة كاحتياط.
+       البوابة المنشورة حاليًا بتبعت chatBanned/photoURL من حقول غلط في فايربيس
+       (chatBanned بدل isChatBanned، photoURL بدل photo) فالقيمة بتوصل false
+       وفاضية. الإصلاح الحقيقي في الوركر؛ هنا بنقرأ الصح أول ما يوصل. */
+    isChatBanned: (u.isChatBanned ?? u.chatBanned) === true,
+    deleted: u.deleted === true,
+    name: u.name || '', displayName: u.name || '', email: u.email || '',
+    photoURL: u.photo || u.photoURL || ''
+  })).filter(u => u.deleted !== true);
   rows.forEach(u => { _gwUserPage[u.uid] = page; });
   return { users: rows, hasMore: j.data.hasMore === true, page };
 }

@@ -30,7 +30,7 @@ window.setActiveWorld = function(worldId) {
   window._activeWorld = worldId;
   sessionStorage.setItem("activeWorld", worldId);
   window._forumLiveSync?.();   // تبديل العالم: أعد ربط قوائم المنتدى الظاهرة بالعالم الجديد (أو افصلها)
-  // معاينة الشات العام وقائمة الغرف مرتبطتان بالعالم النشط وقت البدء — أعد ربطهما بالعالم الجديد
+  // معاينة الشات العام مرتبطة بالعالم النشط وقت البدء — أعد ربطها بالعالم الجديد
   window._dmsStopListeners?.();
   window._dmsStartListeners?.();
 };
