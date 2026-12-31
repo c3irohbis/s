@@ -25,6 +25,10 @@ const updateSubject=(id,data,revision)=>mutate('subject','update',id,data,revisi
 const archiveSubject=(id,revision)=>mutate('subject','archive',id,{},revision);
 const reopenSubject=(id,revision)=>mutate('subject','reopen',id,{},revision);
 const createItem=data=>mutate('item','create',nid(),data);
-const deleteItem=(id,revision)=>mutate('item','delete',id,{},revision);
+const deleteItem=async(id,revision)=>{
+  const _ok = window.confirmDelete ? await window.confirmDelete('هذه المادة') : window.confirm('حذف هذه المادة نهائيًا؟');
+  if(!_ok) return {ok:false,canceled:true};
+  return mutate('item','delete',id,{},revision);
+};
 window.MyDocsSQL={enabled,listSubjects,listItems,createSubject,updateSubject,archiveSubject,reopenSubject,createItem,deleteItem};
 })();

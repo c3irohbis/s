@@ -259,6 +259,8 @@ function _isDmChatId(id) { return typeof id === "string" && /^[A-Za-z0-9]{20,}_[
 
 async function ownerDeleteReportedMsg(reportId, chatId, msgId) {
   if (!chatId || !msgId) return;
+  var _ok = window.confirmDelete ? await window.confirmDelete("هذه الرسالة") : window.confirm("حذف هذه الرسالة؟");
+  if (!_ok) return;
   try {
     let msgRef;
     if (chatId === "public") {
@@ -419,6 +421,8 @@ window.adminUpdateReportStatus = adminUpdateReportStatus;
 
 async function adminDeleteReportedMsg(reportId, chatId, msgId) {
   if (!window.isAdmin() || !chatId || !msgId) return;
+  var _ok = window.confirmDelete ? await window.confirmDelete("هذه الرسالة") : window.confirm("حذف هذه الرسالة؟");
+  if (!_ok) return;
   try {
     // ✅ Admin Isolation: تحقق من عالم البلاغ قبل أي حذف — يشمل حالة الرسالة
     // الخاصة (privateChats) بدون توسيع صلاحيات الأدمن عليها. الأونر يتجاوز.
