@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/3dd2cef47651415668d6bcb8a352243132f955979982f34cb7a96708464498f4/"/>
+<head><base href="/s/release/c4658105e583f32ebc07c059815bae79c6b2c6bc175df33517c82947667807e3/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -556,6 +556,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-content-area" id="tab-study-schedule-content" style="display:none">
 <button class="forum-back-btn" onclick="window.StudyScheduleModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <div id="study-schedule-app-root"></div>
+</div>
+<div class="forum-content-area" id="tab-military-content" style="display:none">
+<button class="forum-back-btn" onclick="window.MilitaryModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+<div id="military-app-root"></div>
 </div>
 <div class="forum-content-area" id="tab-expenses-hub-content" style="display:none">
 <button class="forum-back-btn" onclick="window.MyExpensesHub.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
@@ -2100,7 +2104,7 @@ function ownerToggleSection(headerEl) {
 ══════════════════════════════════════════ -->
 <div aria-label="راحت فين؟" id="lost-found-app-root" role="dialog"></div>
 <script defer="" src="lost-found/js/lost-found.js?v=feed-pages-3"></script>
-<div aria-label="الخدمة العسكرية" id="military-app-root" role="dialog"></div>
+
 <div aria-label="تعليمات" id="instructions-app-root" role="dialog"></div>
 <script defer="" src="js/account-archive.js"></script>
 <script defer="" src="js/study-schedule-reminder.js?v=shared-2"></script>
