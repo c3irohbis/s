@@ -12,15 +12,11 @@ import { esc } from "./v-profile-cards-picctx.js";
    لو صفحة فشلت بعد ما جمعنا صفحات، نعرض اللي اتجمع بدل ما نضيّع الكل. */
 const USERS_PAGE = 300;
 const USERS_MAX_PAGES = 100;
-/* شرط المسار الاحتياطي: العالم بس. مفيش أي شرط حذف في الاستعلام — الحذف في الكود بعد القراءة. */
-function _fallbackClauses(world) {
-  return (world && world !== 'all') ? [where("worldId", "==", world)] : [];
-}
-async function _pagedUsers(world) {
+async function _pagedUsers(scopeClauses) {
   const rows = [];
   let cursor = null;
   for (let page = 0; page < USERS_MAX_PAGES; page++) {
-    const clauses = [..._fallbackClauses(world), orderBy(documentId(), "asc")];
+    const clauses = [...(scopeClauses || []), orderBy(documentId(), "asc")];
     if (cursor) clauses.push(startAfter(cursor));
     let snap;
     try { snap = await getDocs(query(collection(db, "users"), ...clauses, limit(USERS_PAGE))); }
@@ -29,8 +25,7 @@ async function _pagedUsers(world) {
     if (snap.docs.length < USERS_PAGE) break;
     cursor = snap.docs[snap.docs.length - 1];
   }
-  /* الحذف الناعم في الكود: authorityDeleted === true بس. false أو الحقل الغايب = ظاهر. */
-  return rows.filter(u => u.authorityDeleted !== true);
+  return rows;
 }
 /* ══════════════════════════════════════════
    OWNER PANEL — Stats & User Management
@@ -62,22 +57,11 @@ window.openUsersManager  = openUsersManager;
 window.closeUsersManager = closeUsersManager;
 
 let _ownerStatsPending = null;
-let _ownerStatsCache = null;   /* {at, v:[total,admins,banned,users]} — كاش 10 دقايق */
 async function loadOwnerStats() {
   if (_ownerStatsPending) return _ownerStatsPending;
   _ownerStatsPending = (async () => {
     try {
-      /* كاش عميل 10 دقايق — العدّادات مش بتتقرأ مع كل فتح */
-      if (_ownerStatsCache && (Date.now() - _ownerStatsCache.at) < 600000) {
-        const c = _ownerStatsCache.v;
-        document.getElementById("statTotal").textContent = c[0];
-        document.getElementById("statAdmins").textContent = c[1];
-        document.getElementById("statBanned").textContent = c[2];
-        document.getElementById("statUsers").textContent = c[3];
-        const subEl0 = document.getElementById("umHeaderSub");
-        if (subEl0) subEl0.textContent = `${c[0]} مستخدم · ${c[1]} أدمن · ${c[2]} محظور`;
-        return;
-      }
+      /* عدّادات فقط (getCountFromServer) — لا تقرأ أي مستند */
       const counts = await Promise.all([
         getCountFromServer(collection(db, "users")),
         getCountFromServer(query(collection(db, "users"), where("role", "==", ROLES.ADMIN))),
@@ -85,7 +69,6 @@ async function loadOwnerStats() {
         getCountFromServer(query(collection(db, "users"), where("role", "==", ROLES.USER)))
       ]);
       const [total, admins, banned, users] = counts.map(snap => snap.data().count);
-      _ownerStatsCache = { at: Date.now(), v: [total, admins, banned, users] };
       document.getElementById("statTotal").textContent = total;
       document.getElementById("statAdmins").textContent = admins;
       document.getElementById("statBanned").textContent = banned;
@@ -99,163 +82,17 @@ async function loadOwnerStats() {
 
 
 let _allOwnerUsers = [];
-/* بعد أي تغيير على مستخدم: نبلّغ البوابة تزوّد مفتاح الإصدار عشان الكاش يتجدد */
-async function _bumpUsersCache() {
-  try {
-    // مهلة صغيرة: Firestore REST ممكن يرجّع النسخة القديمة لحظة الكتابة،
-    // فلو بنينا الكاش فورًا كان هيتخزن قديم لمدة الـTTL.
-    await new Promise(r => setTimeout(r, 1500));
-    const user = window.currentUser;
-    if (!user || typeof user.getIdToken !== 'function') return;
-    const token = await user.getIdToken();
-    /* قايمة المستخدمين بقت مقسومة صفحات بمفتاح إصدار هيكلي (users:struct)،
-       فالإبطال لازم يزوّد الإصدار ده — bump القديم بقى مالوش تأثير على الصفحات. */
-    await fetch('https://bliss-gateway.cairohbis.workers.dev/v1/users/structbump', {
-      method: 'POST', headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}'
-    });
-  } catch (_) {}
-}
-
-/* قائمة المستخدمين من البوابة (كاش بمفتاح إصدار) — قراءة Firestore فقط لو البوابة فشلت */
-const GW_PAGE_SIZE = 50;
-
-/* ── عالم اللوحة: مصدر واحد للقائمة والتعديل مع بعض ──
-   الأونر: sessionStorage.activeWorld — قيمة صالحة = عالم محدد، 'all' أو مفيش = كل العوالم.
-   غيره: عالمه من currentUserWorldId() (من مستند المستخدم المحمّل أصلًا — صفر قراءة).
-   ملاحظة: activeWorldContext() مش مستخدمة هنا لأنها بترجّع is_2 افتراضيًا للأونر،
-   وكانت هتضيّق عرضه من غير ما يختار. */
-function _panelWorld() {
-  if (window.isOwner && window.isOwner()) {
-    const w = sessionStorage.getItem('activeWorld');
-    if (w === 'all') return 'all';
-    return (typeof window.isValidWorldId === 'function' && window.isValidWorldId(w)) ? w : 'all';
-  }
-  return (typeof window.currentUserWorldId === 'function') ? window.currentUserWorldId() : null;
-}
-
-/* مبدّل العالم — للأونر فقط. «كل العوالم» = مفيش world في الطلب. */
-function _renderWorldSwitcher() {
-  const list = document.getElementById("ownerUsersList");
-  if (!list || !list.parentElement) return;
-  document.getElementById("ownerWorldSwitcher")?.remove();
-  if (!(window.isOwner && window.isOwner())) return;
-  const worlds = Array.isArray(window.WORLDS) ? window.WORLDS : [];
-  const cur = _panelWorld();
-  const sel = document.createElement("select");
-  sel.id = "ownerWorldSwitcher";
-  sel.className = "act-btn";
-  const optAll = document.createElement("option");
-  optAll.value = "all"; optAll.textContent = "كل العوالم"; optAll.selected = (cur === "all");
-  sel.appendChild(optAll);
-  worlds.forEach(w => {
-    const o = document.createElement("option");
-    o.value = w; o.textContent = w; o.selected = (w === cur);
-    sel.appendChild(o);
-  });
-  sel.addEventListener("change", () => {
-    try { sessionStorage.setItem("activeWorld", sel.value); } catch (_) {}
-    loadOwnerUsers();
-  });
-  list.parentElement.insertBefore(sel, list);
-}
-
-let _gwUsersPromise = null;
-let _gwUserPage = {};      /* uid -> رقم الصفحة، عشان patch يعدّل المكان الصح */
-let _gwPageCount = 0;
-async function _gatewayUsers(page = 1, world = null) {
-  const user = window.currentUser;
-  if (!user || typeof user.getIdToken !== 'function') return null;
-  const token = await user.getIdToken();
-  const _wq = (world && world !== 'all') ? '&world=' + encodeURIComponent(world) : '';
-  const r = await fetch('https://bliss-gateway.cairohbis.workers.dev/v1/users/list?page=' + page + '&size=' + GW_PAGE_SIZE + _wq, {
-    headers: { 'Authorization': 'Bearer ' + token }, cache: 'no-store'
-  });
-  if (!r.ok) return null;
-  const j = await r.json();
-  if (!j || j.source !== 'supabase' || !j.data || !Array.isArray(j.data.users)) return null;
-  const rows = j.data.users.map(u => ({
-    id: u.uid, uid: u.uid, role: u.role, worldId: u.worldId,
-    isBanned: u.isBanned === true, isChatBanned: u.chatBanned === true,
-    name: u.name || '', displayName: u.name || '', email: u.email || '', photoURL: u.photoURL || ''
-  }));
-  rows.forEach(u => { _gwUserPage[u.uid] = page; });
-  return { users: rows, hasMore: j.data.hasMore === true, page };
-}
-
 async function loadOwnerUsers() {
   const list = document.getElementById("ownerUsersList");
   list.innerHTML = `<div class="spinner"></div>`;
-  _renderWorldSwitcher();
-  const _world = _panelWorld();
-  const _owner = !!(window.isOwner && window.isOwner());
-  /* مفيش عرض غير معزول: غير الأونر بلا عالم معروف = مفيش طلب خالص. */
-  if (!_owner && !_world) { list.innerHTML = `<div class="empty-state">العالم غير محدد</div>`; return; }
   try {
-    _gwUserPage = {}; _gwPageCount = 1;
-    const gw = await _gatewayUsers(1, _world);
-    if (gw && gw.users && gw.users.length) {
-      _allOwnerUsers = gw.users;
-      renderOwnerUsers(_allOwnerUsers);
-      _renderLoadMore(gw.hasMore);
-      return;
-    }
-  } catch (_) {}
-  try {
-    _allOwnerUsers = await _pagedUsers(_world);
+    _allOwnerUsers = await _pagedUsers([]);
     renderOwnerUsers(_allOwnerUsers);
   } catch(e) {
     list.innerHTML = `<div class="empty-state">خطأ في تحميل المستخدمين</div>`;
     console.error(e);
   }
 }
-
-/* زر تحميل الصفحة اللي بعدها — كل صفحة كاش مستقل، أول فتح ليها بس بيكلّف */
-function _renderLoadMore(hasMore) {
-  const list = document.getElementById("ownerUsersList");
-  if (!list) return;
-  document.getElementById("ownerLoadMoreBtn")?.remove();
-  if (!hasMore) return;
-  const b = document.createElement("button");
-  b.id = "ownerLoadMoreBtn"; b.className = "act-btn"; b.textContent = "تحميل المزيد";
-  b.addEventListener("click", async () => {
-    b.disabled = true; b.textContent = "بيحمّل...";
-    const next = _gwPageCount + 1;
-    let gw = null;
-    try { gw = await _gatewayUsers(next, _panelWorld()); } catch (_) {}
-    if (gw && gw.users && gw.users.length) {
-      _gwPageCount = next;
-      _allOwnerUsers = _allOwnerUsers.concat(gw.users);
-      renderOwnerUsers(_allOwnerUsers);
-      _renderLoadMore(gw.hasMore);
-    } else { b.disabled = false; b.textContent = "تحميل المزيد"; }
-  });
-  list.appendChild(b);
-}
-
-/* تعديل مستخدم واحد جوه الصفحة المتكاشة على البوابة = 0 قراءة فايربيس */
-async function _patchUserCache(uid, fields) {
-  const page = _gwUserPage[uid] || 1;
-  try {
-    const user = window.currentUser;
-    if (!user || typeof user.getIdToken !== 'function') return;
-    const token = await user.getIdToken();
-    /* العالم لازم يبقى في الـURL: البوابة بتقراه من searchParams لكل العمليات،
-       فلو اتبعت في الجسم بس هتقراه 'all' ومفتاح الكاش ما يطابقش. */
-    const _pw = _panelWorld();
-    const _wq = (_pw && _pw !== 'all') ? '?world=' + encodeURIComponent(_pw) : '';
-    const r = await fetch('https://bliss-gateway.cairohbis.workers.dev/v1/users/patch' + _wq, {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ page, size: GW_PAGE_SIZE, uid, fields })
-    });
-    if (!r.ok) throw Error('patch-' + r.status);
-    const j = await r.json();
-    if (!j?.data?.patched) throw Error(j?.data?.reason || 'patch-failed');
-  } catch (e) { await _bumpUsersCache(); }
-}
-
-/* تعريض التعديل في المكان لباقي مسارات تعديل المستخدم (حظر الشات من أي مكان) */
-window.__patchUsersCache = (uid, fields) => _patchUserCache(uid, fields);
 
 function renderOwnerUsers(users) {
   const list = document.getElementById("ownerUsersList");
@@ -303,7 +140,7 @@ function renderOwnerUsers(users) {
         banBtn.disabled = true; banBtn.textContent = "جاري...";
         try {
           if (AuthorityClient.enabled()) await AuthorityClient.mutate(currentUser, uid, "ban", !u.isBanned);
-          else { await updateDoc(doc(db, "users", uid), { isBanned: !u.isBanned }); await _patchUserCache(uid, { isBanned: !u.isBanned }); }
+          else await updateDoc(doc(db, "users", uid), { isBanned: !u.isBanned });
           try { window.AccountArchive?.log(uid, "ban", u.isBanned ? "banned" : "unbanned", u.isBanned ? "unbanned" : "banned"); } catch (e) { if (!AuthorityClient.enabled()) throw e; }
           // ── Audit Log ──
           await writeAuditLog(
@@ -358,7 +195,7 @@ function renderOwnerUsers(users) {
           roleBtn.disabled = true; roleBtn.textContent = "جاري...";
           try {
             if (AuthorityClient.enabled()) await AuthorityClient.mutate(currentUser, uid, "role", newRole);
-            else { await updateDoc(doc(db, "users", uid), { role: newRole }); await _patchUserCache(uid, { role: newRole }); }
+            else await updateDoc(doc(db, "users", uid), { role: newRole });
             try { window.AccountArchive?.log(uid, "role", uRole, newRole); } catch (e) { if (!AuthorityClient.enabled()) throw e; }
             // ── Audit Log ──
             await writeAuditLog(
@@ -409,7 +246,7 @@ async function loadAdminUsers() {
     const _owner = isOwner();
     if (!_owner && !_myWorld) { _allAdminUsers = []; renderAdminUsers(_allAdminUsers); return; }
     /* الأدمن العادي: القراءة نفسها محدودة بعالمه (مش فلترة بعد قراءة العالم كله) */
-    const _allFetched = await _pagedUsers(_owner ? _panelWorld() : _myWorld);
+    const _allFetched = await _pagedUsers(_owner ? [] : [where("worldId", "==", _myWorld)]);
     _allAdminUsers = _owner ? _allFetched : _allFetched.filter(u => u.worldId === _myWorld);
     renderAdminUsers(_allAdminUsers);
   } catch(e) {
@@ -470,7 +307,7 @@ function renderAdminUsers(users) {
         banBtn.disabled = true; banBtn.textContent = "جاري...";
         try {
           if (AuthorityClient.enabled()) await AuthorityClient.mutate(currentUser, uid, "ban", !u.isBanned);
-          else { await updateDoc(doc(db, "users", uid), { isBanned: !u.isBanned }); await _patchUserCache(uid, { isBanned: !u.isBanned }); }
+          else await updateDoc(doc(db, "users", uid), { isBanned: !u.isBanned });
           try { window.AccountArchive?.log(uid, "ban", u.isBanned ? "banned" : "unbanned", u.isBanned ? "unbanned" : "banned"); } catch (e) { if (!AuthorityClient.enabled()) throw e; }
           // ── Audit Log ──
           await writeAuditLog(
