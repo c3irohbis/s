@@ -2791,3 +2791,7 @@ html.theme-light #dmsArchiveBox span{color:rgba(255,255,255,.92) !important;bord
 #settingsModal, #usersManagerModal, #notifPanelBackdrop, #mydocs-app-root, #sheetaty-app-root{
   top: calc(var(--topbar-h, 62px) + 6px) !important;
 }
+
+/* تأكيد الحذف لازم يبان فوق أي طبقة. كان z-index 9000 والإشعارات 10002
+   والإعدادات 20000، فكان بيظهر ورا الشيت — يعني المستخدم مش شايف التأكيد. */
+#modalBackdrop{ z-index: 30000 !important; }
