@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
 <html dir="rtl" lang="ar">
-<head><base href="/s/release/fe53573e4114e160e690f1cf2ce0e8a2f51a50bd817b544640600b307ade3068/"/>
+<head><base href="/s/release/99bff351d9f1b73f6e9528da6dc81a34cf10994b9d3c42bc1d504ee1e7f89112/"/>
 <meta charset="utf-8"/>
 <script>/* الثيم قبل أول رسم: نفس مفاتيح js/settings-modal.js (app_theme ثم وضع النظام) */
 try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_lightLocked")==="1")t="dark";var L=t==="light"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);if(L)document.documentElement.classList.add("theme-light");}catch(e){}</script>
@@ -556,6 +556,10 @@ try{var t=localStorage.getItem("app_theme")||"auto";if(localStorage.getItem("_li
 <div class="forum-content-area" id="tab-study-schedule-content" style="display:none">
 <button class="forum-back-btn" onclick="window.StudyScheduleModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
 <div id="study-schedule-app-root"></div>
+</div>
+<div class="forum-content-area" id="tab-lost-found-content" style="display:none">
+<button class="forum-back-btn" onclick="window.LostFoundModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+<div id="lost-found-app-root"></div>
 </div>
 <div class="forum-content-area" id="tab-grades-content" style="display:none">
 <button class="forum-back-btn" onclick="window.GradesModule.close()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
@@ -2114,7 +2118,7 @@ function ownerToggleSection(headerEl) {
      LOST & FOUND MODULE — راحت فين؟
      حاوية مستقلة + تحميل نقطة الدخول (Loader)
 ══════════════════════════════════════════ -->
-<div aria-label="راحت فين؟" id="lost-found-app-root" role="dialog"></div>
+
 <script defer="" src="lost-found/js/lost-found.js?v=feed-pages-3"></script>
 
 
