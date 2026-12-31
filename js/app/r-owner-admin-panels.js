@@ -283,10 +283,20 @@ function renderOwnerUsers(users) {
     };
     const bannedBadge    = u.isBanned     ? `<span class="badge badge-banned">محظور</span>` : "";
     const chatBanBadge   = u.isChatBanned ? `<span class="badge badge-chatban"><i class="fa-solid fa-ban"></i> شات</span>` : "";
+    /* الأفاتار من نفس بيانات الصف — صفر قراءات إضافية. photo الأساسي، photoURL احتياطي،
+       والافتراضي زي باقي الموقع لما الحقل فاضي. */
+    const _photo = String(u.photo || u.photoURL || "").trim();
+    const _avatarStyle = "width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 40px;margin-inline-end:10px;display:block";
+    const avatar = _photo
+      ? `<img class="u-avatar" src="${esc(_photo)}" alt="" loading="lazy" style="${_avatarStyle}">`
+      : (typeof window._defaultAvatarHTML === "function"
+          ? window._defaultAvatarHTML(u.gender, 40)
+          : `<div class="u-avatar u-avatar-default" style="${_avatarStyle};background:var(--card2,#2a2a2a)"></div>`);
 
     const div = document.createElement("div");
     div.className = "user-card";
     div.innerHTML = `
+      ${avatar}
       <div class="user-info">
         <div class="u-name">${renderUserDisplay(u.name||"—", u)} ${isSelf ? '<span style="font-size:10px;color:var(--muted)">(أنت)</span>' : ""}</div>
         <div class="u-email">${esc(displayEmail(u.email))}</div>
