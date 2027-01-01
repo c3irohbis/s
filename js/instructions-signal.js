@@ -19,6 +19,7 @@ function start(){if(!stopped)return;stopped=false;connect();}
 function stop(){stopped=true;disconnect();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)disconnect();else connect();});
 window.addEventListener('online',()=>connect());
+window.addEventListener('bliss-auth',()=>connect());
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 window.InstructionsSignal={start,stop};
 })();
