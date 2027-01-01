@@ -9,7 +9,7 @@ async function request(op,{method='GET',body,world,cursor,subject}={}){
  if(window.currentUser?.uid!==uid||window.activeWorldContext?.()!==contextWorld)throw Error('sections-account-changed');if(r.status===401||r.status===403)window.dispatchEvent(new CustomEvent('sections-authority-denied',{detail:{uid,world:contextWorld}}));if(!r.ok)throw Object.assign(Error('تعذر تحميل السكاشن. حاول مرة أخرى.'),{status:r.status,code:j.error});
  if(j.source!=='supabase'||j.complete!==true||!j.data)throw Error('sections-invalid-payload');return j.data;
 }
-function emit(){if(stopped||document.hidden)return;const wait=Math.max(0,5000-(Date.now()-lastEmit));if(debounce)return;debounce=setTimeout(()=>{debounce=null;lastEmit=Date.now();for(const f of [...listeners]){try{f()}catch{}}},wait);}
+function emit(){if(stopped||document.hidden)return;const now=Date.now();if(now-lastEmit<1500){clearTimeout(debounce);debounce=setTimeout(()=>{debounce=null;lastEmit=Date.now();for(const f of [...listeners]){try{f()}catch{}}},1500);return;}lastEmit=now;for(const f of [...listeners]){try{f()}catch{}}}
 function disconnect(){if(heartbeat)clearInterval(heartbeat);heartbeat=null;if(socket){socket.onclose=null;socket.close();socket=null;}if(retry)clearTimeout(retry);retry=null;}
 function connect(){if(stopped||document.hidden||socket||!window.currentUser)return;const key=window.__BLISS_SECTIONS_ANON_KEY;if(typeof key!=='string'||!key)return;
  socket=new WebSocket('wss://bazrgebdawkjcyufhanu.supabase.co/realtime/v1/websocket?apikey='+encodeURIComponent(key)+'&vsn=1.0.0');const ws=socket;
