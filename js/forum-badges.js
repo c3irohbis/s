@@ -455,8 +455,14 @@
   window.addEventListener('military-badge',e=>{if(e.detail?.uid!==_uid)return;_counts.military=e.detail.count;_renderAll();});
   window.addEventListener('studyschedule-badge',e=>{if(e.detail?.uid!==_uid||e.detail?.world!==_worldId)return;_counts.studyschedule=e.detail.count;_renderAll();});
   window.addEventListener('mydocs-badge',e=>{if(e.detail?.uid!==_uid||e.detail?.world!==_worldId)return;_counts.mydocs=e.detail.count;_renderAll();});
+  let _insRefreshAt=0;
   async function _refreshInstructionsBadge(){
     if(!_sig||document.visibilityState!=='visible')return;
+    /* الرجوع من الخلفية بيطلق أكتر من حدث في نفس اللحظة (visibilitychange + focus + pageshow) وبعضهم بينادي
+       مرتين — بنجمّعهم في طلب واحد. مقارنة وقت مش مؤقت. */
+    const _now=Date.now();
+    if(_now-_insRefreshAt<1000)return;
+    _insRefreshAt=_now;
     try{await _instructionsBadge(false);}catch(_){}
   }
   window.addEventListener('focus',()=>{void _refreshInstructionsBadge();});
