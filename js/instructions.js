@@ -400,7 +400,10 @@
   }
   let _insRefreshTimer=null;
   function _stopRefresh(){if(_insRefreshTimer){clearInterval(_insRefreshTimer);_insRefreshTimer=null;}}
-  function _startRefresh(){_stopRefresh();if(document.visibilityState==='visible')_insRefreshTimer=setInterval(()=>{if(_gwIsOpen()&&document.visibilityState==='visible'&&_view!=='edit'&&!_busy)void _gwFetch();},60000);}
+  /* مفيش مؤقت: التحديث بيجي من إشارة السيرفر (instructions-signal)، ومن العودة من الخلفية، وبعد إعادة الاتصال. */
+  function _startRefresh(){_stopRefresh();}
+  function _refreshFromSignal(){if(_gwIsOpen()&&_view!=='edit'&&!_busy&&document.visibilityState==='visible')void _gwFetch();}
+  window.addEventListener('instructions-signal',_refreshFromSignal);
   async function _startListener(){_startRefresh();return _gwFetch();}
   document.addEventListener('visibilitychange',()=>{_stopRefresh();if(document.visibilityState==='visible'&&_gwIsOpen()){_startRefresh();if(_view!=='edit')void _gwFetch();}});
   async function _mutate(action,key,extra={},expected=_docs[key]?.revision||null) {
@@ -411,7 +414,8 @@
     if(uid!==window.currentUser?.uid)throw new Error('account-changed');
     if(j?.meta?.source!=='supabase'||j.meta.complete!==true||!j.data)throw new Error('invalid-write-result');
     if(action==='delete'){if(j.data.deleted!==true||j.data.key!==key)throw new Error('invalid-delete-result');delete _docs[key];}
-    else {if(j.data.featureKey!==key||typeof j.data.revision!=='string'||typeof j.data.featureTitle!=='string'||!Array.isArray(j.data.blocks)||j.data.blocks.some(b=>!b||!['h','p','img'].includes(b.t)||typeof b.v!=='string'))throw new Error('invalid-write-result');_docs[key]={...j.data,id:key};}
+    else {if(j.data.featureKey!==key||typeof j.data.revision!=='string'||typeof j.data.featureTitle!=='string'||!Array.isArray(j.data.blocks)||j.data.blocks.some(b=>!b||!['h','p','img'].includes(b.t)||typeof b.v!=='string'))throw new Error('invalid-write-result');_docs[key]={...j.data,id:key};
+      try{const _fp=(j.data.blocks||[]).find(b=>b&&b.t==='p'&&b.v);window.notifyFanout?.({card:'instructions',itemId:key,title:j.data.featureTitle,body:_fp?_fp.v:'',world:(typeof window.activeWorldContext==='function'?window.activeWorldContext():null)});}catch(_){}}
   }
 
   function _esc(s) {
@@ -457,7 +461,13 @@
     });
     return out;
   }
-  function _featureByKey(key) { return _features().find(f => f.key === key) || null; }
+  /* مفتاح «general» = التعليمات العامة: مربوطة بميزة موجودة في الكتالوج (اخبار المعهد = tab-news)
+     عشان ما تظهرش «الميزة غير موجودة». */
+  const _KEY_ALIAS = { general: "tab-news" };
+  function _featureByKey(key) {
+    const list = _features();
+    return list.find(f => f.key === key) || list.find(f => f.key === _KEY_ALIAS[key]) || null;
+  }
 
   /* ─────────────────────────────────────────
      الحالة
@@ -490,10 +500,7 @@
     const root = _root();
     if (!root) return;
     root.innerHTML = `
-      <div class="ins-overlay" onclick="window.InstructionsModule._back()"></div>
-      <div class="ins-sheet">
         <div class="ins-header">
-          <button class="ins-back-btn" onclick="window.InstructionsModule._back()"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
           <div class="ins-title" id="insTitle"><i class="fa-solid fa-circle-info"></i> <span id="insTitleText">تعليمات</span></div>
           <button class="ins-add-btn" id="insAddBtn" onclick="window.InstructionsModule._openEditor()" style="display:none"><i class="fa-solid fa-plus"></i></button>
         </div>
@@ -510,8 +517,7 @@
         </details>` : ""}
         <div class="ins-body" id="insBody">
           <div class="ins-loading"><div class="ins-spinner"></div><span>جارِ التحميل...</span></div>
-        </div>
-      </div>`;
+        </div>`;
     _capUi();
   }
 
@@ -567,7 +573,7 @@
           return `<div class="ins-tile${orphan ? " ins-orphan" : ""}" onclick="window.InstructionsModule._read('${_esc(d.id)}')">
             ${ownerBtns}
             <div class="ins-tile-icon">${f.iconHTML}</div>
-            <div class="ins-tile-title">${_esc(f.title)}</div>
+            <div class="ins-tile-title">${_esc(d.featureTitle || f.title)}</div>
             ${orphan ? `<div class="ins-tile-sub">الميزة غير موجودة</div>` : `<div class="ins-tile-sub">${(d.blocks || []).length} عنصر</div>`}
           </div>`;
         }).join("")}
@@ -596,7 +602,7 @@
       <div class="ins-read">
         <div class="ins-read-hero">
           <div class="ins-tile-icon ins-hero-icon">${f.iconHTML}</div>
-          <div class="ins-read-name">${_esc(f.title)}</div>
+          <div class="ins-read-name">${_esc(d.featureTitle || f.title)}</div>
         </div>
         ${blocks.map(b => {
           if (b.t === "h")   return `<h3 class="ins-r-h">${_esc(b.v)}</h3>`;
@@ -835,8 +841,10 @@
     _capture.event("card_open", { stage: "card", flow: _capFlow, visible: document.visibilityState === "visible" });
     _fresh=false;
     _view = "list"; _curKey = null; _draft = null; _busy = false;
+    /* تعليمات = صفحة مستقلة جوه المنتدى زي «الحضور والغياب» */
+    if (!window.SectionShell || !window.SectionShell.open("tab-instructions-content", "instructions-app-root")) return;
+    window._navPush?.("forum:tab-instructions-content", function () { window.InstructionsModule.close(); });
     root.classList.add("instructions-open");
-    root.style.display = "flex";
     _buildShell();
     _fresh=false;
     _setHeader("تعليمات", true);
@@ -848,8 +856,7 @@
     if (!root) return;
     _capture.event("card_close", { stage: "card", flow: _capFlow });
     root.classList.remove("instructions-open");
-    root.style.display = "none";
-    root.innerHTML = "";
+    window.SectionShell && window.SectionShell.close("tab-instructions-content", "instructions-app-root");
     if (_unsub) { _unsub(); _unsub = null; }
     if (_gwAbort) { _gwAbort.abort(); _gwAbort = null; }
     _stopRefresh();
