@@ -1,7 +1,7 @@
 import { AuthorityClient } from "../authority-client.js";
 /* split from js/app-main.js (block I_authstate) — verbatim code; cross-module state writes go through __set_* helpers */
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { doc, getDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { initFCM } from "../notif-permission.js";
 import { OWNER_UID, ROLES, app, auth, db } from "./a-init-config.js";
 import { _startNotifListener } from "./b-fcm-notif.js";
@@ -13,6 +13,8 @@ import { __set__userCache, _generatePublicId, _userCache } from "./k-usercache-p
 import { _currentChatId } from "./l-requests-chat-helpers-ban.js";
 import { renderUserDisplay } from "./s-badges-display.js";
 import { _startSelfListener } from "./t-self-listener.js";
+import { purge as purgeWorldDirectory } from "../world-directory.js";
+import { purge as purgeUsersCache } from "../users-cache.js";
 import { _fillProfInfoCard, _syncBioCards } from "./v-profile-cards-picctx.js";
 /* ══════════════════════════════════════════
    AUTH STATE — Central controller
@@ -54,7 +56,7 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
     window._chatSessionListenersStop?.(); // + الكتابة/التسجيل/الاستطلاعات (مهما كان سبب الخروج)
     __set__userCache({});   // نفس doLogout: لا تُبقِ بيانات الحساب السابق في الذاكرة (تُجلب من جديد عند الدخول التالي)
     { const _cm = document.getElementById("chatMessages"); if (_cm) _cm.innerHTML = ""; }   // رسائل المحادثة المخفية للحساب السابق
-    window.currentUser = null; // عقد doLogout للوحدات الخارجية: forum-badges.js تُسقط مستمعاتها (uid/world) ذاتيًا عند غياب الحساب
+    window.currentUser = null; try{window.dispatchEvent(new CustomEvent('bliss-auth',{detail:{uid:null}}));}catch(_){} // عقد doLogout للوحدات الخارجية: forum-badges.js تُسقط مستمعاتها (uid/world) ذاتيًا عند غياب الحساب
     window._maintenanceApply?.();
     window.__apkPromptHide?.();
     window.__updateNoticeStop?.();
@@ -69,7 +71,9 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
     try { await user.reload(); await user.getIdToken(true); } catch (_) {}
     if (_myGen !== _verifyGen || auth.currentUser?.uid !== user.uid) return; // نداء قديم: حدث أحدث تولّى
     if (!user.emailVerified) {
-      try { await signOut(auth); } catch (_) {}
+      try { await signOut(auth);
+    try { purgeWorldDirectory(null); } catch (_) {}
+    try { purgeUsersCache(null); } catch (_) {} } catch (_) {}
       try { showPage("page-login"); } catch (_) {}
       try { toast("فعّل بريدك من الرابط اللي وصلك أولًا، وبعدها سجّل الدخول", "error"); } catch (_) {}
       return;
@@ -80,7 +84,12 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
   // دون انتظار قراءة Firestore. تحميل بيانات المستخدم يستمر أدناه في الخلفية
   // ويُحدّث العناصر تدريجيًا عند وصوله، بدون إعادة فتح الصفحة.
   __set_currentUser(user);
+  try { purgeWorldDirectory(user.uid); } catch (_) {}
+  try { purgeUsersCache(user.uid); } catch (_) {}
   window.currentUser = user;
+  // صلاحية المالك تتحدد هنا كمان: لو قراءة Firestore اتأخرت أو فشلت كان الدور بيفضل null
+  try { if (user && user.uid === OWNER_UID && currentRole !== ROLES.OWNER) __set_currentRole(ROLES.OWNER); } catch (_) {}
+  try{window.dispatchEvent(new CustomEvent('bliss-auth',{detail:{uid:user&&user.uid||null}}));}catch(_){}
   window._dmsGuardUser?.(user.uid); // لو تغيّر الحساب: أوقف مستمعات/بيانات قائمة الـDM للحساب السابق فوراً
   window._sheetatyGuardUser?.(user.uid); // لو تغيّر الحساب: صفّر كاش شيتاتي (subjects/sheets/completions) للحساب السابق فوراً
   window._mydocsGuardUser?.(user.uid); // لو تغيّر الحساب: صفّر كاش مستنداتي (docSubjects/docItems) للحساب السابق فوراً
@@ -96,7 +105,9 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
     try {
       const authority = await AuthorityClient.status(user);
       if (authority.pending) await AuthorityClient.recover(user);
-      if (authority.deleted || authority.isBanned) { await signOut(auth); return; }
+      if (authority.deleted || authority.isBanned) { await signOut(auth);
+    try { purgeWorldDirectory(null); } catch (_) {}
+    try { purgeUsersCache(null); } catch (_) {} return; }
     } catch (e) {
       // Missing authority is normal before profile completion. Other failures
       // cannot grant News access because its server authorizes independently.
@@ -141,6 +152,8 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
   if (userData.isBanned) {
     toast("تم حظر حسابك — تواصل مع الإدارة", "error");
     await signOut(auth);
+    try { purgeWorldDirectory(null); } catch (_) {}
+    try { purgeUsersCache(null); } catch (_) {}
     return;
   }
 
@@ -148,14 +161,23 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
   if (!userData.publicId) {
     try {
       const newPublicId = await _generatePublicId();
-      await updateDoc(doc(db, "users", user.uid), { publicId: newPublicId });
+      await updateDoc(doc(db, "users", user.uid), { publicId: newPublicId, updatedAt: serverTimestamp() });
       userData.publicId = newPublicId;
     } catch(e) { console.warn("publicId migration failed:", e); }
   }
 
   __set_currentUser(user);
+  try { purgeWorldDirectory(user.uid); } catch (_) {}
+  try { purgeUsersCache(user.uid); } catch (_) {}
   __set_currentName(userData.name  || "مستخدم");
   __set_currentRole(userData.role  || ROLES.USER);
+  // الدور الرسمي من البوابة (app_authority) هو المصدر الحقيقي للصلاحية؛ Firestore fallback لو البوابة مش متاحة
+  try {
+    if (typeof AuthorityClient.enabled === "function" && AuthorityClient.enabled()) {
+      const _authority = await AuthorityClient.status(user);
+      if (_authority && typeof _authority.role === "string") __set_currentRole(_authority.role);
+    }
+  } catch (_) { /* البوابة مش متاحة — نكمل بدور Firestore زي الأول */ }
   __set_currentPhoto(userData.photo || "");
   __set__isChatBanned(userData.isChatBanned || false);
 
@@ -168,7 +190,12 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
   window._maintenanceApply?.();
 
   if (user.uid === OWNER_UID && currentRole !== ROLES.OWNER) {
-    if (!AuthorityClient.enabled()) await updateDoc(doc(db, "users", user.uid), { role: ROLES.OWNER });
+    // كتابة Firestore للمالك بترجع permission-denied لما القواعد لسه بالـuid القديم — منكسرش تسجيل الدخول بسببها
+    try {
+      if (!(typeof AuthorityClient.enabled === "function" && AuthorityClient.enabled())) {
+        await updateDoc(doc(db, "users", user.uid), { role: ROLES.OWNER });
+      }
+    } catch (e) { console.warn("owner role write skipped:", (e && (e.code || e.message)) || e); }
     __set_currentRole(ROLES.OWNER);
   }
 
@@ -179,6 +206,7 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
     const _savedWorld = sessionStorage.getItem("activeWorld");
     window._activeWorld = (typeof window.isValidWorldId === "function" && window.isValidWorldId(_savedWorld))
       ? _savedWorld : "is_2";
+    try{window.dispatchEvent(new CustomEvent('bliss-world',{detail:{world:window._activeWorld}}));}catch(_){}
   }
 
   window.checkAttendancePopup?.().catch(() => {}); // بعد تحميل userData وتحديد العالم (activeWorldContext صالح)
@@ -268,7 +296,7 @@ onAuthStateChanged(auth, _authStateHandler = async (user) => {
   _startNotifListener(user.uid);
   window._dmsStartListeners?.();
 
-  // قوائم المنتدى (الأخبار/المحاضرات/الامتحانات/السكاشن) مبقاش بتتحمّل مسبقًا عند الدخول:
+  // قوائم المنتدى (الأخبار/السكاشن) مبقاش بتتحمّل مسبقًا عند الدخول:
   // بتشتغل بـ onSnapshot للقسم الظاهر بس (انظر _forumLiveSync) وبتتفصل لما القسم يتخفّى.
 
 });

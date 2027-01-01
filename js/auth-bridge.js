@@ -48,7 +48,7 @@ const ERR = {
   "auth/email-already-in-use": "البريد الإلكتروني مستخدم من قبل",
   "auth/invalid-email":        "تنسيق البريد الإلكتروني غلط",
   "auth/weak-password":        "كلمة المرور ضعيفة",
-  "auth/network-request-failed": "تعذّر الاتصال بالإنترنت، تأكد من الشبكة وحاول تاني",
+  "auth/network-request-failed": "تعذّر إتمام تسجيل الدخول. جرّب تاني، ولو المشكلة استمرت حدّث الصفحة وحاول.",
   "auth/popup-blocked":        "المتصفح منع نافذة Google، اسمح بالنوافذ المنبثقة وحاول تاني",
   "auth/operation-not-allowed": "هذه الطريقة غير مفعّلة حاليًا",
   "auth/unauthorized-domain":  "هذا الرابط غير مسموح له بتسجيل الدخول بـ Google",

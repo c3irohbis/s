@@ -24,11 +24,10 @@
   //   غير ذلك               → forumMeta/_global
   const SOURCES = [
     { key: "news",          iconClass: "forum-card-icon--news",          col: "news",              timeField: "createdAt", worldScoped: true },
-    { key: "lectures",      iconClass: "forum-card-icon--lectures",      col: "lectures",           timeField: "createdAt", worldScoped: true },
-    { key: "exams",         iconClass: "forum-card-icon--exams",         col: "exams",              timeField: "createdAt", worldScoped: true },
     { key: "sections",      iconClass: "forum-card-icon--sections",      col: "sections",           timeField: "createdAt", worldScoped: true },
     { key: "studyschedule", iconClass: "forum-card-icon--studyschedule", col: "studySchedule",      timeField: "createdAt", worldScoped: true },
     { key: "sheetaty",      iconClass: "forum-card-icon--sheetaty",      col: "sheets",             timeField: "createdAt", worldScoped: true },
+    { key: "mydocs",        iconClass: "forum-card-icon--mydocs",        col: "mydocs",             timeField: "createdAt", worldScoped: true },
     { key: "grades",        iconClass: "forum-card-icon--grades",        col: "records",            timeField: "updatedAt", underUser: true },
     { key: "lostfound",     iconClass: "forum-card-icon--lostfound",     col: "lostFound",          timeField: "createdAt", statusIn: ["published", "found"] },
     { key: "military",      iconClass: "forum-card-icon--military",      col: "militaryMaterials",  timeField: "createdAt" },
@@ -81,12 +80,11 @@
       if (!src) return;
       if(src.key==='sheetaty'&&window.__BLISS_SHEETS_MODE!=='firebase')return;
       if(src.key==='news'&&window.__BLISS_NEWS_MODE!=='firebase')return;
-      if(src.key==='lectures'&&window.__BLISS_LECTURES_MODE!=='firebase')return;
-      if(src.key==='exams'&&window.__BLISS_EXAMS_MODE!=='firebase')return;
       if(src.key==='sections'&&window.__BLISS_SECTIONS_MODE!=='firebase')return;
       if(src.key==='studyschedule'&&window.__BLISS_STUDYSCHEDULE_MODE!=='firebase')return;
       if(src.key==='military'&&window.__BLISS_MILITARY_MODE!=='firebase')return;
       if(src.key==='tuition'&&window.__BLISS_TUITION_MODE!=='firebase')return;
+      if(src.key==='mydocs'&&window.__BLISS_MYDOCS_MODE!=='firebase')return;
       if (src.timeField === "createdAt") {
         // العدّاد بيحسب المستندات الجديدة: التعديل العادي ما يغيّرش النتيجة، إلا تغيّر الحالة (راحت فين؟)
         const obj = (data && typeof data === "object") ? data : null;
@@ -124,7 +122,7 @@
   /* ───────────── هل الكارت ده لسه بيستخدم مسار Firebase للشارات؟ ─────────────
      لو كروت النطاق كلها اتنقلت للـ gateway (supabase) مفيش داعي لمستمع البوابة
      أصلًا؛ ولو أي كارت رجع firebase (رولباك) المستمع بيتركب زي ما كان بالظبط. */
-  const _FLAG_BY_KEY = { news:"NEWS", lectures:"LECTURES", exams:"EXAMS", sections:"SECTIONS", studyschedule:"STUDYSCHEDULE", sheetaty:"SHEETS", military:"MILITARY", tuition:"TUITION" };
+  const _FLAG_BY_KEY = { news:"NEWS", sections:"SECTIONS", studyschedule:"STUDYSCHEDULE", sheetaty:"SHEETS", military:"MILITARY", tuition:"TUITION" };
   function _cardUsesFirebase(src) {
     if (src.key === "instructions") return false;   // شارته من الـ gateway
     const f = _FLAG_BY_KEY[src.key];
@@ -159,10 +157,41 @@
     return icon ? icon.closest(".forum-section-card") : null;
   }
 
+  // ── إشعار الكارت: رسالة عائمة + سطر في صندوق الإشعارات عند زيادة العدد ──
+  // الكروت اللي عندها موديول إشعارات خاص (بيعمل toast/صندوق بنفسها) مستثناة.
+  const _OWN_NOTIF = { news: 1, sections: 1, mydocs: 1 };
+  const _CARD_LABEL = {
+    news: "الأخبار", sections: "السكاشن",
+    studyschedule: "جدول الدراسة", sheetaty: "شيتاتي", mydocs: "مستنداتي", grades: "الدرجات",
+    lostfound: "المفقودات", military: "العسكرية", instructions: "التعليمات", tuition: "المصاريف",
+  };
+  const _prevCounts = {};
+  function _maybeNotify(src, n) {
+    const prev = _prevCounts[src.key];
+    _prevCounts[src.key] = n;
+    if (prev === undefined || n <= prev) return;   // أول رندر أو مفيش زيادة = مفيش إشعار
+    if (_OWN_NOTIF[src.key]) return;               // عنده موديوله
+    const label = _CARD_LABEL[src.key] || src.key;
+    const title = "جديد في " + label;
+    const body  = n + " عنصر جديد";
+    const data  = { type: src.key, card: src.key };
+    const id    = "badge:" + src.key + ":" + n;
+    try { if (typeof window._npAddNotif === "function") window._npAddNotif(title, body, data, null, id); } catch (e) {}
+    try {
+      if (typeof window.showInAppNotif === "function") {
+        window.showInAppNotif(title, body, data, function () {
+          try { window._npMarkRead && window._npMarkRead(id); } catch (e) {}
+          try { window.goTab && window.goTab("tab-forum"); } catch (e) {}
+        }, null);
+      }
+    } catch (e) {}
+  }
+
   function _renderCard(src) {
     const el = _cardEl(src);
     if (!el) return;
     const n = _counts[src.key] || 0;
+    try { _maybeNotify(src, n); } catch (e) {}
     let badge = el.querySelector(":scope > .fb-badge");
     if (n <= 0) { if (badge) badge.remove(); return; }
     if (!badge) { badge = document.createElement("span"); badge.className = "fb-badge"; el.appendChild(badge); }
@@ -252,12 +281,11 @@
     if(src.key === "instructions")return;
     if(src.key==='sheetaty'&&window.__BLISS_SHEETS_MODE!=='firebase')return;
     if(src.key === "news"&&(window.__BLISS_NEWS_MODE!=='firebase'))return;
-    if(src.key === "lectures"&&(window.__BLISS_LECTURES_MODE!=='firebase'))return;
-    if(src.key === "exams"&&(window.__BLISS_EXAMS_MODE!=='firebase'))return;
     if(src.key === "sections"&&(window.__BLISS_SECTIONS_MODE!=='firebase'))return;
     if(src.key === "studyschedule"&&(window.__BLISS_STUDYSCHEDULE_MODE!=='firebase'))return;
     if(src.key === "military"&&(window.__BLISS_MILITARY_MODE!=='firebase'))return;
     if(src.key === "tuition"&&(window.__BLISS_TUITION_MODE!=='firebase'))return;
+    if(src.key === "mydocs"&&(window.__BLISS_MYDOCS_MODE!=='firebase'))return;
     _lastStamp[src.key] = stamp;
     if (_verified[src.key] === stamp) return;
     const st = _st[src.key];
@@ -347,12 +375,11 @@
     const src = SOURCES.find((s) => s.key === key);
     if (!src || !_fs || !_uid) return;
     if(key === "news"&&(window.__BLISS_NEWS_MODE!=='firebase'))return;
-    if(key === "lectures"&&(window.__BLISS_LECTURES_MODE!=='firebase'))return;
-    if(key === "exams"&&(window.__BLISS_EXAMS_MODE!=='firebase'))return;
     if(key === "sections"&&(window.__BLISS_SECTIONS_MODE!=='firebase'))return;
     if(key === "studyschedule"&&(window.__BLISS_STUDYSCHEDULE_MODE!=='firebase'))return;
     if(key === "military"&&(window.__BLISS_MILITARY_MODE!=='firebase'))return;
     if(key === "tuition"&&(window.__BLISS_TUITION_MODE!=='firebase'))return;
+    if(key === "mydocs"&&(window.__BLISS_MYDOCS_MODE!=='firebase'))return;
     if(key === "instructions"){try{await _instructionsBadge(true);}catch(_){}return;}
     // كارت مؤكَّد إنه نظيف (بدون شارة وبصمته متحقق منها) → مفيش حاجة تتسجّل ولا كتابة
     const hadBadge = (_counts[key] || 0) > 0;
@@ -408,33 +435,37 @@
     });
   }
 
+  let _insBadgeRev=null;
   async function _instructionsBadge(mark) {
     const uid=_uid,gen=_gen,token=await window.currentUser.getIdToken();
-    const r=await fetch('https://bliss-gateway.cairohbis.workers.dev/v1/content/instructions/'+(mark?'read':'badge'),{method:mark?'POST':'GET',cache:'no-store',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+token}});
-    if(!r.ok)throw Error('instructions-badge');const j=await r.json();
+    const _qs=(!mark&&_insBadgeRev)?('?rev='+encodeURIComponent(_insBadgeRev)):'';
+    const r=await fetch('https://bliss-gateway.cairohbis.workers.dev/v1/content/instructions/'+(mark?'read':'badge')+_qs,{method:mark?'POST':'GET',cache:'no-store',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+token}});
+    if(r.status===304&&!mark)return _counts.instructions||0;
+    if(!r.ok)throw Error('instructions-badge');
+    if(!mark){const _e=r.headers.get('X-Badge-Rev');if(_e)_insBadgeRev=_e;}
+    const j=await r.json();
     if(uid!==_uid||gen!==_gen)return 0;
     if(j.meta?.complete!==true||j.meta?.source!=='supabase'||!Number.isInteger(j.data?.count)||j.data.count<0)throw Error('instructions-badge-payload');
     _counts.instructions=j.data.count;_renderAll();return j.data.count;
   }
   window.addEventListener('sheets-badge',e=>{if(e.detail?.uid!==_uid||e.detail?.world!==_worldId)return;_counts.sheetaty=e.detail.count;_renderAll();});
   window.addEventListener('news-badge',e=>{if(e.detail?.uid!==_uid||e.detail?.world!==_worldId)return;_counts.news=e.detail.count;_renderAll();});
-  window.addEventListener('lectures-badge',e=>{if(e.detail?.uid!==_uid||e.detail?.world!==_worldId)return;_counts.lectures=e.detail.count;_renderAll();});
-  window.addEventListener('exams-badge',e=>{if(e.detail?.uid!==_uid||e.detail?.world!==_worldId)return;_counts.exams=e.detail.count;_renderAll();});
   window.addEventListener('sections-badge',e=>{if(e.detail?.uid!==_uid||e.detail?.world!==_worldId)return;_counts.sections=e.detail.count;_renderAll();});
   window.addEventListener('tuition-badge',e=>{if(e.detail?.uid!==_uid||e.detail?.world!==_worldId)return;_counts.tuition=e.detail.count;_renderAll();});
   window.addEventListener('military-badge',e=>{if(e.detail?.uid!==_uid)return;_counts.military=e.detail.count;_renderAll();});
   window.addEventListener('studyschedule-badge',e=>{if(e.detail?.uid!==_uid||e.detail?.world!==_worldId)return;_counts.studyschedule=e.detail.count;_renderAll();});
-  let _instructionsBadgeTimer=null;
-  async function _pollInstructionsBadge(){
-    if(_instructionsBadgeTimer)clearTimeout(_instructionsBadgeTimer);
+  window.addEventListener('mydocs-badge',e=>{if(e.detail?.uid!==_uid||e.detail?.world!==_worldId)return;_counts.mydocs=e.detail.count;_renderAll();});
+  async function _refreshInstructionsBadge(){
     if(!_sig||document.visibilityState!=='visible')return;
     try{await _instructionsBadge(false);}catch(_){}
-    if(_sig&&document.visibilityState==='visible')_instructionsBadgeTimer=setTimeout(_pollInstructionsBadge,60000);
   }
+  window.addEventListener('focus',()=>{void _refreshInstructionsBadge();});
+  window.addEventListener('pageshow',()=>{void _refreshInstructionsBadge();});
+  window.addEventListener('online',()=>{void _refreshInstructionsBadge();});
   window.addEventListener('instructions-content-read',()=>{if(_uid)void _instructionsBadge(true).catch(()=>{});});
+  window.addEventListener('instructions-signal',()=>{void _refreshInstructionsBadge();});
   function _teardown() {
     _gen++;
-    if(_instructionsBadgeTimer)clearTimeout(_instructionsBadgeTimer);
     Object.keys(_unsubs).forEach((k) => { try { _unsubs[k](); } catch (e) { /* تجاهل */ } delete _unsubs[k]; });
     [_counts, _verified, _lastStamp, _vt, _marking, _st, _ready, _deferred].forEach((o) => { Object.keys(o).forEach((k) => { delete o[k]; }); });
     _renderAll();
@@ -465,21 +496,22 @@
       _db  = window.db;
       _uid = uid;
       _worldId = worldId;
+      try{window.dispatchEvent(new CustomEvent('bliss-world-settled',{detail:{uid:uid,world:worldId}}));}catch(_){}
       _injectStyles();
       _bindResetOnClick();
       _bindOnline();
       _loadState();
       if (_scopeNeedsGate("world")) _watchGate("world");
       if (_scopeNeedsGate("global")) _watchGate("global");
-      void _pollInstructionsBadge();
+      void _refreshInstructionsBadge();
       SOURCES.filter((s) => !_scope(s)).forEach(_watchGrades);
     }
     _next(); // مراقبة تغيّر الحساب/العالم (تتوقف والتبويب في الخلفية وتكمّل عند الرجوع)
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "visible"){if(_instructionsBadgeTimer)clearTimeout(_instructionsBadgeTimer);return;}
-    void _pollInstructionsBadge();
+    if (document.visibilityState !== "visible") return;
+    void _refreshInstructionsBadge();
     if (_paused) { _paused = false; _boot(); }
     _flushDeferred();
   });
